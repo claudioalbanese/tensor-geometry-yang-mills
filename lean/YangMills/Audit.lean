@@ -9,6 +9,7 @@ import YangMills.SUn
 import YangMills.Simple
 import YangMills.Circuits
 import YangMills.LevelCut
+import YangMills.Floors
 
 /-!
 # YangMills.Audit
@@ -66,3 +67,25 @@ Axiom audit of every certified declaration of the companion article
 
 /-! The level cut -/
 #print axioms YangMills.coefMat_level_le
+
+/-! The Casimir floors of `Sp(2)`, `Sp(3)`, `SO(7)`, `F₄` -/
+#print axioms YangMills.sp2_floor_one
+#print axioms YangMills.sp2_floor_two
+#print axioms YangMills.sp2_floor_three
+#print axioms YangMills.sp2_floor_four
+#print axioms YangMills.sp2_adjoint
+#print axioms YangMills.sp3_floor_one
+#print axioms YangMills.sp3_floor_two
+#print axioms YangMills.sp3_floor_three
+#print axioms YangMills.sp3_floor_four
+#print axioms YangMills.sp3_adjoint
+#print axioms YangMills.so7_floor_one
+#print axioms YangMills.so7_floor_two
+#print axioms YangMills.so7_floor_three
+#print axioms YangMills.so7_floor_four
+#print axioms YangMills.so7_adjoint
+#print axioms YangMills.f4_floor_one
+#print axioms YangMills.f4_floor_two
+#print axioms YangMills.f4_floor_three
+#print axioms YangMills.f4_floor_four
+#print axioms YangMills.f4_adjoint

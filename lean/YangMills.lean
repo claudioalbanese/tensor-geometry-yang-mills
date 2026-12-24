@@ -10,6 +10,7 @@ import YangMills.Simple
 import YangMills.Circuits
 import YangMills.Cut
 import YangMills.LevelCut
+import YangMills.Floors
 
 /-!
 # `YangMills`
@@ -28,5 +29,6 @@ Lean companion of *The mass of Yang--Mills*.
 * `YangMills.Circuits` -- closure of the circuit algebra for `SU(2)`
 * `YangMills.Cut`      -- the level cut as a finite matrix: `K(λ)`, spectrum, gap
 * `YangMills.LevelCut` -- the coefficient of `λ^k` only connects level `≤ k`
+* `YangMills.Floors`   -- the `C₂` floors of `Sp(2)`, `Sp(3)`, `SO(7)`, `F₄`
 * `YangMills.Audit`    -- `#print axioms`
 -/
