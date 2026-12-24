@@ -28,6 +28,7 @@ and audited, and it is kept, but it is *not* an input to the theorem.
 | (ii) the one-step dressing (Riccati / invariant graph); positivity of the toggle | `Dressing`, `Toggle` |
 | (ii) the doubly graded dressing expansion converges, `2γ₀η < 1`, `μ > 0` | **not formalised** (Stage 4) |
 | (ii) the dressing expansion: anchor initial case — animals, their boundary/toggle, the size grading of the λ-degree | `Animals` |
+| (ii) the toggle algebra: τ_γ as the excitation-creating operator pinned on its support, commuting on disjoint supports | `ToggleAlgebra` |
 | (iii) the halving map `m = 2μ/√λ`; both ends of the flow | `Flow`, `FlowUp` |
 | (iii) differentiability of `m` and the derivative bounds | **not formalised** (input from Stage 4) |
 | (iv) the continuum limit | **not formalised** (Stage 5; no Mathlib infrastructure) |
@@ -61,7 +62,7 @@ that clause), not Lean import edges.  For reference the import graph shows the
 modules imported by no other module (the endpoint statements of the library):
 `Animals`, `CGComplete`, `CGThird`, `Circuits`, `Clock`, `CombesThomas`, `Cut`,
 `CutSub`, `Dressing`, `FloorRank2`, `FloorRank3`, `FloorRank4`, `FlowUp`,
-`Grading`, `Sectors`, `Toggle`, `Variational`.  Of these the *tools with no
+`Grading`, `Sectors`, `Toggle`, `ToggleAlgebra`, `Variational`.  Of these the *tools with no
 consumer* are `CombesThomas` (background) and `Clock` (the numbers of §4); the
 rest are endpoint statements.
 
@@ -157,6 +158,7 @@ rest are endpoint statements.
 | the weight projections of the graded piece: `weightProj K j k m` keeps the monomial basis pairs `a + b = m`, lands in the weight space, is idempotent, the projections sum to the identity, fixed points are the `tensorH`-eigenvectors of weight `2m − (j+k)`, the top-weight projection fixes `topVec j k r`, its rank is the monomial count, and it cuts the `tensorF`-strings (identity at `i = 0`, zero for `i > 0`) | `YangMills.WeightProj` (`weightProj`, `weightProj_apply_basis`, `tensorH_weightProj`, `weightProj_idem`, `sum_weightProj`, `weightProj_eq_self_of_eigen`, `eigen_of_weightProj_eq_self`, `weightProj_topVec`, `finrank_range_weightProj`, `weightProj_tensorF_pow_topVec`) |
 | **completeness of the Clebsch–Gordan decomposition** `V_j ⊗ V_k = ⊕_{r ≤ min j k} V_{j+k−2r}`: a `tensorH`-eigenvector of another weight is killed by `weightProj`, the top-weight projection of the `r`-th summand kills the summands of smaller highest weight, the `r`-th summand meets the span of all summands above it trivially, the span of all summands has dimension `(j+1)(k+1)`, the graded piece is `⨆_r range (cgMapGen j k r)`, and the combined map `cgMapSum : (∀ r, V_{j+k−2r}) → V_j ⊗ V_k` is injective with range the graded piece | `YangMills.CGComplete` (`weightProj_eq_zero_of_eigen_of_ne`, `weightProj_cgMapGen_of_lt`, `disjoint_range_cgMapGen_iSup`, `finrank_iSup_range_cgMapGen`, `tensorPiece_eq_iSup_range_cgMapGen`, `cgMapSum`, `cgMapSum_apply`, `cgMapSum_injective`, `range_cgMapSum`) |
 | the animals of the dressing (the carrier `Animal = Finset Plaquette`), their mod-2 boundary and toggle, additivity under symmetric difference, the toggle algebra, preservation of masks, the link bound `|∂γ| ≤ 4|γ|`, and the anchor count `k` single-plaquette toggles reach only animals of size `≤ k` (the λ-degree is at least the size) | `YangMills.Animals` (`Animal`, `animalMask`, `toggleAnimal`, `animalMask_symmDiff`, `toggleAnimal_involutive`, `animalMask_isMask`, `isMask_toggleAnimal`, `card_animalMask_le`, `steps_eq_toggleAnimal`) |
+| the toggle algebra on the excitation space `Exc σ = σ → Bool`: `τ_γ` creates the excitation `γ` from the vacuum (a single matrix element), acts only on the support of `γ`, changes the support by `∆γ`, is an involution, and disjoint supports commute; the linear toggle operator `tauLin` maps the vacuum basis vector to the excited one and is its own inverse | `YangMills.ToggleAlgebra` (`Exc`, `tau`, `tau_vac`, `tau_vac_eq_iff`, `tau_apply_of_notMem`, `excSupport_tau`, `tau_involutive`, `tau_comm_of_disjoint`, `tauLin`, `tauLin_basis_vac`, `tauLin_mul_self`) |
 
 `eq:gen-floor` and `eq:sn-floor` now hold at **all levels** for `Sp(2)`, `G₂`, `Sp(3)` and `F₄` (exact floors) and for `SO(7)`, `SU(4)` (explicit quadratic growth), `SU(3)` having already been done in `YangMills.SUn`; what remains of that statement family is the uniform-in-`n` `SU(n)` version and the uniform-in-`G` version, which need root-system theory.
 
@@ -230,10 +232,16 @@ itself (the limit at `λ ↑ λ_c`); the derivative bounds come from the seconda
 dressing transformation and are analytic inputs (Stage 4).
 
 **Stage 4 — the dressing expansion and its convergence criterion (item (ii)).**
-The anchor initial case is started: `YangMills.Animals` supplies the carrier
+The anchor initial case is started, and the toggle algebra is now formalised
+alongside `Animals`: `YangMills.Animals` supplies the carrier
 (the animal as a finite set of plaquettes), the mod-2 boundary, the toggle
 algebra, the preservation of masks, the link bound `|∂γ| ≤ 4|γ|`, and the count
-`steps_eq_toggleAnimal` (the λ-degree of an animal is at least its size).
+`steps_eq_toggleAnimal` (the λ-degree of an animal is at least its size);
+`YangMills.ToggleAlgebra` supplies the excitation space `Exc σ = σ → Bool`, the
+operator `τ_γ` creating the excitation `γ` from the vacuum (a single matrix
+element), pinned on its support (`tau_apply_of_notMem`), changing the support by
+`∆γ` (`excSupport_tau`), an involution whose disjoint supports commute
+(`tau_comm_of_disjoint`), together with its linear form `tauLin`.
 Still to be done: the amplitudes `t_γ`, the recursion over generations, the
 convergence criterion `2 γ₀ η < 1`, and the identification of the sum with the
 resolvent of `K`.

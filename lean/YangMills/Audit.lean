@@ -1,5 +1,6 @@
 import YangMills.Basic
 import YangMills.Animals
+import YangMills.ToggleAlgebra
 import YangMills.Sectors
 import YangMills.Toggle
 import YangMills.Dressing
@@ -615,3 +616,27 @@ and rank 4 (`F₄`, `SU(4)`) -/
 #print axioms YangMills.steps_eq_toggleAnimal
 #print axioms YangMills.isMask_toggleAnimal
 #print axioms YangMills.card_eq_one_iff
+
+/-! The toggle algebra of the dressing: the excitation space, `τ_γ`, and its linear form -/
+#print axioms YangMills.Exc
+#print axioms YangMills.vac
+#print axioms YangMills.excSupport
+#print axioms YangMills.toggleAt
+#print axioms YangMills.tau
+#print axioms YangMills.ind
+#print axioms YangMills.tau_vac
+#print axioms YangMills.ind_injective
+#print axioms YangMills.tau_vac_eq_iff
+#print axioms YangMills.toggleAt_eq_tau
+#print axioms YangMills.tau_comp
+#print axioms YangMills.tau_union_of_disjoint
+#print axioms YangMills.tau_involutive
+#print axioms YangMills.toggleAt_involutive
+#print axioms YangMills.tau_apply_of_notMem
+#print axioms YangMills.excSupport_tau
+#print axioms YangMills.tau_comm_of_disjoint
+#print axioms YangMills.tauLin
+#print axioms YangMills.tauLin_apply
+#print axioms YangMills.tauLin_basis_vac
+#print axioms YangMills.tauLin_comm_of_disjoint
+#print axioms YangMills.tauLin_mul_self

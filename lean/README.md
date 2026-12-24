@@ -54,8 +54,10 @@ lake env lean YangMills/Audit.lean    # axiom audit
 | | the boundary of an animal is a mask, and toggling by an animal preserves masks | `animalMask_isMask`, `isMask_toggleAnimal` |
 | | the boundary of an animal of size `k` has at most `4k` links | `card_animalMask_le` |
 | | the anchor count: `k` single-plaquette toggles reach the toggle of an animal of size `≤ k` (the λ-degree is at least the size) | `steps_eq_toggleAnimal` |
-| | animals of size `1` are the singletons | `card_eq_one_iff` |
-| `YangMills.Grading` | one step of `B'` moves a link by one column (eq. 47, 53) | `Step` |
+| | animals of size `1` are the singletons | `card_eq_one_iff` || `YangMills.ToggleAlgebra` | the excitation space `Exc σ = σ → Bool`, the toggle `τ_γ` flipping the plaquettes of `γ`, the vacuum `vac`, the state `ind γ` and the support `excSupport` | `Exc`, `vac`, `excSupport`, `toggleAt`, `tau`, `ind` |
+| | `τ_γ` creates the excitation `γ` from the vacuum (`tau_vac`) and `γ ↦ τ_γ vac` is injective; a single toggle is `τ_{s}` and `τ_γ τ_{γ'} = τ_{γ ∆ γ'}` | `tau_vac`, `tau_vac_eq_iff`, `ind_injective`, `toggleAt_eq_tau`, `tau_comp` |
+| | disjoint supports add and commute; each toggle is an involution, acts only on the support of `γ`, and changes the support by symmetric difference with `γ` | `tau_union_of_disjoint`, `tau_involutive`, `toggleAt_involutive`, `tau_apply_of_notMem`, `excSupport_tau`, `tau_comm_of_disjoint` |
+| | the linear toggle operator on `Exc σ → ℝ` (basis permutation by `τ_γ`): its action, its value on the vacuum basis vector, commutation on disjoint supports, and `(tauLin γ) ∘ (tauLin γ) = id` | `tauLin`, `tauLin_apply`, `tauLin_basis_vac`, `tauLin_comm_of_disjoint`, `tauLin_mul_self` || `YangMills.Grading` | one step of `B'` moves a link by one column (eq. 47, 53) | `Step` |
 | | `N`-fold reachability | `Reach`, `reach_trans` |
 | | reachability bound: `b ≤ a + N` | `reach_le` |
 | | from the vacuum: `N` steps reach level `≤ N` | `reach_zero_le`, `reach_zero_le_of_le` |
@@ -728,8 +730,31 @@ lake env lean YangMills/Audit.lean    # axiom audit
 'YangMills.steps_eq_toggleAnimal' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.isMask_toggleAnimal' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.card_eq_one_iff' depends on axioms: [propext, Quot.sound]
+'YangMills.Exc' does not depend on any axioms
+'YangMills.vac' does not depend on any axioms
+'YangMills.excSupport' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.toggleAt' does not depend on any axioms
+'YangMills.tau' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.ind' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tau_vac' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.ind_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tau_vac_eq_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.toggleAt_eq_tau' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tau_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tau_union_of_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tau_involutive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.toggleAt_involutive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tau_apply_of_notMem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.excSupport_tau' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tau_comm_of_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tauLin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tauLin_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tauLin_basis_vac' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tauLin_comm_of_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tauLin_mul_self' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
 No `sorryAx`: every declaration depends only on the three standard axioms
 (`propext`, `Classical.choice`, `Quot.sound`); the three `reach` lemmas and the
-two `Animals` declarations `Animal`, `card_eq_one_iff` use fewer.
+two `Animals` declarations `Animal`, `card_eq_one_iff` use fewer, and the three
+`ToggleAlgebra` definitions `Exc`, `vac`, `toggleAt` depend on no axiom.
