@@ -47,6 +47,14 @@ lake env lean YangMills/Audit.lean    # axiom audit
 
 | module | statement of the note | declaration |
 |---|---|---|
+| `YangMills.Animals` | the animal of the dressing: a finite set of plaquettes, its mod-2 boundary and the toggle `m ↦ m ∆ ∂γ` | `Animal`, `animalInc`, `animalMask`, `toggleAnimal` |
+| | the boundary of a singleton is the plaquette boundary; the toggle of a singleton is the plaquette toggle | `animalMask_singleton`, `toggleAnimal_singleton` |
+| | the boundary is additive under symmetric difference (and the union of disjoint animals) | `animalMask_symmDiff`, `animalMask_union`, `animalInc_union` |
+| | the toggle algebra: composition, involutivity, commutativity | `toggleAnimal_symmDiff_comp`, `toggleAnimal_comp`, `toggleAnimal_involutive`, `toggleAnimal_comm` |
+| | the boundary of an animal is a mask, and toggling by an animal preserves masks | `animalMask_isMask`, `isMask_toggleAnimal` |
+| | the boundary of an animal of size `k` has at most `4k` links | `card_animalMask_le` |
+| | the anchor count: `k` single-plaquette toggles reach the toggle of an animal of size `≤ k` (the λ-degree is at least the size) | `steps_eq_toggleAnimal` |
+| | animals of size `1` are the singletons | `card_eq_one_iff` |
 | `YangMills.Grading` | one step of `B'` moves a link by one column (eq. 47, 53) | `Step` |
 | | `N`-fold reachability | `Reach`, `reach_trans` |
 | | reachability bound: `b ≤ a + N` | `reach_le` |
@@ -702,7 +710,26 @@ lake env lean YangMills/Audit.lean    # axiom audit
 'YangMills.su4_floor_growth' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.su4_floor_sn' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.f4_floor_growth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.Animal' depends on axioms: [propext, Quot.sound]
+'YangMills.animalInc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.animalMask' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.toggleAnimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.animalMask_singleton' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.toggleAnimal_singleton' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.animalInc_union' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.animalMask_symmDiff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.animalMask_union' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.toggleAnimal_symmDiff_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.toggleAnimal_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.toggleAnimal_involutive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.toggleAnimal_comm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.animalMask_isMask' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.card_animalMask_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.steps_eq_toggleAnimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.isMask_toggleAnimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.card_eq_one_iff' depends on axioms: [propext, Quot.sound]
 ```
 
 No `sorryAx`: every declaration depends only on the three standard axioms
-(`propext`, `Classical.choice`, `Quot.sound`); the three `reach` lemmas use fewer.
+(`propext`, `Classical.choice`, `Quot.sound`); the three `reach` lemmas and the
+two `Animals` declarations `Animal`, `card_eq_one_iff` use fewer.

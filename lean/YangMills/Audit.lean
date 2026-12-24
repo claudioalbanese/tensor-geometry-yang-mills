@@ -1,4 +1,5 @@
 import YangMills.Basic
+import YangMills.Animals
 import YangMills.Sectors
 import YangMills.Toggle
 import YangMills.Dressing
@@ -594,3 +595,23 @@ and rank 4 (`F₄`, `SU(4)`) -/
 #print axioms YangMills.su4_floor_growth
 #print axioms YangMills.su4_floor_sn
 #print axioms YangMills.f4_floor_growth
+
+/-! The animals of the dressing transformation: boundary, toggle, anchor count -/
+#print axioms YangMills.Animal
+#print axioms YangMills.animalInc
+#print axioms YangMills.animalMask
+#print axioms YangMills.toggleAnimal
+#print axioms YangMills.animalMask_singleton
+#print axioms YangMills.toggleAnimal_singleton
+#print axioms YangMills.animalInc_union
+#print axioms YangMills.animalMask_symmDiff
+#print axioms YangMills.animalMask_union
+#print axioms YangMills.toggleAnimal_symmDiff_comp
+#print axioms YangMills.toggleAnimal_comp
+#print axioms YangMills.toggleAnimal_involutive
+#print axioms YangMills.toggleAnimal_comm
+#print axioms YangMills.animalMask_isMask
+#print axioms YangMills.card_animalMask_le
+#print axioms YangMills.steps_eq_toggleAnimal
+#print axioms YangMills.isMask_toggleAnimal
+#print axioms YangMills.card_eq_one_iff
