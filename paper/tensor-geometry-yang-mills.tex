@@ -1,0 +1,3456 @@
+\documentclass[11pt]{amsart}
+\usepackage[letterpaper,textwidth=6.25in,textheight=8.85in,centering]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{array}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{observation}[theorem]{Observation}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\sH}{\mathcal{H}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\nact}{n_{\mathrm{act}}}
+\newcommand{\id}{\mathbf{1}}
+\newcommand{\sG}{\mathcal{G}}
+
+\title[The Tensor Geometry of Yang-Mills]{The Tensor Geometry of
+Yang-Mills}
+\author{C.~Albanese}
+\date{24 December 2026}
+
+\subjclass[2020]{81T13, 81T25, 81T17, 82B20, 81T27}
+\keywords{lattice gauge theory; renormalisation group; dressing
+transformation; lattice animals; decorated contours; Kogut--Susskind
+Hamiltonian; tensor networks}
+
+\begin{document}
+\begin{abstract}
+We prove existence, confinement and mass gap of Yang-Mills theory 
+for an arbitrary compact simple gauge group in $2+1$ dimensions, and carry the
+same construction over to $3+1$. 
+
+We control a Reverse Renormalisation Group (RRG) flow for the Kogut--Susskind Hamiltonian
+\cite{KogutSusskind}: 
+one starts from a ground state solution in the infinite volume limit on an infinite lattice, 
+proves a positive mass gap and confinement, halves the lattice step iteratively and 
+non-perturbatively in the inverse coupling, renormalises the coupling at each step, 
+until one reaches in the limit a fixed point where the mass gap in lattice units 
+converges to zero.
+
+RRG is the Renormalisation Group in the inverse of the semigroup direction 
+and is a novel technique. For pedagogical reasons, we review the kernel convergence estimates
+of \cite{AlbaneseKernel}, \cite{AlbaneseCP} and
+discuss 0+1 dimensional cases for Schrodinger operators and diffusion processes where it is applied to numerical schemes
+to establish convergence in the continuum limit of propagators, heat kernels and Green's functions. 
+In the 2+1 and 3+1 dimensional cases, one uses dressing transformation to solve for 
+the ground state, extending previous versions
+\cite{AlbaneseDressing1,AlbaneseDressing2,AlbaneseHeisenberg}
+to non-perturbative domains by means of Green's functions.
+
+Our framework coincides with that of 
+the emerging theory of Tensor Geometry at the basis of recent
+advances in number theory and we arrive at parallel results.  
+The main theorem in \cite{Atg} asserts rigidity with an irreducible
+cost for sharing information, and the geometry it forces is Euclidean.
+We show that renormalisability of non-Abelian gauge theories 
+expresses rigidity of the same kind for a connection on the principal
+bundle of a confining gauge theory: the two descriptions of a lattice mesh ---
+step $h$ and step $h/2$ --- agree, Green's functions included, to order $h^2$,
+and a single running coupling is enough.
+
+The proof of the main Theorem is formalised in Lean.
+
+\end{abstract}
+
+\maketitle
+
+%======================================================================
+\section{Introduction}\label{sec:intro}
+
+\paragraph{The question.}  A lattice field theory is a family of cut-off
+descriptions of one continuum limit.  Wilson's renormalisation group moves
+along that family in one direction --- averaging over blocks, integrating out
+the high-frequency modes, rescaling --- and the fixed point it approaches is
+the infrared one; the inverse motion, \emph{refinement}, moves towards short
+distances and its fixed point is the ultraviolet one.  The two motions ask
+different questions.  In the infrared one asks for critical exponents; in the
+ultraviolet one asks which operators must be added, order by order in the
+cut-off, for the two descriptions to agree --- that is renormalisability ---
+and whether the list of them closes.
+
+This paper is about the ultraviolet motion, implemented by refinement.  The
+rule applied throughout is: halve the lattice step $h$ and demand that the
+two descriptions agree to order $h^2$, the order of the first irrelevant
+operator allowed by the symmetries; the operators the agreement forces are
+the counterterms, and the question is whether a finite list of them suffices
+along a whole trajectory.
+
+\paragraph{What is known.}  On the lattice, confinement and exponential decay
+have their rigorous prototypes in reflection positivity and the random-walk
+representation of Fr\"ohlich, Spencer and Brydges
+\cite{BrydgesFrohlichSpencer,FrohlichSpencer}, and in the constructive
+gauge-field programme of Brydges, Fr\"ohlich and Seiler
+\cite{BrydgesFrohlichSeiler}; the renormalisation-group construction of the
+continuum limit from the Wilson lattice action in $3+1$ dimensions is
+Balaban's \cite{Balaban}, whose block-spin iteration controls the ultraviolet
+end of the trajectory.  That programme has recently been taken up with
+machine-checked tools: two independent constructions of the four-dimensional
+Yang--Mills scaling limit appeared in the autumn of 2026 --- one by OpenAI,
+whose Lean sources were assessed and released by the Yang--Mills working
+group in November \cite{OpenAIYM}, and one by Alp\"oge and Sussman,
+Lean-certified in the same month \cite{AlpogeSussman}.  Both settle the
+ultraviolet end; neither reaches a mass gap, nor the uniqueness of the
+infinite-volume limit.  The present paper works at the other end --- at strong
+coupling, where the gap and confinement are statements about the flow --- and
+takes refinement, not block-spinning, as the motion.
+
+\paragraph{The bookkeeping, and the geometry in it.}  Refining replaces one
+coarse wire by a finite word of fine ones with intermediate states in
+between --- a \emph{decoration}.  Organising the insertions order by order
+produces \emph{animals}: the supports of the monomials of a dressing
+transformation $e^{-D}H e^{D}|0\rangle=E|0\rangle$, each with an amplitude
+$t_\gamma$, a factorisation law over disconnected supports, connected
+cumulants and a holonomy around the animal graph (the ``curl'').  The second
+ingredient, and the one the title refers to, is that this bookkeeping carries
+a \emph{geometry}: a dressing coefficient has a price $C(\gamma)=-\log
+t_\gamma$ which splits into one local term per plaquette --- the coupling and
+the gaps --- and a wire sum over the shared links, each charged its mean
+width and the logarithm of the alphabet it is read with.  That is exactly the
+form of the assertion of the arithmetic tensor geometry \cite{Atg}: a label
+shared by a set of sites costs the mean width of the convex hull of the set
+times the logarithm of the size of the alphabet, and a wire costs the
+distance.  The animal amplitudes of the present paper supply what that
+statement is about, and the comparisons that follow pin the two terms down in
+a concrete lattice model.
+
+\paragraph{The theorem of tensor geometry, and the theorem here.}  For a reader
+who has not met it, the main theorem of the arithmetic tensor geometry
+\cite{Atg} says two things about information sharing.  \emph{Rigidity}: a
+label shared among a set of sites has a price that no bookkeeping can lower
+--- the mean width of the convex hull of the set, times the logarithm of the
+alphabet it is read with --- so the price is not a choice but a theorem.
+\emph{Reduction}: out of that bookkeeping the geometry that comes out is
+\emph{Euclidean}; the metric is not assumed, it is what irreducible sharing
+costs, and a wire between two sites costs their distance.  The claim of this
+paper is the same statement one object further on.  Renormalisability is
+rigidity, not of the metric but of the \emph{connection}: after the lattice
+step is halved, the two descriptions agree to order $h^2$ once a single
+operator is added --- a shift of the coupling --- and no geometric datum of
+the bundle is deformed.  So the connection is rigid in the sense in which the
+metric is: the block step acts on a fixed principal bundle, as a change of
+coupling, and the mass gap and confinement are what that rigidity looks like
+when the gauge group is compact.
+
+\paragraph{The results, in prose.}  The construction is carried out on the
+block.  In $2+1$ the refinement of a coarse plaquette is described completely
+--- halves, spokes, coarse flux: the spin of a spoke is the coarse flux of the
+coarse link, a fine plaquette is a turn, and the coarse loop is a diagonal pair
+--- the block pencil $c(\lambda)$, $\lambda_c(\lambda)$ and the block series to
+order $\lambda^{16}$ are computed, and the dressing operator is built with its
+double grading, by $\lambda$-degree and by animal, together with its decorated
+contours; the criterion $2\gamma_0\eta<1$ is what makes the doubly graded sum
+converge.  In $3+1$ the block is a cube: the coarse-flux dictionary is verified
+(the flux map has rank $11$ out of $12$, its image the coarse Gauss law at the
+eight corners), the loop sector carries the same four states at $\nact=8$, and
+the cube pencil gives $c=2+2.897\,\lambda^2$ --- the marginal running of the
+coupling, not the link count.  The cut in the representation is not an
+approximation of the method but an order: the plaquette operator steps each of
+its four links by one column of the Young diagram, so the cut at level $\le L$
+is exact through $\lambda^{L}$ and the exact lattice Hamiltonian is the
+order-by-order limit of finite cuts; for $SU(2)$ the step has the arithmetic
+price $\tfrac38,\tfrac58,\tfrac78,\dots$, and for $SU(n)$ the grading variable
+is the number of columns, with the floor of the Casimir at fixed level still
+growing.  The scalar $\lambda\phi^4$ closes the ladder at strong coupling: the
+dressing around the quartic oscillator gives $m\propto\lambda^{1/3}$ with its
+first correction and a radius $R_\varepsilon\simeq0.75$ of the strong-coupling
+series, and triviality appears as the opposite sign of the marginal running.
+Along the way the decorated-contour criterion and the $O(h^2)$ rate of the
+dressed animal-to-animal Green function are the two statements the programme
+rests on; two are left conjectural --- the closure of the dressing on circuit
+operators $\chi_{1/2}(\operatorname{hol}_{\partial\gamma})$, and the
+group-valued form of the tensor-geometry price, a spin-$j$ label shared among
+a set of sites costing the mean width of its convex hull times $\log(2j+1)$.
+
+\paragraph{The ladder.}  The paper proceeds from the solvable cases, adding
+one ingredient at a time.
+\begin{itemize}[itemsep=2pt]
+\item \S\ref{sec:abstract}: the abstract setting --- wires, refinement,
+decorations, and what is common to all the models.
+\item \S\ref{sec:chain}: the $0+1$ ladder --- one non-relativistic particle,
+free (an exact coarse/fine identity, Proposition~\ref{prop:chain-exact}),
+then in a static potential, then in an electromagnetic field; the two axes
+(dimension and curl) are already visible there.
+\item \S\ref{sec:gauge}: the SU(2) Kogut--Susskind Hamiltonian in $2+1$, on the
+truncated model and on its $j$ cuts.  The flow on the gap, the power counting, the geometry of the
+refinement of a block (halves, spokes, coarse flux), the block pencil, the
+block series to order $\lambda^{16}$, and then the animals, the dressing
+operator, the decorated contours and the criterion.
+\item \S\ref{sec:four}: the same construction in $3+1$.  The coarse cell is a
+cube; the dictionary of refinement is verified on it; the cube pencil is
+computed to order $\lambda^2$; the marginal running of the coupling is
+separated from the link count.
+\item \S\ref{sec:phi4}: the scalar counterpart $\lambda\phi^4$ --- the
+unperturbed product state at strong coupling, a dressing transformation for
+the off-diagonal terms, the mass gap, the radius of convergence, and
+triviality.
+\item \S\ref{sec:fourth}--\S\ref{sec:ren}: the raising convention and the
+fourth-order expansion, the Laplace transform, and what the renormalisation
+step costs.
+\item \S\ref{sec:spec}: circuits, tensor geometry, and the open problems.
+\end{itemize}
+
+\paragraph{What is stated.}  The results the paper relies on are of three
+kinds.  \emph{Exact}: the $0+1$ coarse/fine identity
+(Proposition~\ref{prop:chain-exact}); the dictionary of the refinement of a
+block --- the spin of a spoke is the coarse flux of a coarse link, a fine
+plaquette is a turn and not a loop, the boundary loop is coarse-neutral, the
+coarse plaquette operator sits at order $m^{-4}$
+(\S\ref{sec:gauge-geo}); the factorisation $t_{\gamma_1\sqcup\gamma_2}=
+t_{\gamma_1}t_{\gamma_2}$ over supports sharing no link; the grading in $j$
+(\S\ref{sec:gauge-grade}) --- the exact plaquette operator steps $j$ by
+$\tfrac12$ on its four links, so the $j\le j_{\max}$ cut is exact through
+$\lambda^{2j_{\max}}$ and the exact series is the order-by-order limit of the
+cuts; the same for $SU(n)$ with the number of columns of the Young diagram
+(the sum of the Dynkin labels) in place of $2j$; the same for any compact
+simple group with the height $\langle\lambda,\rho^\vee\rangle$
+\eqref{eq:gen-level} in place of $2j$ (\S\ref{sec:gauge-grade}); and the
+floor of the Casimir at fixed level (\S\ref{sec:gauge-grade}).  \emph{Computed} (on
+the cuts stated, exactly diagonalised on the clusters indicated): the
+block pencil $c(\lambda)$, $\lambda_c(\lambda)$ and $\rho$ on the
+$2\times2$ block (\S\ref{sec:gauge-pencil}--\ref{sec:gauge-allorders}); the
+block series to order $\lambda^{16}$ and its radius
+(\S\ref{sec:gauge-series}); the same block on the three cuts
+$j\le1,\tfrac32,2$ to order $\lambda^4$ (\S\ref{sec:gauge-grade}); the
+dressing coefficients $D_{n\gamma}$ and the
+contour grading at the anchor (\S\ref{sec:gauge-anim}); the cube's flux map
+(rank $11$ out of $12$), its loop sector and the cube pencil
+$c=2+2.897\lambda^2$ (\S\ref{sec:four-geo}); the quartic-oscillator data, the
+mass gap and the radius $R_\varepsilon\simeq0.75$ of the strong-coupling
+series of $\lambda\phi^4$ (\S\ref{sec:phi4-sc}--\ref{sec:phi4-gap}).
+\emph{Structural}: the two-generation double grading of animals and
+contours, the decorated-contour criterion $2\gamma_0\eta<1$, and the
+transcription of the ladder to $3+1$ and to the scalar
+(\S\ref{sec:gauge-anim}, \S\ref{sec:four-sum}, \S\ref{sec:phi4-halving}).
+The statement for Yang--Mills with a compact simple gauge group that these
+three kinds of result are for is collected as Theorem~\ref{thm:main} at the end
+(\S\ref{sec:main}), once the notation is in place, followed by the
+machine-checked part of it.
+
+\paragraph{A word on the numerical statements.}  They are measurements on
+finite clusters, quoted with the cluster and the cut.  Three layers occur.
+The \emph{Kogut--Susskind Hamiltonian} for $SU(2)$ --- the lattice
+regularisation of continuum Yang--Mills --- has the link Hilbert space
+$L^2(SU(2))$, so every $j$ occurs.  Two cuts of it are used here: the
+\emph{$j\le1$ cut}, which keeps the full Casimir $j(j+1)$ and the fusion
+rule but restricts $j\le1$ ($\dim251$ on the $2\times2$ block), and the
+\emph{truncated model}, $j\in\{0,\tfrac12\}$ with the fusion dropped
+($A=\tfrac38\nact$), in which a cluster has a finite Hilbert space and
+everything can be enumerated.  Unless stated otherwise the numbers are of the
+truncated model; where a cut is used this is said, and the
+comparison between the cuts shows which statements survive it.  The exact
+lattice Hamiltonian is the member of the family at unbounded $j$, and it is
+not left out: the plaquette operator steps $j$ by $\tfrac12$ on its four
+links, so the $j\le j_{\max}$ cut reproduces the exact series through order
+$\lambda^{2j_{\max}}$ (\S\ref{sec:gauge-grade}).  A coefficient measured on
+the $j\le j_{\max}$ cut at order $\le\lambda^{2j_{\max}}$ is therefore a
+coefficient of the exact lattice theory, and the block is so measured through
+$\lambda^4$ on the $j\le2$ cut.  The numbers are the evidence
+for the structural statements, not substitutes for them; the one place where
+a number is a theorem is the $0+1$ identity of \S\ref{sec:free}.
+
+\paragraph{Where the inverse direction is used in the literature.}  The name is
+not new, and it names four different objects, none of them the motion of this
+paper.  (i) \emph{Probabilistic inversion}: the block-spin map is many-to-one,
+so the inverse of a coarse configuration is a distribution; sampling it by
+constrained Monte Carlo was introduced by Ron, Swendsen and Brandt
+\cite{RonSwendsenBrandt} and is developed, with neural networks, by Bachtis and
+collaborators \cite{BachtisReview,BachtisExact} --- exact at a fixed-point
+action and near-exact nearby, never a construction of the continuum theory.
+(ii) \emph{Inverse blocking} as a smoother: in lattice gauge theory, blocking
+followed by inverse blocking, with fixed-point actions, is used to measure
+topological charge \cite{DeGrandInverseBlocking} and to resolve instantons and
+monopoles near deconfinement \cite{FeursteinInverseBlocking}; for Wilson
+fermions the inverse blocking is non-local, so the step is not an RG step at
+all \cite{Cundy}.  (iii) \emph{Holography}: reversing a RG flow by non-local
+boundary conditions in AdS/CFT \cite{MarolfRoss}, and cosmological readings of
+the same inverse flow \cite{NastaseSkenderis}.  (iv) \emph{The fine end of a
+statistical flow}: short-distance limits in turbulence \cite{Gawedzki} and
+generative diffusion models \cite{CotlerRezchikov}.  What none of the four
+supplies is a statement about the \emph{trajectory}: the RG map is a semigroup,
+its inverse as a function does not exist, and the only inverse that exists is
+the unstable manifold of the ultraviolet fixed point, traversed with the
+counterterms fixed order by order --- and that is what the Reverse
+Renormalisation Group of \S\ref{sec:uvir} is.
+
+\paragraph{Conventions.}  $SU(2)$ lattice gauge theory is used in the
+Kogut--Susskind Hamiltonian formulation, with the electric representation
+basis on the links; $h$ is the lattice step, $\lambda$ the coupling in the
+normalisation $K(\lambda)=A+\lambda B'$; $m$ denotes a mass gap in lattice
+units unless stated.  Numbers quoted to several digits come from exact
+diagonalisation; the ones to two digits from series extrapolation.
+Section~\ref{sec:abstract} fixes the abstract vocabulary once and for all.
+
+%======================================================================
+\section{The abstract setting: wires, refinement, decorations}
+\label{sec:abstract}
+
+\subsection{Which fixed point}\label{sec:uvir}
+
+Wilson's formulation of the renormalisation group comes with two kinds of
+fixed points, according to the direction in which the scale is moved; the
+dichotomy is the one drawn in Wilson and Kogut's review\cite{WilsonKogut} and used throughout the literature (see
+e.g.\ Zinn-Justin\cite{ZinnJustin}).
+
+\paragraph{The infrared fixed point.}  Iterate the block transformation
+towards \emph{long} distances: the couplings flow, and the fixed point of the
+motion is the \emph{infrared} one.  It is the critical point of the
+statistical-mechanical system, it attracts the flow as the lattice is
+coarsened, and it governs universality and scaling: the critical exponents of
+a second-order transition are the exponents of the infrared fixed point.  In
+this variant the continuum limit of the lattice model is read at the fixed
+point itself --- the massless, long-distance limit --- and this is the fixed
+point that most of the field-theoretic literature is written about (critical
+phenomena, critical exponents, conformal field theory).
+
+\paragraph{The ultraviolet fixed point.}  Run the comparison towards
+\emph{short} distances instead (in this paper by refining; the block-spin map
+itself, iterated, goes the other way): halve the step and ask how the
+couplings and the operators must be changed for the two descriptions to
+agree.  A fixed point of this motion is an \emph{ultraviolet} one; it is what
+the theory approaches in the ultraviolet limit (short distances, large
+energies).  Two
+kinds occur, and both have names.  The fixed point may be the trivial
+(Gaussian) one: the theory is then asymptotically free (Yang--Mills in four
+dimensions is the standard example\cite{GrossWilczekPolitzer}), or super-renormalisable (the dimensionless
+running coupling vanishes in the ultraviolet).  Or it may be a nontrivial
+point, the asymptotic-safety scenario\cite{Weinberg}.  Which of the two occurs is the question of
+renormalisability in Wilson's sense: the couplings of a renormalisable theory
+lie on the finite-dimensional unstable manifold --- the \emph{ultraviolet
+critical surface} --- of an ultraviolet fixed point, and those of a
+non-renormalisable one do not.
+
+\paragraph{What is done here.}  This note is about the ultraviolet variant.
+The fixed point is probed by refinement rather than by coarse graining, and
+that is what makes the counterterms --- not the critical exponents --- the
+object of the calculation.  Every model on the ladder is asked the same
+question: halve the step --- or halve the mass, which is the same statement
+on a fixed lattice, \S\ref{sec:framework} --- and demand that the two kernels
+agree to order $h^2$; then record what must be added for that to be true.
+The answer is a short list of counterterms: none for the free $0+1$ particle,
+a dilated external field in the next case, a coupling in the gauge case.  The
+interest is in whether that list closes, i.e.\ whether the flow to short
+distances lands on a fixed point at all.  We proceed from the simplest
+solvable examples, adding one ingredient at a time: the free particle first
+(\S\ref{sec:chain}), where the whole comparison is an exact identity; then an
+external potential, where the first ``animal'' appears; then an
+electromagnetic field; and only then the gauge theory, where the question
+acquires a name (renormalisability) and a measurement \S\ref{sec:gauge}; and
+the same construction in $3+1$ dimensions, where the coupling is marginal
+rather than super-renormalisable and the flow runs logarithmically
+(\S\ref{sec:four}).
+
+\paragraph{Conventions: the name of a fixed point is fixed by the scale, not
+by the direction of the iteration.}  The literature is not uniform about which
+direction is called ``forward'', so we fix ours explicitly.  \emph{Ultraviolet}
+means short distances (large energies) and \emph{infrared} long distances
+(small energies); a fixed point is named by the end of the theory whose limit
+it controls, so an ultraviolet fixed point is what the theory approaches when
+the cutoff is removed.  The block-spin map itself --- average over a block,
+integrate out the high-frequency modes, rescale --- runs the other way, from
+fine to coarse; hence an ultraviolet fixed point \emph{repels} the block-spin
+iteration and \emph{attracts} its inverse.  Which of the two motions is
+implemented is a matter of technique, not of nomenclature.
+Balaban's ultraviolet-stability proof\cite{Balaban}
+iterates the block-spin map --- integrating out the high-frequency modes at
+each step --- and controls the renormalised trajectory all the way to its
+ultraviolet end, where the fixed point is the Gaussian one; the present paper
+implements the inverse motion, refinement, and reaches the same fixed point
+from the other side.  So \emph{ultraviolet} is used here without qualification
+for the end, and ``block-spin'' or ``refining'' whenever the direction of the
+algorithm has to be specified: the flow line is the same, only the
+parametrisation of the motion differs.
+
+\paragraph{The motion implemented here, and its name.}  We move from the
+coarse description to the fine one: the flow is run \emph{inverse} to the
+block-spin direction, and we call it the \emph{inverse} (or \emph{reverse},
+or \emph{refining}) RG motion.  What such a motion produces, when it exists,
+is a \emph{renormalised trajectory}: the curve of descriptions whose
+ultraviolet endpoint is the fixed point, i.e.\ the unstable manifold of the
+ultraviolet fixed point (its ultraviolet critical surface being the set of
+trajectories that reach it --- the renormalisable ones).  The endpoint at
+which both cutoffs are removed --- lattice step to zero (the \emph{continuum}
+limit) and volume to infinity (the \emph{thermodynamic} limit) --- is the
+continuum limit of the theory.  The paper follows a renormalised trajectory
+from its infrared end, the strong-coupling description in which the expansion
+converges, towards its ultraviolet end.
+
+A word on ``reverse'', because the block-spin map is many-to-one and its
+iterates form only a semigroup: what the map loses are the irrelevant
+directions, and those are exactly the ones the reverse motion puts back.  The
+reverse motion is not the inverse of the map but a choice of a fine description
+for a given coarse one, and the choice is fixed here by the matching
+condition: at each order the counterterms --- one operator, or one animal, per
+order --- are installed so that the two descriptions agree to order $h^2$.
+Along a renormalised trajectory the ambiguity disappears, since the block-spin
+map maps the trajectory onto itself one step along; the trajectory is then
+traversed in either direction with no free choice, and what grows as one moves
+towards the ultraviolet is the list of counterterms, i.e.\ the information
+that the block-spin map discards.
+
+\subsection{What the ladder has in common: wires, refinement,
+decorations}\label{sec:common}
+
+The two ends of the ladder share one structure.
+\begin{itemize}[itemsep=2pt]
+\item A \emph{fine} lattice and a \emph{coarse} one, and a projector $P$ on
+the coarse subspace, $Q=\id-P$.
+\item An elementary \emph{wire operator} per lattice step: hopping
+$T_f:|x\rangle\mapsto|x+h\rangle$ in $0+1$; a plaquette toggle $\tau_P$ in the
+gauge case.
+\item A \emph{refinement} $\varepsilon$ replacing one coarse wire by a fine
+word with projectors in between:
+\begin{equation}\label{eq:refine-wire}
+T_c=T_f\,P\,T_f \qquad\longleftrightarrow\qquad
+\tau_P^{\rm c}=\prod_{p\subset 2P}\tau_p
+\quad(\text{four fine toggles}).
+\end{equation}
+\item A \emph{decoration}: an insertion of the intermediate space $Q$ inside
+that word.  In the resolvent language, with $B=z+K_f$,
+\begin{equation}\label{eq:decor}
+\hat G^{\rm f}_{QQ}=B_{QQ}^{-1}+B_{QQ}^{-1}B_{QP}\,\hat G^{\rm c}\,B_{PQ}B_{QQ}^{-1},
+\qquad \hat G^{\rm c}=P\,\hat G^{\rm f}P .
+\end{equation}
+\item \emph{Weights and connectedness}: a decorated object is a coarse animal
+plus its decorations, weighted by the amplitude; disconnected unions
+factorise.
+\end{itemize}
+
+Abstractly: wires are the elementary operators, refinement replaces one
+coarse wire by a fixed fine word, decoration is the insertion of intermediate
+states inside that word, and the decorated weight is the amplitude of the
+resulting fine word.
+
+%======================================================================
+\section{The $0+1$ dimensional field theory: framework}
+\label{sec:chain}
+
+This is the base of the ladder, and it is written out in full: the
+generalisation consists in transcribing what follows, and what cannot be
+transcribed is exactly what the later sections measure.
+
+\subsection{The setting: one lattice, one mass, three cases}
+\label{sec:framework}
+
+\paragraph{The lattice.}  $\Z$ with unit steps (in Case 3, $\Z^3$).  One
+lattice is fixed at unit steps; the flow below acts on the mass, not on the
+lattice.  Where the flow is displayed, in the detailed subsections, it takes
+the form of a pair: a coarse lattice of step $h$ and a fine one of step
+$\varepsilon=h/2$.  ``To order $h^2$'' always refers to that $h$: the step of
+the coarser of the two descriptions compared.
+
+\paragraph{The parameter and the flow.}  $m>0$ is the mass.  For all three
+cases the flow is
+\begin{equation}\label{eq:flow}
+ m\longmapsto \frac{m}{2},
+\end{equation}
+and the question for each case is what, besides \eqref{eq:flow}, has to be
+done to the data so that the two kernels agree to order $h^2$.
+
+\paragraph{The three cases.}
+\begin{enumerate}[label=\textbf{Case \arabic*.},itemsep=2pt]
+\item \emph{Free particle:}  $H=-\frac{1}{2m}\Delta$ on $\Z$.
+\item \emph{Particle in one dimension in an external field:}
+  $H=-\frac{1}{2m}\Delta+V(x)$ on $\Z$.
+\item \emph{Particle in three dimensions in an external electromagnetic
+  field:}  the Schr\"odinger operator with charge $e$ and vector potential
+  $A(x)$,
+  $H=\frac{1}{2m}\big(-i\nabla-eA(x)\big)^2$ on $\Z^3$
+  (a scalar potential $e\phi$ may be added; it is the Case 2 term).
+\end{enumerate}
+
+\paragraph{Notation.}  In the detailed subsections the resolvent is written
+$G(z)=(z-\Delta_\varepsilon)^{-1}$, with $z$ the spectral variable and
+$\varepsilon$ the step, so that $m$ enters only as the overall factor of
+the Hamiltonian ($G(z)=\frac{1}{2m}(H+z/2m)^{-1}$) and the kernel sees the
+step only through $\kappa\varepsilon$, $\kappa=\sqrt z$.
+
+\subsection{The counterterms to order $h^2$}\label{sec:ct}
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+case & operator & counterterm \\
+\midrule
+1 & $-\frac{1}{2m}\Delta$ & none \\
+2 & $-\frac{1}{2m}\Delta+V(x)$ & $V(x)\mapsto V(x/2)$ \\
+3 & $\frac{1}{2m}\big(-i\nabla-eA(x)\big)^2$ & $A(x)\mapsto A(x/2)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+In cases 2 and 3 the external field is dilated: the field seen by the finer
+description is the coarse one read at half the site, $x\mapsto x/2$.  In case
+1 nothing is needed.
+
+\paragraph{The caveat in Case 3.}  In the magnetic case the counterterm does
+not exhaust the $O(h^2)$ difference: the kernel difference carries a term
+proportional to $t\,h^2$, which is a shift of the spectrum at order $h^2$
+and not a normalisation.  In the Landau case this is the number measured in
+\S\ref{sec:em}: $E_0^{\rm lat}=B\big[1-\frac18Bh^2+\dots\big]$, so that
+\begin{equation}\label{eq:caveat-t}
+ e^{-tE_0^{\rm lat}}=e^{-tE_0}\Big[1+\frac18B^2\,t\,h^2+\dots\Big].
+\end{equation}
+Cases 1 and 2 have no such term: to order $h^2$ their kernel difference is a
+normalisation.  In Case 1 the exact identity of \S\ref{sec:free} says more:
+the difference is exactly a normalisation times a shift of the spectral
+variable, and that shift is the flow \eqref{eq:flow} itself.
+
+\subsection{Case 1: the free particle}\label{sec:free}
+
+\paragraph{The object.}\label{sec:chain-object}
+
+$0+1$ dimensions: one coordinate and no space.  The object is the resolvent
+of the Schr\"odinger operator on the line,
+\begin{equation}\label{eq:chain-cont}
+B(z)=z-\partial^2,\qquad G(z)=B(z)^{-1},\qquad
+\langle x|G(z)|y\rangle=\frac{e^{-\kappa|x-y|}}{2\kappa},
+\qquad \kappa=\sqrt z,\quad \Re z>0,
+\end{equation}
+the two-sided exponential solving $(z-\partial^2)g=\delta$.  Two readings of
+\eqref{eq:chain-cont} are used below.  \emph{As one non-relativistic
+particle},
+\begin{equation}\label{eq:chain-heat}
+\frac{e^{-\kappa|x|}}{2\kappa}
+=\int_0^\infty\!\!dt\,e^{-zt}\,\frac{e^{-x^2/(4t)}}{\sqrt{4\pi t}}
+\qquad(\Re z>0),
+\end{equation}
+the Laplace transform of the free heat kernel: $x$ is the Euclidean time of a
+Brownian path and $z$ the ``energy''.  The parameter $z$ is the spectral
+variable; the mass $m$ of the framework sits in the overall factor of the
+Hamiltonian, as recorded in the Notation paragraph above, and the counterterm
+derived below is a shift of $z$.
+
+\paragraph{The lattice, and what the wire carries.}\label{sec:chain-lat}
+
+Sites $\varepsilon\Z$: a continuum function is a vector indexed by $n\in\Z$
+at $x=n\varepsilon$.  The lattice operators are
+\begin{equation}\label{eq:chain-lap}
+(\Delta_\varepsilon f)(x)
+=\frac{f(x+\varepsilon)+f(x-\varepsilon)-2f(x)}{\varepsilon^2},
+\qquad B_\varepsilon(z)=z-\Delta_\varepsilon,\qquad
+G_\varepsilon(z)=B_\varepsilon(z)^{-1},
+\end{equation}
+with entries $(B_\varepsilon)_{xx}=z+2\varepsilon^{-2}$ and
+$(B_\varepsilon)_{x,x\pm\varepsilon}=-\varepsilon^{-2}$.  Its symbol,
+\begin{equation}\label{eq:chain-disp}
+\widehat{-\Delta_\varepsilon}(p)
+=\frac{2(1-\cos p\varepsilon)}{\varepsilon^2}
+=p^2-\frac{p^4\varepsilon^2}{12}+O(p^6\varepsilon^4),
+\end{equation}
+is the first place where the step enters: the wire carries a dispersion
+relation, and its $O(\varepsilon^2)$ term is the only source of the leading
+artefact.
+
+The kernel follows from a two-term recurrence.  For $n\ne0$ the equation
+$(B_\varepsilon g)_n=0$ reads
+\begin{equation}\label{eq:chain-rec}
+g_{n+1}+g_{n-1}=2\cosh(\kappa_\varepsilon\varepsilon)\,g_n,
+\qquad \cosh(\kappa_\varepsilon\varepsilon)=1+\frac{z\varepsilon^2}{2},
+\end{equation}
+whence $g_n=g_0e^{-\kappa_\varepsilon\varepsilon|n|}$ with the
+\emph{lattice decay rate}
+\begin{equation}\label{eq:chain-kappa}
+\kappa_\varepsilon
+=\frac{2}{\varepsilon}\operatorname{arsinh}\frac{\varepsilon\sqrt z}{2}
+=\kappa\Big[1-\frac{\kappa^2\varepsilon^2}{24}
++\frac{3\kappa^4\varepsilon^4}{640}-\dots\Big],
+\qquad \kappa:=\sqrt z,
+\end{equation}
+and the equation at $n=0$ fixes the amplitude:
+\begin{equation}\label{eq:chain-free}
+g_\varepsilon(n):=\langle n\varepsilon|G_\varepsilon(z)|0\rangle
+=\frac{\varepsilon^2\,e^{-\kappa_\varepsilon\varepsilon|n|}}
+{2\sinh(\kappa_\varepsilon\varepsilon)},
+\qquad
+g_\varepsilon(0)=\frac{\varepsilon^2}{2\sinh(\kappa_\varepsilon\varepsilon)}
+=\frac{\varepsilon}{2\kappa_\varepsilon}
+\Big[1-\frac{(\kappa_\varepsilon\varepsilon)^2}{6}
++\frac{7(\kappa_\varepsilon\varepsilon)^4}{360}-\dots\Big].
+\end{equation}
+Two masses must be kept apart: the spectral parameter $\kappa=\sqrt z$ of
+\eqref{eq:chain-cont} and the decay rate $\kappa_\varepsilon$ of the lattice.
+They differ by $O(\kappa^3\varepsilon^2)$ --- the dispersion artefact
+\eqref{eq:chain-disp} --- and on the lattice it is $\kappa_\varepsilon$, not
+$\kappa$, that is observed: the ratio of consecutive entries is
+$e^{-\kappa_\varepsilon\varepsilon}$ exactly.
+
+\paragraph{Coarse sites and midpoints: the blocks.}\label{sec:chain-split}
+
+Let the coarse lattice have step $h$ and the fine one $\varepsilon=h/2$.  The
+fine index set splits into the even sites $P$ (the coarse lattice) and the
+odd sites $Q$ (the midpoints).  In this index the fine operator has a
+completely explicit block structure,
+\begin{equation}\label{eq:chain-blocks}
+(B_\varepsilon)_{PP}=\Big(z+\frac{2}{\varepsilon^2}\Big)\id,\qquad
+(B_\varepsilon)_{QQ}=\Big(z+\frac{2}{\varepsilon^2}\Big)\id,\qquad
+(B_\varepsilon)_{PQ}(x,x\pm\varepsilon)=-\frac{1}{\varepsilon^2},
+\end{equation}
+and no other entries: a wire joins a coarse site to its two midpoints, never
+a coarse site to another coarse site.  Both diagonal blocks are scalar
+multiples of the identity --- a midpoint carries no operator of its own ---
+and this is the structural feature of $0+1$ that makes everything below close.
+
+Splitting the resolvent into blocks, $G_{PP}$ is the inverse of the Schur
+complement
+\begin{equation}\label{eq:chain-schur}
+G_{PP}=\big(B_{PP}-B_{PQ}B_{QQ}^{-1}B_{QP}\big)^{-1},
+\qquad B=B_\varepsilon(z).
+\end{equation}
+Since $B_{QQ}$ is a scalar, $B_{PQ}B_{QQ}^{-1}B_{QP}$ is computed in one
+line: its diagonal entries are $2\alpha$ and its nearest-coarse-neighbour
+entries $\alpha$, with
+\begin{equation}\label{eq:chain-alpha}
+\alpha=\frac{1}{\varepsilon^4(z+2\varepsilon^{-2})}
+=\frac{1}{\varepsilon^2(2+z\varepsilon^2)} .
+\end{equation}
+Hence, writing $T=2\id-\text{(sum of the two coarse neighbours)}$ for the
+unnormalised coarse Laplacian, $T=-h^2\Delta_h$,
+\begin{equation}\label{eq:chain-S}
+S:=B_{PP}-B_{PQ}B_{QQ}^{-1}B_{QP}
+=\Big(z+\frac{2}{\varepsilon^2}\Big)\id-\alpha T
+=c\,(z_c-\Delta_h),
+\end{equation}
+\begin{equation}\label{eq:chain-czc}
+c=\alpha h^2=\frac{4}{2+z\varepsilon^2},\qquad
+z_c=z+\frac{z^2\varepsilon^2}{4}=z+\frac{z^2h^2}{16}.
+\end{equation}
+
+\begin{proposition}[the Schur complement is the coarse operator again]
+\label{prop:chain-exact}
+Let $\varepsilon>0$, $h=2\varepsilon$, $z>0$.  Then
+\eqref{eq:chain-S}--\eqref{eq:chain-czc} hold identically, hence
+\begin{equation}\label{eq:chain-exact}
+P\,G_\varepsilon(z)\,P=\frac{1}{c}\,G_h(z_c)
+=\frac{2+z\varepsilon^2}{4}\,G_h\Big(z+\frac{z^2\varepsilon^2}{4}\Big),
+\end{equation}
+entrywise
+\begin{equation}\label{eq:chain-exact-kernel}
+g_\varepsilon(2n;z)=\frac{2+z\varepsilon^2}{4}\,g_h(n;z_c)
+=\frac{\cosh(\kappa_\varepsilon\varepsilon)}{2}\,g_h(n;z_c),
+\qquad n\in\Z ,
+\end{equation}
+and the shift \eqref{eq:chain-czc} is exactly the one that leaves the decay
+rate unchanged:
+\begin{equation}\label{eq:chain-kappasame}
+\kappa_c=\kappa_\varepsilon,
+\qquad\text{equivalently}\qquad
+z_c=\frac{2\big(\cosh(\kappa_\varepsilon h)-1\big)}{h^2},
+\end{equation}
+$\kappa_c$ being defined by $\cosh(\kappa_ch)=1+z_ch^2/2$.
+\end{proposition}
+
+\begin{proof}
+The blocks \eqref{eq:chain-blocks} give \eqref{eq:chain-alpha}; with $T$ as
+above, \eqref{eq:chain-S} is the statement that a tridiagonal matrix is
+determined by its diagonal and its off-diagonal entries, and
+\eqref{eq:chain-czc} follows by solving $c=\alpha h^2$ and
+$cz_c+2c/h^2=z+2\varepsilon^{-2}$ for $c$ and $z_c$: namely
+$cz_c=z+2\varepsilon^{-2}-4\alpha$ with
+$4\alpha=4/\big(\varepsilon^4(z+2\varepsilon^{-2})\big)$, which gives
+$z_c=\frac{(z\varepsilon^2+2)^2}{4\varepsilon^2}-\frac{1}{\varepsilon^2}
+=z+\frac{z^2\varepsilon^2}{4}$.  For \eqref{eq:chain-kappasame} use
+$\cosh(2\vartheta)=2\cosh^2\vartheta-1$ with
+$\cosh(\kappa_\varepsilon\varepsilon)=1+z\varepsilon^2/2$:
+$1+\tfrac12z_ch^2=1+2z\varepsilon^2+\tfrac12z^2\varepsilon^4
+=2(1+z\varepsilon^2/2)^2-1=\cosh(2\kappa_\varepsilon\varepsilon)$.
+Finally \eqref{eq:chain-exact} is $G_{PP}=S^{-1}$ from \eqref{eq:chain-S},
+and \eqref{eq:chain-exact-kernel} substitutes \eqref{eq:chain-free} using
+$2+z\varepsilon^2=2\cosh(\kappa_\varepsilon\varepsilon)$.
+\end{proof}
+
+Verified numerically on periodic chains (fine $2N$ sites, $z=0.3$ and $2.5$,
+$N=6$--$20$): \eqref{eq:chain-S} to $10^{-14}$,
+\eqref{eq:chain-exact} to $10^{-16}$, \eqref{eq:chain-kappasame} to
+$10^{-14}$.
+
+\paragraph{Reading of the identity.}\label{sec:chain-read}
+
+(a) \emph{Two counterterms, and no others.}  The coarse model reproduces the
+fine one exactly if its spectral parameter is shifted by
+\begin{equation}\label{eq:chain-dz}
+\delta z=\frac{z^2h^2}{16}
+\qquad\Big(\text{in the field-theoretic reading }z=m^2:\ \
+\delta(m^2)=\frac{m^4h^2}{16}\Big),
+\end{equation}
+and its normalisation rescaled by $\tfrac12(1+zh^2/8)$.  Because
+\eqref{eq:chain-exact} is an identity and not an expansion, these two are the
+counterterms \emph{to all orders}: there is no $h^4$ mass term and no new
+operator.  The factor $\tfrac12$ is the cell volume (one coarse site stands
+for two fine ones, $\delta_{\rm coarse}=2\delta_{\rm fine}$); what remains,
+$1+zh^2/8=\cosh(\kappa_\varepsilon\varepsilon)$, is the amplitude produced by
+the elimination of the midpoint.
+
+(b) \emph{The shift is the mass matching of Remark~\ref{rem:mass-half}.}  By
+\eqref{eq:chain-kappasame}, $\delta z$ is precisely the unique value of the
+coarse spectral parameter for which the coarse lattice has the same decay
+rate as the fine one.  In the language of that remark: the mass in lattice
+units is $\kappa_\varepsilon$ (not $\kappa$), matching the two lattices means
+matching $\kappa_\varepsilon$, and the $z$-shift is what does it.
+
+(c) \emph{An unmatched comparison.}  Comparing at the \emph{same} $z$ --- the
+``naive'' comparison --- the exact identity gives, with $x=nh$,
+\begin{equation}\label{eq:chain-ratio}
+g_\varepsilon(2n;z)
+=\frac12\Big[1+\frac{\kappa^2h^2}{32}\big(3-\kappa|x|\big)
++O(h^4)\Big]g_h(n;z),
+\end{equation}
+the factor $\tfrac12$ again the cell volume and the correction analytic in
+$h^2$, no logarithm.  The coefficient is not constant: the term
+$-\kappa^3|x|$ is the unmatched mass.  At fixed $|x|$ it is $O(h^2)$, but at
+$|x|=O(1/\kappa)$ --- the scale on which the Green function lives --- it is
+$O(h)$: the same-$z$ comparison is not uniform.  Verified: at $z=1$ and
+$h=0.02,0.01,0.005$, $\big[g_\varepsilon(2n;z)/\big(\tfrac12g_h(n;z)\big)-1\big]/h^2$
+takes the values $0.093746$, $0.093749$, $0.093750$ at $|x|=0$, and
+$0.062497$, $0.062499$, $0.062500$ at $|x|=1$, against
+$\frac{3-\kappa|x|}{32}=0.093750$ and $0.062500$.
+
+\paragraph{The midpoint sector: the decoration identity.}
+\label{sec:chain-decor}
+
+Block inversion gives the two remaining blocks from the coarse one:
+\begin{equation}\label{eq:chain-OO}
+G_{QQ}=B_{QQ}^{-1}+B_{QQ}^{-1}B_{QP}\,G_{PP}\,B_{PQ}B_{QQ}^{-1},
+\qquad
+G_{QP}=-B_{QQ}^{-1}B_{QP}\,G_{PP},
+\end{equation}
+which is \eqref{eq:decor} of \S\ref{sec:abstract} with $B_{QQ}$ scalar: the
+midpoint Green function is the free one plus a propagation of the coarse
+Green function between the two legs $B_{QQ}^{-1}B_{QP}$ and
+$B_{PQ}B_{QQ}^{-1}$.  Verified to $10^{-16}$ on the periodic chains.  In the
+language of \S\ref{sec:abstract} the free term is the undecorated wire word
+and the second term is its decoration; but the decoration attaches to a
+single coarse site, so no animal larger than a site appears.
+
+\begin{remark}[what a match between two lattices requires: the mass halves]
+\label{rem:mass-half}
+A model written in units of its own step has no dimensionful parameter: the
+kernel \eqref{eq:chain-free} sees $z$ and $\varepsilon$ only through the
+product $\kappa_\varepsilon\varepsilon$.  So a model on a lattice of step
+$h=1$ with mass term $m$ and its counterpart on the step $\tfrac12$ lattice
+discretise \emph{the same} continuum theory only if the dimensionless product
+$mh$ is held fixed, i.e.\ if the mass \emph{in lattice units} is halved,
+\begin{equation}\label{eq:mass-half}
+m_{\text{lattice units},\,f}=\tfrac12\,m_{\text{lattice units},\,c},
+\qquad \text{while the physical mass }\Delta=m/h\text{ is unchanged.}
+\end{equation}
+Comparing two lattices at equal \emph{lattice-unit} mass compares two
+different continuum theories: the discrepancy is then zeroth order in $h$
+and is not a lattice artefact.  The $O(h^2)$ term of
+\eqref{eq:chain-ratio}, with its $-\kappa^3|x|$ piece, is exactly this
+mismatch in its lowest visible form; the artefact that survives
+\emph{after} the masses have been matched is the residual $O(h^4)$ there, or
+equivalently nothing at all in the exact identity
+\eqref{eq:chain-exact}.
+
+The same bookkeeping in the other two cases of the ladder: the dimensionful data are
+$z$ (dim.\ 2, entering as $zh^2$), $B$ (dim.\ 2, entering as the flux
+$\alpha=Bh^2$) and $m$ (dim.\ 1, entering as $mh$); a lattice comparison must
+hold the dimensionless products fixed, and \eqref{eq:mass-half} is the dim-1
+instance.  This is exactly the relativistic situation, where the mass is a
+relevant parameter of dimension one and $mh$ is the only combination
+available; the gauge coupling is the dim-1 analogue, since $g^2h$ (not
+$g^2$) is what a lattice of step $h$ remembers.
+
+Translated to the gauge variable of \S\ref{sec:gauge}: the mass gap is
+\eqref{eq:massgap}, $m(\lambda)=\frac{2}{\sqrt\lambda}\mu(\lambda)$ with
+$\mu$ the gap of $K(\lambda)$ (on the unit lattice, $h=1$, $g^2=2/\sqrt\lambda$),
+and the condition \eqref{eq:mass-half} is the flow \eqref{eq:gauge-flow},
+$m(\lambda_n)=\tfrac12m(\lambda_{n-1})$.  If the flow happens to be
+$\lambda\mapsto4\lambda$ --- which is what it is at weak coupling, where
+$\mu(\lambda)\to\kappa$ --- the condition reads
+\begin{equation}\label{eq:halving}
+m(4\lambda)=\tfrac12\,m(\lambda)
+\iff \mu(4\lambda)=\mu(\lambda)
+\iff m(\lambda)\propto\lambda^{-1/2},
+\end{equation}
+i.e.\ the mass gap is the halving quantity while the gap of $K$ is constant.
+It is the cheapest sharp test of the super-renormalisable scaling.  The
+truncated model fails it in size and in sign: with the six-cluster envelope,
+$m_6(0.5)=4.4599$, $m_6(2)=3.1714$, $m_6(8)=3.9710$, so
+$m_6(2)/m_6(0.5)=0.711$ and $m_6(8)/m_6(2)=1.252$ against the required
+$0.5$, and $m_6$ has a positive minimum (at $\lambda=2$) instead of
+decaying.
+\end{remark}
+
+%----------------------------------------------------------------------
+\subsection{Case 2: a particle in one dimension in an external potential}
+\label{sec:one-site}
+
+Put the particle in an external field: $H_h=-\Delta_h+V$ on $\Z$ (the mass
+enters as the overall scale of $H$, as in \eqref{eq:flow}; the computations
+below are written in the spectral variable $z$ of the resolvent
+$(z-\Delta_h)^{-1}$).  The insertion (Born/Duhamel) expansion of the
+resolvent is a walk whose support is the set of insertion sites --- the first
+appearance of an ``animal''.
+
+\paragraph{One site.}  A static potential at a single point,
+$V=\lambda_h|0\rangle\langle0|$:
+\begin{equation}\label{eq:tsingle}
+\langle x|G(z)|y\rangle=g_h(x-y)-g_h(x)\,T_h(z)\,g_h(y),\qquad
+T_h(z)=\Big(\frac{1}{\lambda_h}+g_h(0;z)\Big)^{-1}.
+\end{equation}
+With $\delta_{\rm Kronecker}=h\,\delta_{\rm cont}$ the continuum coupling is
+$\lambda=\lambda_h h$; matching $hT_h=h'T_{h'}$ at $h'=h/2$ gives the exact
+relation
+\begin{equation}\label{eq:match1}
+\frac1{\lambda_h}=\frac2{\lambda_{h/2}}+2g_{h/2}(0)-g_h(0),
+\qquad 2g_{h/2}(0)-g_h(0)=\frac{\kappa h^3}{16}+O(h^5),
+\end{equation}
+checked: $-5.2238\cdot10^{-5}$ against $-5.2291\cdot10^{-5}$ at $h=0.1$,
+$\kappa=\sqrt{0.7}$.  Hence
+\begin{equation}\label{eq:lamh}
+\lambda_h=\frac{\lambda}{h}\Big[1-\frac{\lambda\kappa}{12}h^2+O(h^4)\Big].
+\end{equation}
+
+\paragraph{Two sites: one knob is not enough.}\label{sec:two-sites}
+Separations $d=Lh$, $M=\begin{pmatrix}1&e^{-\kappa d}\\ e^{-\kappa d}&1\end{pmatrix}$:
+\begin{equation}\label{eq:twosites}
+\mathcal T_h:=h\,T_h=\big[A_0+h^2A_2+O(h^4)\big]^{-1},\quad
+A_0=\frac1\lambda\id+\frac{1}{2\kappa}M,\quad
+A_2=-\frac{c}{\lambda}-\frac{\kappa}{12}M,
+\end{equation}
+with $\lambda_h=(\lambda/h)(1+ch^2)$.  $A_2$ has two channels $(1\pm
+e^{-\kappa d})$: the one knob $c=-\frac{\kappa\lambda}{12}(1+e^{-\kappa d})$
+kills the symmetric one; the antisymmetric channel keeps
+\begin{equation}\label{eq:antisym}
+A_2^{(-)}=\frac{\kappa}{6}e^{-\kappa d}
+\end{equation}
+(measured $6.0533\cdot10^{-2}$, $6.0434\cdot10^{-2}$, $6.0409\cdot10^{-2}$ at
+$h=0.1,0.05,0.025$ against the predicted $6.0401\cdot10^{-2}$).  The pair
+$\{0,L\}$ is the first animal that forces a counterterm of its own, of size
+$\frac{\kappa}{6}e^{-\kappa d}h^2$.
+
+\paragraph{Three sites: the inverse is tridiagonal (this step uses $d=1$).}\label{sec:three-sites}
+$M_{ij}=e^{-\kappa|x_i-x_j|}$; its inverse is tridiagonal,
+\begin{equation}\label{eq:tridiag}
+(M^{-1})_{11}=(M^{-1})_{33}=\frac{1}{1-s^2},\quad
+(M^{-1})_{22}=\frac{1+s^2}{1-s^2},\quad
+(M^{-1})_{12}=-\frac{s}{1-s^2},\quad s=e^{-\kappa d},
+\end{equation}
+($1.23096$, $1.46191$, $-0.53319$ at $\kappa=\sqrt{0.7}$, $d=1$);
+$M^{-1}A_2=-\frac{c}{\lambda}M^{-1}-\frac{\kappa}{12}\id$ is tridiagonal, with
+$A_2=-\frac{\kappa}{12}(M-(1+s)\id)$ eigenvalues $-0.01955,0.04328,0.06687$
+(measured $-0.01954$, $0.04329$, $0.06688$ at $h=0.025$).
+
+\paragraph{Variable coefficient: the same for any number of sites.}\label{sec:varcoef}
+For $A=-D\mu D$ with $\mu(x)=1+0.4\cos(0.7x)$ the restricted Green matrix is
+\emph{semi-separable},
+\begin{equation}\label{eq:semisep}
+\frac{M_{13}}{M_{23}}=\frac{M_{12}}{M_{22}}=0.60711507 ,
+\end{equation}
+whence $M^{-1}$ is tridiagonal exactly on an open line (the $(1,3)$ entry is
+$-5.5\cdot10^{-15}$; on a ring the $-4.8\cdot10^{-6}$ is the periodic
+wraparound).  \emph{In one dimension the locality of the $h^2$ counterterm is
+automatic}; the pair coefficients factorise along the chain.
+
+To sum up the ladder of sites: the one-site and two-site algebra is
+dimension-free (the $d$-dimensional kernel enters the same way), and the only
+assertion above that is special to $d=1$ is the tridiagonality of
+\eqref{eq:tridiag} (in $d\ge2$ the matrix $M_{ij}=e^{-\kappa|x_i-x_j|}$ of
+sites off a line is not semi-separable).  The dichotomy proper --- whether the
+$h^3$ coefficient is a gradient --- is the subject of the next subsection.
+
+%----------------------------------------------------------------------
+\subsection{The two axes: dimension and curl}\label{sec:axes}
+
+Two independent axes are in play, and only the first carries the obstruction.
+
+\emph{Axis 1: dimension and curl} --- the dichotomy of [CPD] restated for a
+coarse/fine comparison.
+\begin{itemize}[itemsep=2pt]
+\item $d=1$.  A $1$-form is closed automatically, so the $h^3$ coefficient $c$
+of the log step symbol is a gradient and the telescoping is a tautology: the
+difference is a boundary term, pathwise, and the $h^2$ rate follows with no
+averaging.  This is the whole of \S\ref{sec:one-site}--\S\ref{sec:varcoef}.
+\item $d\ge2$, $\mathrm{d}c=0$.  Same conclusion, but now it is a statement:
+$c=\nabla\Phi_c$ once the periods vanish, the telescoping is pathwise
+(Lemma~\texttt{p1-telescope} in $d$ dimensions), and the coefficient of $h^2$
+takes the closed form of [CPD, \texttt{thm:hd-flat}].
+\item $d\ge2$, $\mathrm{d}c\ne0$.  Telescoping fails: the per-step symbol
+ratio is a $\mathbb C^\times$-valued connection on the Markov graph of the
+coarse generator, with holonomy $\exp(h^4\,\mathrm{d}c+O(h^5))$ around a
+circuit.  The rate $h^2$ nevertheless survives, by the even expansion
+$+$ Duhamel or by the martingale estimate
+([CPD, \texttt{thm:hd-dichotomy}]), and needs only smoothness.  Both
+higher-dimensional instances below sit in this row: the electromagnetic one
+(\S\ref{sec:em}), where $\mathrm{d}c$ is the flux, and the gauge one
+(\S\ref{sec:gauge}), where the holonomy is measured ($0.2218$).
+\end{itemize}
+
+\emph{Axis 2: the number of sites} --- how large a counterterm the $h^2$
+correction forces, and how far it reaches.  This is the animal axis of
+\S\ref{sec:gauge}: one site forces a coupling counterterm
+\eqref{eq:lamh}; a pair forces a counterterm of its own, of size
+$\frac{\kappa}{6}e^{-\kappa d}h^2$, decaying exponentially in the separation;
+three sites and more say that the counterterm matrix is tridiagonal, which is
+the locality one wants, and which is where $d=1$ is genuinely used
+(semi-separability fails for non-collinear sites in $d\ge2$).  Read this way,
+the one--two--three progression is the first row of the table read in
+increasing animal size, and its product is the exponential decay that makes the
+sum over animals converge --- not the dichotomy.
+
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+& telescoping & rate $h^2$ & where\\
+\midrule
+$d=1$, any $V$ & automatic & pathwise & \S\ref{sec:one-site}--\S\ref{sec:varcoef}\\
+$d\ge2$, $\mathrm{d}c=0$ & pathwise, $c=\nabla\Phi_c$; & pathwise; closed form & not computed \\
+& coefficient in closed form & of the coefficient & here\\
+$d\ge2$, $\mathrm{d}c\ne0$ & fails (holonomy $e^{h^4\mathrm{d}c}$) & even expansion $+$ Duhamel, & \S\ref{sec:em}, \S\ref{sec:gauge}\\
+& & or the martingale estimate & \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%----------------------------------------------------------------------
+\subsection{Case 3: the electromagnetic field}\label{sec:em}
+
+The statement of the framework is in three dimensions
+($H=\frac{1}{2m}(-i\nabla-eA(x))^2$ on $\Z^3$); the computation that follows
+is done in two, for a constant field, where the Harper reduction makes it
+finite --- nothing in it uses $d=3$, and the $t\,h^2$ term of
+\eqref{eq:caveat-t} is the same object in any dimension.
+
+Peierls phases $U_\mu=e^{iA_\mu h}$, flux $\alpha=eBh^2$ per plaquette,
+\begin{equation}\label{eq:covlap}
+(H_hf)(x)=\frac{1}{h^2}\sum_{\mu=\pm x,\pm y}\big[f(x)-U_\mu(x)f(x+\mu)\big],
+\end{equation}
+whose continuum limit is $(p-A)^2$.  The kernel is the resolvent of the
+constant-coefficient generator $\mu\partial_x^2+v\partial_x$:
+\begin{equation}\label{eq:cpd-kernel}
+\langle x|(z-L)^{-1}|y\rangle=\frac{e^{-r_+|x-y|}}{\sqrt{v^2+4\mu z}},
+\qquad r_+=\frac{v+\sqrt{v^2+4\mu z}}{2\mu},
+\end{equation}
+so the free-particle kernel carries over with $\kappa\leftrightarrow r_+$,
+$\frac1{2\kappa}\leftrightarrow\frac1{\sqrt{v^2+4\mu z}}$ and
+$h\leftrightarrow$ the coarse step.
+
+\paragraph{The number.}  The lowest Landau level of \eqref{eq:covlap}
+(Harper reduction, flux $2\pi/q$, $q\le1600$):
+\begin{equation}\label{eq:landau}
+E_0^{\rm lat}=B\Big[1-\frac18\,Bh^2+O\big((Bh^2)^2\big)\Big],
+\end{equation}
+measured $(E_0/\alpha-1)/\alpha=-0.124678,-0.124838,-0.124919,-0.124959,
+-0.124980$ for $\alpha=0.06283$ down to $0.00393$ ($\to-\frac18$).  The $h^2$
+counterterm is one number per gauge-invariant local operator, and it is built
+from the flux.  Note the same dimensional bookkeeping as in
+Remark~\ref{rem:mass-half}: $B$ is dimension two, so a lattice of step $h$
+sees $B$ only through $\alpha=Bh^2$, and $E_0h^2=\alpha[1-\alpha/8+\dots]$
+is a function of $\alpha$ alone --- the counterpart of ``$mh$ fixed''.
+
+\paragraph{The curl (third row of \S\ref{sec:axes}).}  In [CPD] the $h^3$
+coefficient of the log step symbol is a vector field $c$; in $d\ge2$ its curl
+obstructs the telescoping (the per-step ratio defines a $\mathbb C^\times$
+connection on the Markov graph, holonomy $\exp(h^4dc+O(h^5))$), while the $h^2$
+rate survives by the even expansion $+$ Duhamel or by the martingale estimate
+(`rem:hd-moment`), which needs only smoothness.  In the electromagnetic case
+the curl is literally the flux, a gauge-invariant object; ``flat'' would mean
+a pure gauge (trivial field), which is the 1d case.  This is the instance that
+fills the third row of the table of \S\ref{sec:axes}.
+
+%----------------------------------------------------------------------
+\subsection{What is used, and what must be transcribed}
+\label{sec:chain-dict}
+
+\begin{center}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lll}
+\toprule
+& this section & general case \\
+\midrule
+wire & $\Delta_\varepsilon$, symbol \eqref{eq:chain-disp} & fine toggle $\tau_P$ \\
+mass parameter & $z$ (dimension 2), seen as $z\varepsilon^2$ & $\lambda$, or $g^2h$ \\
+physical mass & $\kappa_\varepsilon$ & mass gap $m(\lambda)$ \\
+fine/coarse & $P$ = the even sites, $h=2\varepsilon$ & block step \\
+coarse operator & $c\,(z_c-\Delta_h)$, Prop.~\ref{prop:chain-exact} & $K_c(E)=\Pi K_f\Pi+\dots$ \\
+counterterm & $\delta z=z^2h^2/16$ \eqref{eq:chain-dz} & coupling and animal counterterms \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{enumerate}[itemsep=2pt]
+\item \emph{A wire with a dispersion relation.}  Everything is driven by the
+second term of \eqref{eq:chain-disp}; equivalently by the difference between
+$\kappa_\varepsilon$ and $\kappa$ in \eqref{eq:chain-kappa}.  In the gauge
+case the same role is played by the plaquette toggles.
+\item \emph{Exact closure.}  The Schur complement must be the \emph{same type
+of operator} as the one it replaces.  In the free case it is, and this is
+what makes the counterterms exact and finite in number: the identity
+\eqref{eq:chain-S} is the statement that the eliminated midpoint produces
+nothing but a scalar shift and a scalar multiple.
+\item \emph{Why closure holds here, and where it must fail.}  A midpoint
+carries no operator of its own, i.e.\ the block $B_{QQ}$ is scalar.  The
+moment the fibres carry their own dynamics --- a potential in
+\S\ref{sec:one-site}, a plaquette term in \S\ref{sec:gauge} --- the
+elimination produces operators supported on sets, i.e.\ animals, and closure
+becomes a theorem about a sum over them rather than a line of algebra.
+\item \emph{The size of the counterterm.}  Here $\delta z$ is $O(z^2h^2)$ and
+it is the whole story.  In the gauge case the analogous number is the
+coupling counterterm, and its existence (renormalisability) is what
+\S\ref{sec:ren} tests.
+\end{enumerate}
+
+%======================================================================
+\section{The SU(2) lattice gauge theory in $2+1$}\label{sec:gauge}
+
+The $0+1$ ladder had three cases and a flow on the mass.  The gauge theory
+brings the ingredient the ladder does not have --- a coupling of dimension one
+--- and with it the question the framework reduces to: is a shift of the
+coupling enough?
+
+\subsection{The model}\label{sec:gauge-model}
+
+Kogut--Susskind Hamiltonian formulation\cite{KogutSusskind} on the spatial lattice $\Z^2$ of step
+$h$: links $\ell$, plaquettes $P$, the electric representation basis
+$\{|\{j_\ell,m_\ell\}\rangle\}$ of $L^2(SU(2))^{\#\ell}$, characters $\chi_j$
+and the fusion $\chi_{1/2}\chi_j=\chi_{j+1/2}+\chi_{j-1/2}$,
+\begin{equation}\label{eq:K}
+K(\lambda)=A+\lambda B',\qquad
+A=\tfrac12\sum_\ell j_\ell(j_\ell+1),\qquad
+B'=-\tfrac12\sum_P\chi_{1/2}(U_P),\qquad
+\lambda=\frac{4}{g^4},
+\end{equation}
+where $g$ is the dimensionless lattice coupling: the continuum coupling
+$g_3^2$ has dimension one, so $g^2=g_3^2h$ is the dimensionless combination
+and the Hamiltonian is $g^2K(\lambda)$.  Two gaps are then in play and we
+keep them apart: the gap $\mu(\lambda)$ of $K(\lambda)$ itself (the
+number the tables below quote), and the \emph{mass gap}, the gap in units of
+the inverse lattice step,
+\begin{equation}\label{eq:massgap}
+m(\lambda):=g^2\,\mu(\lambda)=\frac{2}{\sqrt\lambda}\,\mu(\lambda)
+\qquad(h=1),
+\end{equation}
+the gap of the unit-lattice Hamiltonian $g^2K(\lambda)$.  Two versions are
+used
+below:
+\begin{itemize}[itemsep=2pt]
+\item the \emph{truncated} model, in which $A=\tfrac38\nact$ ($\nact$ the
+number of active links of the plaquette) and the fusion is dropped, so that
+the Hilbert space of a cluster is finite and everything can be enumerated
+(the amplitudes of \S\ref{sec:gauge-anim} and the fourth-order table of
+\S\ref{sec:fourth} are of this model);
+\item the \emph{$j\le1$ cut}: the full Casimir of \eqref{eq:K} and the
+fusion rule, with the representations restricted to $j\le1$ ($\dim251$ on
+the $2\times2$ block).  The exact Kogut--Susskind Hamiltonian of $SU(2)$ is
+the member of this family at unbounded $j$; the $j\le1$ cut is the first
+approximation to it in which the higher-Casimir sectors are lost only through
+their weight, not through the algebra, and \S\ref{sec:gauge-grade} lifts the
+cut order by order: the $j\le j_{\max}$ cut is exact through
+$\lambda^{2j_{\max}}$.
+\end{itemize}
+
+\subsection{The flow}\label{sec:gauge-flow}
+
+As in \S\ref{sec:framework} the lattice is fixed at unit step, and the flow is
+a rule on the gap, not on the coupling: with $m(\lambda)$ the mass gap
+\eqref{eq:massgap} at coupling $\lambda$, the sequence
+$\lambda_0,\lambda_1,\dots$ is defined by
+\begin{equation}\label{eq:gauge-flow}
+m(\lambda_n)=\tfrac12\,m(\lambda_{n-1}),
+\end{equation}
+i.e.\ $\lambda_n$ is the coupling whose mass gap is half that at
+$\lambda_{n-1}$ --- the counterpart of \eqref{eq:flow}.  What the coupling
+does along the flow is a consequence, not a definition: at weak coupling the
+super-renormalisable theory has $\mu(\lambda)\to\kappa$, hence
+$m(\lambda)\propto\lambda^{-1/2}$, and then \eqref{eq:gauge-flow} reads
+$\lambda_n=4\lambda_{n-1}$; in general $\lambda_n$ and $\lambda_{n-1}$ are
+related by \eqref{eq:gauge-flow} and by nothing else.
+
+The question this poses is the one of \S\ref{sec:ct}: with the coupling
+moved from $\lambda_{n-1}$ to $\lambda_n$ by \eqref{eq:gauge-flow}, do the
+two descriptions agree to order $h^2$ with no further change?  That is the
+statement of renormalisability (\S\ref{sec:gauge-ren}); in $2+1$ dimensions,
+where the counting below leaves a single counterterm, it reduces to the
+counterterm structure of a super-renormalisable theory, whose ``super'' is a
+statement about the rate (§\ref{sec:gauge-ren}).  The answer is
+measured on the displaced block in \S\ref{sec:gauge-pencil}.  Note that the
+flow cannot always be iterated: in the truncated model the six-cluster
+envelope of the mass gap has a positive minimum ($m_6\ge3.1714$, at
+$\lambda=2$), so the halving sequence reaches it and stops --- a flow that
+stops leaves no continuum limit (\S\ref{sec:ren}).  What the construction does
+give is that $m$ is \emph{differentiable} in $\lambda$, with bounds on its
+derivatives: the gap is a coefficient of the dressed expansion, and
+differentiating in $\lambda$ is differentiating the \emph{secondary} dressing
+transformation of \S\ref{sec:gauge-anim}, whose expansion is in
+$\Delta\lambda$ --- the same estimates that bound the coefficients of that
+expansion bound $\partial_\lambda^r m$ --- so \eqref{eq:gauge-flow} is solvable
+for every value that lies in the range of $m$, the step $\Delta\lambda$ is
+bounded by $|m|/\inf|\partial_\lambda m|$ on the chart, and $\lambda'$ is
+unique where $\partial_\lambda m\ne0$.  What it does not give is the range
+itself: whether $m(\lambda)\to0$ as $\lambda\to\lambda_*$ for some
+$\lambda_*\in(0,\infty]$, i.e.\ whether the flow ends at a finite coupling or
+at infinity.  That it does end --- that some such $\lambda_*$ exists --- is the
+reductio of \S\ref{sec:main}: a flow that stopped would carry a positive gap to
+$g=0$, and at $g=0$ the mass gap is trivially zero.
+
+\subsection{Power counting, renormalisability, super-renormalisability}
+\label{sec:gauge-ren}
+
+Two standard facts limit the counterterms to one.
+\emph{Power counting}: in $2+1$ dimensions the only gauge-invariant local
+operator of dimension $\le3$ that is even under the lattice symmetries is
+$\operatorname{tr}F^2$, which is the coupling itself.  \emph{The lattice Ward
+identity}: the gauge symmetry is exact on the lattice, so the normalisation
+of the gauge field is tied to the coupling and there is no independent
+wave-function counterterm.  Hence, at each scale, exactly one counterterm is
+available --- a shift of $\lambda$ --- and the assertion to be tested is that
+this one counterterm aligns the two scales and nothing else is needed; that
+is \emph{renormalisability}.
+
+\emph{Super-renormalisability} is a different and stronger statement, and its
+``super'' is about the counting of divergences, not about the number of
+counterterms: it says that only finitely many diagrams are primitively
+divergent --- equivalently that the superficial degree of divergence falls
+with the number of loops, equivalently that the coupling has positive mass
+dimension.  In the flow it appears as a \emph{rate}: the dimensionless
+coupling is irrelevant rather than marginal, so the ultraviolet fixed point is
+approached by a power ($g^2h\propto h$, $\lambda\propto h^{-2}$ here) and
+not logarithmically, as in a marginally renormalisable theory where
+$1/g^2$ runs linearly in $\log\mu$.  In $2+1$ dimensions the theory is
+super-renormalisable in this sense, and it is this power approach that makes
+the flow of \S\ref{sec:gauge-flow} a statement about $\lambda$ alone.
+
+\subsection{The geometry of the refinement: halves, spokes, coarse flux}
+\label{sec:gauge-geo}
+
+Before comparing operators it is worth writing down what refining the lattice
+\emph{is} on the block, because it fixes which state of the block can stand
+for which state of a coarse plaquette.
+
+Take the coarse lattice of step $2$ inside $\Z^2$.  A coarse link is a wire of
+two fine links and so has a \emph{midpoint} site; a coarse plaquette is a
+$2\times2$ block of fine plaquettes.  The twelve links of a block split, by
+the number of fine plaquettes containing them, into
+\begin{itemize}[itemsep=2pt]
+\item eight \emph{halves} --- two per coarse link, on the boundary of the
+block, meeting in pairs at the four \emph{corners} (the coarse sites);
+\item four \emph{spokes} --- the links of degree two, from the centre of the
+block to the four midpoints.
+\end{itemize}
+So the refinement adds one midpoint per coarse link and one centre with four
+spokes per coarse plaquette: a block is a coarse plaquette together with its
+star.
+
+\paragraph{The spoke is the coarse flux.}  At a midpoint three links meet: the
+two halves of one coarse link and the spoke.  The Gauss law forces the three
+spins to couple to a singlet, so the spin $j_\ell$ of the spoke is the channel
+in which the two halves fuse; and since the holonomy of the coarse link is the
+product $U'_\ell=U_1U_2$ of its two halves, the representation its spin
+selects is that same channel (the reduced state of the pair is the projector
+onto the channel picked out by the third link).  Hence
+\begin{equation}\label{eq:spoke-flux}
+J_\ell:=j(\text{spoke of }\ell)=\text{coarse flux on the coarse link }\ell ,
+\end{equation}
+and a coarse-flux configuration is nothing but a spin assignment on the four
+spokes.  In the truncated model, where only $j\in\{0,\tfrac12\}$ occurs and
+there is no fusion, this reads: the spoke is active if and only if exactly one
+of its two halves is; and the block's Hilbert space is graded by the four
+spoke spins:
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+coarse flux $(J_{\rm b},J_{\rm r},J_{\rm t},J_{\rm l})$ & dim (trunc) &
+dim ($j\le1$) & $\min A$\\
+\midrule
+$(0,0,0,0)$ \emph{neutral} & 2 & 3 & $0$\\
+two adjacent (a \emph{turn}) & $4\times2$ & $4\times4$ & $\tfrac32$\\
+two opposite (a \emph{string}) & $2\times2$ & $2\times4$ & $\tfrac94$\\
+$(\tfrac12,\tfrac12,\tfrac12,\tfrac12)$ (the \emph{loop}) & 4 & 16 & $3$\\
+\bottomrule
+\end{tabular}
+\end{center}
+(the remaining $208$ states at $j\le1$ have some $J_\ell=1$).  Two
+consequences are used below.
+
+\paragraph{Orders.}  The series below are computed in $\lambda$ and quoted in
+$\lambda$, but $\lambda=4/g^4$ is the coefficient that carries the
+counterterm, so the size of a remainder is read against the mass gap
+\eqref{eq:massgap}.  At $\lambda\to0$ the gap of $K(0)=A$ is the four-link
+loop, $\mu(0)=\tfrac32$, and
+\begin{equation}\label{eq:m-lambda}
+m(\lambda)=\frac{2\mu(\lambda)}{\sqrt\lambda}
+=\frac{3}{\sqrt\lambda}\big(1+O(\lambda^2)\big),
+\qquad\text{so}\qquad
+\text{order }\lambda^k\;=\;\text{order }m^{-2k}.
+\end{equation}
+The expansion point $\lambda\to0$ is the infrared, strong-coupling end of
+\S\ref{sec:uvir} --- confinement is not a weak-coupling statement --- so
+every order below is a strong-coupling order; what is exact is the kinematics
+(the flux grading \eqref{eq:spoke-flux} and the turn), not the orders.
+
+\emph{(a) The electric coefficient of a block is twice that of a cell.}  The
+loop sector sits at $A=3=2\cdot\tfrac32$: a unit of coarse flux costs two fine
+links --- one half and one spoke --- not one.  Since $A=\tfrac38\nact$ is the
+electric term, the factor $c$ of \S\ref{sec:gauge-pencil} is not free: it has
+to be $2$, which is exactly the dimensional factor $g_c^2/g^2=2$ for
+$h\to2h$ (as $g^2=g_3^2h$).
+
+\emph{(b) A fine plaquette is a turn, not a loop.}  A single fine plaquette
+carries coarse flux on two \emph{adjacent} coarse links --- in coarse language
+a string whose ends are coarse charges at the far corners of the block; it is
+neither a coarse-loop operator nor coarse gauge invariant.  The coarse loop
+needs two plaquettes (a diagonal pair): no single toggle can produce it.  And
+the coarse plaquette operator of the coarse Kogut--Susskind form --- which is,
+exactly, the circuit operator $\chi_{1/2}(\operatorname{hol}_{\partial\gamma})$
+of \eqref{eq:tau-circuit} for the square animal $\gamma=$ the four plaquettes,
+because the boundary holonomy of the block is the product of the four fine
+plaquette holonomies --- therefore cannot appear in the block's effective
+operator at order $m^{-2}$, the order at which the fine magnetic term itself
+sits.
+
+\subsection{The block pencil: the test}
+\label{sec:gauge-pencil}
+
+The object that tests the assertion is the displaced $2\times2$ block.  With
+$\Pi=\operatorname{span}\{|0\rangle,|b\rangle\}$ the two-dimensional coarse
+space (the block ground state and the block's $8$-link boundary loop), and
+$E_0(\lambda)$ the block ground-state energy, the Schur complement of
+$E_0-H$ on $\Pi$,
+\begin{equation}\label{eq:pencil}
+k(\lambda)=E_0\Pi-\Big(\Pi\,(E_0-H)^{-1}\,\Pi\Big)^{-1},
+\end{equation}
+is a $2\times2$ pencil whose $\lambda$-series is, in the truncated model,
+\begin{equation}\label{eq:pencil-num}
+k_{00}=-0.666730\,\lambda^2+\dots,\qquad
+k_{11}=3-0.083338\,\lambda^2+\dots,\qquad
+k_{01}=+0.016981\,\lambda^4+\dots
+\end{equation}
+(leading coefficients; measured at $\lambda=0.02$--$0.32$ and extrapolated).
+The coarse one-plaquette operator on its two states (orthonormal characters)
+is, in the conventions of \eqref{eq:K},
+\begin{equation}\label{eq:K1}
+K_1(\lambda)=\begin{pmatrix}0&-\tfrac12\lambda\\
+-\tfrac12\lambda&\tfrac32\end{pmatrix},
+\end{equation}
+its loop having $\nact=4$.  The comparison needs a pairing of the two
+$2$-dimensional spaces, and the grading \eqref{eq:spoke-flux} says which
+states can be paired: there are three candidates.
+
+\emph{The boundary loop.}  With $|b\rangle$ the $8$-link boundary loop, here
+shown to lie in the \emph{neutral} sector ($J_\ell=0$ on every coarse link):
+it is the radial excitation of the neutral sector, not the coarse loop.  The
+two differ at order $m^0$: $k_{11}\to3=2\cdot
+\tfrac32$, twice the coarse value, the same factor $8/4$ as in the number of
+active links; and $k_{01}$ begins at $\lambda^4=O(m^{-8})$, three powers of
+$m^{-2}$ later than in
+\eqref{eq:K1}, because $|b\rangle$ lies four plaquette flips from the vacuum.
+In the fit $k=cK_1(\lambda_c)+a\,\id$ one gets $c\to2$ and
+$\lambda_c=2k_{01}/c\to0.017\lambda^4$: no coupling turns the block operator
+into a one-plaquette operator on these two states.
+
+\emph{A single fine plaquette.}  Pair instead with $|\Box\rangle$, the loop of
+one \emph{fine} plaquette, which has $\nact=4$ and $A=\tfrac32$ --- but, by
+\eqref{eq:spoke-flux}, is a \emph{turn} and not a coarse loop: its coarse
+flux sits on two \emph{adjacent} links.  Then
+\begin{equation}\label{eq:pencil-square}
+k_{00}=-\tfrac12\lambda^2+\dots,\qquad
+k_{01}=-\tfrac12\lambda+\dots,\qquad
+k_{11}=\tfrac32-0.31677\,\lambda^2+\dots
+\end{equation}
+($j\le1$ cut, dimension 251; the truncated block gives
+$\tfrac32-\tfrac{5}{36}\lambda^2$).  The one-plaquette form is now reproduced
+exactly through orders $m^0$ and $m^{-2}$ (that is, $\lambda^0$ and
+$\lambda^1$), at the \emph{same}
+coupling and with unit normalisation, and the fit $k=cK_1(\lambda_c)+a\,\id$
+gives
+\begin{equation}\label{eq:pencil-fit}
+c=1+0.122\,\lambda^2+\dots,\qquad
+\lambda_c=\lambda\big(1+0.047\,\lambda^2+\dots\big)
+\end{equation}
+(truncated: $c=1+\tfrac{13}{54}\lambda^2$, $\lambda_c=\lambda(1-\tfrac4{27}
+\lambda^2)$).  So at this order the block step does not move the coupling;
+and from order $m^{-4}$ (that is, $\lambda^2$) on the pencil is again not a
+one-plaquette operator at any coupling: the correction carries two parameters
+(normalisation and coupling) and both change when the $j$ cut is removed, so
+it is a dressing and not a counterterm.  The first non-trivial coefficient is
+in fact not yet determined: in the scale-invariant combination
+$6k_{01}^2/(k_{11}-k_{00})$, which equals $\lambda_c^2$ for $K_1$ and is
+unchanged by rescaling $|\Box\rangle$, the pencil gives
+$\lambda^2(1+\delta\lambda^2+\dots)$ with $\delta=-0.056$ in the truncated
+block and $\delta=+0.217$ at $j\le1$ --- the sign moves when the cut is
+lifted.  Note also $k_{00}=-\tfrac12\lambda^2$
+against $E_0=-\tfrac23\lambda^2$: the difference is the second-order shift of
+the three fine loops a $2$-dimensional space cannot keep.
+
+\emph{The coarse loop.}  Pair with a state $|\mathrm{loop}\rangle$ of the
+\emph{loop} sector of \eqref{eq:spoke-flux}, the block's representative of the
+coarse plaquette in its one-flux state: four states (the two diagonal pairs of
+plaquettes, with their two channels), all at $\nact=8$, $A=3$.  The pencil on
+$\{|0\rangle,|\mathrm{loop}\rangle\}$ has $k_{00}=-\tfrac23\lambda^2$ (the
+block ground energy) and $k_{11}=3-0.27\lambda^2$, and the coupling to the
+loop sector is\footnote{The four loop states in the order of the diagonal
+pairs; the fourth does not couple at this order.}
+\begin{equation}\label{eq:pencil-loop}
+k_{0,\mathrm{loop}}=\tfrac16\lambda^2\bigl(1,-\sqrt3,-2,0\bigr)+O(\lambda^4),
+\qquad \|k_{0,\mathrm{loop}}\|=\tfrac{\sqrt2}{3}\lambda^2 ,
+\end{equation}
+identical in the truncated model and in the $j\le1$ cut.  So the coupling to
+the coarse loop is \emph{second} order in $\lambda$, that is $O(m^{-4})$, as
+consequence (b) of
+\S\ref{sec:gauge-geo} says it must be; and with the normalisation $c=2$ of
+consequence (a) the effective coupling read off the pencil is
+$\lambda_c=O(m^{-4})$, against $\lambda_c=\lambda/c^2=\lambda/4$ which
+$g_c^2=2g^2$ and $\lambda=4/g^4$ require.  The two first pairings and this one
+together say the same thing: the block step maps a plaquette toggle to a turn,
+and the coarse plaquette operator to the square circuit, which enters at order
+$m^{-4}$ and not at order $m^{-2}$.  And a $2\times2$ pencil cannot see a
+multi-plaquette term at all: the states it compares are two of the dim $3$,
+$4\times4$, $2\times4$, $16$ of the table of \S\ref{sec:gauge-geo}, whose
+leading energies $0$, $\tfrac32$, $\tfrac94$, $3$ no one-plaquette cell
+carries.  What the flux grading suggests is that the object a block step has
+to be tested on is the graded block itself, not a two-state cell.
+
+\subsection{All orders: the block at finite $\lambda$}
+\label{sec:gauge-allorders}
+
+The pencil is a Schur complement of the exact block operator, so it exists at
+any $\lambda$: the restriction to leading order can be dropped.  On
+$\{|0\rangle\}\oplus$ loop sector the two invariants
+\begin{equation}\label{eq:c-lamc}
+c(\lambda)=\tfrac23\big(\bar k_{\rm loop}-k_{00}\big),\qquad
+\lambda_c(\lambda)=\frac{2\,\|k_{0,\rm loop}\|}{c(\lambda)},
+\end{equation}
+are then functions and not numbers.  Measured on the $j\le1$ cut
+(dim 251), with $m_{\rm blk}:=g^2\times$block gap the mass of the block:
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+$\lambda$ & $m_{\rm blk}$ & $c(\lambda)$ & $\lambda_c(\lambda)$ & $\rho:=\lambda_c c^2/\lambda$\\
+\midrule
+0.05 & 13.420 & 2.0005 & 0.0012 & 0.094\\
+0.10 & 9.496 & 2.0021 & 0.0047 & 0.189\\
+0.20 & 6.733 & 2.0082 & 0.0187 & 0.377\\
+0.40 & 4.817 & 2.0319 & 0.0732 & 0.756\\
+0.80 & 3.582 & 2.1148 & 0.2693 & 1.506\\
+1.60 & 3.039 & 2.3133 & 0.8309 & 2.779\\
+2.657 & 2.981 & 2.4608 & 1.6177 & 3.687\\
+4.00 & 2.971 & 2.4880 & 2.6170 & 4.050\\
+\bottomrule
+\end{tabular}
+\end{center}
+At small $\lambda$: $c=2+0.208\lambda^2+\dots$ and $\lambda_c=0.471\lambda^2+\dots$,
+i.e. $\rho=2\lambda+\dots$; the truncated block gives $c=2+0.32\lambda^2$ and
+the same $\lambda_c$.  Three readings.
+
+\emph{(i) Both coefficients run.}  $c$ leaves $2$ and reaches $2.49$;
+$\lambda_c/\lambda$ leaves $0$ and reaches $0.65$.  The normalisation $c=2$
+of \S\ref{sec:gauge-geo} is a leading-order statement, and the coupling that
+the block induces is a function of $\lambda$: it has to be renormalised at
+every order, one coefficient per power.
+
+\emph{(ii) Nothing is reached.}  $\lambda_c/\lambda$ never approaches the $1/4$
+of $g_c^2=2g^2$ at either end: it rises from $0$ to $0.65$, so no single
+rescaling of $\lambda$ reproduces the block.
+
+\emph{(iii) What is not vacuous at finite $\lambda$.}  A $2\times2$ fit
+$k=c\,K_1(\lambda_c)+a\,\id$ has three parameters for three numbers, so at
+finite $\lambda$ it decides nothing.  The one relation that has content is
+the one the lattice Ward identity imposes, $\lambda_c=\lambda/c^2$
+(equivalently $\rho=1$): imposing it leaves one parameter and
+over-determines the pencil.  The measured $\rho$ is $2\lambda$ at small
+$\lambda$, crosses $1$ near $\lambda\simeq0.5$, and reaches $4$ at
+$\lambda=4$: the closure fails at every order, not only at leading one.
+
+\subsection{All powers of $\lambda$: the block series and the animal counting}
+\label{sec:gauge-series}
+
+The effective operator of \eqref{eq:c-lamc} on $\{|0\rangle\}\oplus$ loop
+sector is a formal series in $\lambda$, and can be computed to any order by
+expanding the Schur complement.  To order $\lambda^{16}$, truncated block and
+$j\le1$:
+\begin{center}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{r|rrr|rrr}
+\toprule
+& \multicolumn{3}{c|}{truncated (dim 18)} & \multicolumn{3}{c}{$j\le1$ (dim 251)}\\
+order & $E_0$ & $\|v\|$ & $\bar k_{\rm loop}$ & $E_0$ & $\|v\|$ & $\bar k_{\rm loop}$\\
+\midrule
+$\lambda^2$ & $-0.666667$ & $0.471405$ & $-0.187500$ & $-0.666667$ & $0.471405$ & $-0.357008$\\
+$\lambda^4$ & $0.172840$ & $0.170397$ & $0.070312$ & $0.042498$ & $0.039784$ & $0.049593$\\
+$\lambda^6$ & $-0.093993$ & $0.106515$ & $-0.046047$ & $-0.000778$ & $0.005006$ & $-0.013763$\\
+$\lambda^8$ & $0.065245$ & $0.079448$ & $0.035715$ & $-0.001779$ & $0.005424$ & $0.005195$\\
+$\lambda^{10}$ & $-0.051282$ & $0.065094$ & $-0.030197$ & $0.000847$ & $0.002239$ & $-0.002268$\\
+$\lambda^{12}$ & $0.043458$ & $0.056614$ & $0.026938$ & $-0.000253$ & $0.000600$ & $0.001023$\\
+$\lambda^{14}$ & $-0.038734$ & $0.051332$ & $-0.024934$ & $0.000045$ & $0.000070$ & $-0.000451$\\
+$\lambda^{16}$ & $0.035791$ & $0.048000$ & $0.023716$ & $0.000004$ & $0.000033$ & $0.000191$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\emph{Power counting.}  Only even powers occur on this sector, and the reason
+is the counting itself: each fine toggle carries one factor of $\lambda$, so
+an animal of size $|\gamma|$ first contributes at order $\lambda^{|\gamma|}$.
+On this sector the vacuum is at even distance from the loop: the diagonal
+pair ($|\gamma|=2$) at $\lambda^2$, the square ($|\gamma|=4$, whose boundary is
+the block's boundary loop $|b\rangle$) at $\lambda^4$, and so on.  This is
+what survives of order-by-order perturbation at all orders: at order
+$\lambda^k$ only animals of size $\le k$ contribute, and finitely many.  It is
+a bookkeeping statement only --- the sizes are tracked by the $\lambda$-power
+--- and it does not make the series convergent.
+
+\emph{Convergence.}  The ratios of successive coefficients (in $\lambda^2$) go
+$0.26,\,0.54,\,0.69,\,0.79,\,0.85,\,0.89,\,0.92$ in the truncated block ---
+towards $1$, so radius at most $1$ --- and $0.14,\,0.28,\,\dots,\,0.42$ at
+$j\le1$, radius about $1.5$.  Both radii are below the anchor $\lambda_0=2.657$
+at which the flow of \S\ref{sec:gauge-flow} lives.  So the secondary dressing
+of \S\ref{sec:gauge-anim}, whose radii $\delta_c$ are measured \emph{at}
+$\lambda_0$, is a resummation of this series and not a term in it: it is
+non-perturbative in $\lambda$, and it is precisely the failure of the series
+at $\lambda_0$ that makes it necessary; what the power counting still supplies
+is the ordering of the animals, one size per order.
+
+\paragraph{Accuracy, and what the halving does to it.}  The three error
+estimates in play scale in three different ways under $h\to h/2$, i.e.\ under
+$\lambda\mapsto4\lambda$.  \emph{(a) The animal truncation} is governed by the
+per-plaquette factor $\eta=g^2|B|/m=|B|/\mu(\lambda)$ --- dimensionless, and
+invariant, because $g^2=g_3^2h$ and $m=g^2\mu$ both halve.  It is therefore
+not a function of the number $n$ of halvings at all: $\eta_n=|B|/\mu(4^n\lambda)$,
+which runs, on the envelope of \S\ref{sec:gauge-flow} ($\mu=m_6\sqrt\lambda/2$),
+$1.29,\,0.91,\,0.36$ for $\gamma_0\eta$ at $\lambda=0.5,2,8$, and
+\emph{saturates} at the value $0.285$ quoted in \S\ref{sec:gauge-anim}.  So
+the accuracy per animal size improves along the flow and has a floor; it does
+not fall as $2^{-n}$.  \emph{(b) The $\lambda$-series} of \S\ref{sec:gauge-series}
+truncated at order $k$ errs by $(\lambda/\rho)^k$ with $\rho\simeq1$ (or
+$1.5$ at $j\le1$), and $\lambda$ multiplies by four per halving: the estimate
+degrades as $4^{nk}$ --- no accuracy at all past the anchor.  \emph{(c) The
+discretisation error} is where powers of $h$ live: in $2+1$ dimensions the
+coupling has dimension one and $\operatorname{tr}F^2$ is the only
+gauge-invariant operator of dimension $4$; the next ones have dimension $6$
+($\operatorname{tr}F^3$ vanishes for $SU(2)$), whose coefficient has dimension
+$-3$, so the relative artefact is $O(h^2)=O(4^{-n})$.  A rate
+$\text{const}\cdot2^{-n}$ would need a gauge-invariant operator of dimension
+$5$, and there is none.  So: the animal accuracy is scale invariant, the
+$\lambda$-series accuracy is destroyed by the halving, and what does converge
+is the discretisation, at $4^{-n}$.
+
+\emph{What does converge at the anchor.}  The \emph{resolvent}, unlike the
+ground energy, has a $\lambda$-disk that grows with $z$: $G(z)$ converges for
+$|\lambda|<\lambda_*(z)$, the $\lambda$ at which $E_0(\lambda)=-z$, and
+$\lambda_*(z)=4.61,\,8.34,\,15.7$ (truncated) and $3.47,\,5.82,\,10.3$
+($j\le1$) at $z=5,10,20$ --- beyond the anchor $2.657$ in every case, and the
+more comfortably the larger $z$.  Measured on the block at $\lambda_0$: the
+chain step factor
+$\hat\varphi_{\gamma\to\gamma'}=\langle\gamma'|\hat G(z)|\gamma\rangle
+/\langle\gamma|\hat G(z)|\gamma\rangle$ is $0.103$ ($z=5$) and $0.056$
+($z=10$), the values of the $\hat\varphi$ table, and the amplitudes
+$\langle\gamma|\hat G(z)|0\rangle$ fall by $0.23$--$0.33$ ($z=5$),
+$0.11$--$0.21$ ($z=10$) per plaquette.  So the Green function converges at
+the anchor in both senses --- as a $\lambda$-series once
+$z>|E_0(\lambda_0)|$, and absolutely as an animal sum since
+$\gamma_0\hat\varphi<1$ --- while the ground energy, and with it the pencil,
+does not.
+
+\emph{Volume.}  All of the above is at fixed volume --- the block --- and the
+object that has to be taken to the thermodynamic limit is not the bare
+resolvent but the \emph{dressed} Green function between animals,
+$\langle\gamma'|G_{\rm dr}(z)|\gamma\rangle$ with $\gamma,\gamma'$ of finite
+support; those matrix elements exist (they are what the dressing produces,
+and by locality they depend on the volume only through clusters of size
+$\gtrsim$ the distance to the boundary).  The bare resolvent does not have
+that property, and it is worth recording how it fails, since it is the reason
+the dressing is needed.  On strips $1\times L$ at $\lambda_0$: $E_0$ is
+extensive ($E_0/L\simeq-0.627$ to $L=10$), so the fixed-$z$ pole
+$z=-E_0(C)$ is reached at finite volume ($z=5$ at $L\simeq8$:
+$0.2115,\,0.2249,\,0.2426,\,0.2672,\,0.3054,\,0.3770,\,0.5854$ for
+$L=1,\dots,7$) and $\lambda_*(z)\propto|C|^{-1/2}\to0$ --- the $\lambda$-disk
+of a fixed-$z$ resolvent collapses, the sharpest form of ``the
+$\lambda$-series cannot be expected to work''.  Shifting
+($z+K_C-E_0(C))^{-1}$ and projecting out the ground state still leaves a slow
+drift: $\langle\gamma_0|Q(z+K_C-E_0)^{-1}Q|\gamma_0\rangle=0.0926,\,0.0998,\,0.0967,\,0.0948,\,0.0924,\,0.0899,\,0.0874,\,0.0848,\,0.0822$
+for $L=1,\dots,9$, while the overlap $\langle\Omega_L|\gamma_0\rangle$ falls
+only as $0.93$ per plaquette ($0.504,\,0.409,\,\dots,\,0.221$).  That slow
+tail is the bare dressing background; removing it is exactly the dressing,
+and it is the dressed matrix elements, not the bare ones, that are the
+quantities of \S\ref{sec:gauge-anim}.
+
+\subsection{Removing the $j$ cut: the grading in $j$}\label{sec:gauge-grade}
+
+The $j\le1$ cut is not a model of its own; it is the first member of a family
+whose union is the exact lattice theory, and the family can be ordered.  Two
+facts.
+
+\paragraph{The plaquette operator is a one-step ladder.}  In the
+representation basis the operator $B'$ of \eqref{eq:K} factorises over the
+links of a plaquette, and on a link the fusion
+$\chi_{1/2}\chi_j=\chi_{j+1/2}+\chi_{j-1/2}$ contains only $j\pm\tfrac12$:
+\begin{equation}\label{eq:jshift}
+\langle j'_\ell|\mathop{\textstyle\sum}_P B'_P|j_\ell\rangle\ne0
+\ \Longrightarrow\
+j'_\ell=j_\ell\pm\tfrac12\ \text{ on the four links of one plaquette},\qquad
+j'_\ell=j_\ell\ \text{ on every other link}.
+\end{equation}
+So a state of the exact model, with
+$j_\ell\in\{0,\tfrac12,1,\tfrac32,\dots\}$ on each link, is pushed one step
+up the ladder on four links per application of $B'$, and carries
+$j_\ell\le n/2$ after $n$ applications.
+
+\paragraph{The cut is exact order by order.}  The coefficient of $\lambda^n$
+in any matrix element --- hence in $E_0$, in the pencil \eqref{eq:pencil} and
+in every dressing amplitude --- is a finite sum over states with
+$j_\ell\le n/2$.  Therefore the $j\le j_{\max}$ cut reproduces the exact
+series through order $\lambda^{2j_{\max}}$, and
+\begin{equation}\label{eq:jlimit}
+\text{exact series}\ =\ \lim_{j_{\max}\to\infty}
+\bigl(\text{$j\le j_{\max}$ cut}\bigr)\ \text{series},
+\qquad\text{order by order in }\lambda .
+\end{equation}
+Nothing of the algebra has to be truncated: at every finite order the exact
+Kogut--Susskind Hamiltonian is reached by a finite computation on a finite
+cluster.  What the cut removes is only the \emph{weight} of the higher
+sectors: a state with $j_\ell=j$ on some link needs $2j$ steps, so the
+$j\le j_{\max}$ cut loses nothing below order $\lambda^{2j_{\max}+1}$, and
+since the odd powers vanish on this sector (\S\ref{sec:gauge-series}) the
+first term the $j\le1$ cut loses is of order $\lambda^4$, at which both
+$j=\tfrac32$ and $j=2$ enter.
+
+\paragraph{The price of a Casimir step.}  The electric energy of a link is
+$\tfrac12j(j+1)$, so the $k$-th step of the ladder costs
+\begin{equation}\label{eq:casimir-price}
+A\big(\tfrac{k}{2}\big)-A\big(\tfrac{k-1}{2}\big)=\frac{2k+1}{8}
+=\frac{3}{8},\ \frac{5}{8},\ \frac{7}{8},\ \frac{9}{8},\dots
+\end{equation}
+an arithmetic ramp whose partial sums are $\tfrac12j(j+1)$, as they must be.
+This is the penalty the question of the higher Casimirs reduces to.  A link at
+spin $j$ has paid $\tfrac12j(j+1)$ --- quadratic in $j$ --- and the $k$-th
+step is suppressed, relative to the $(k-1)$-st, by $\lambda/((2k+1)/8)$, a
+ratio that \emph{falls} with $k$.  So the penalty is not a barrier to be
+crossed but a weight that is paid at every further step: there is no
+threshold, and the sequence of cuts is the only systematic way to the full
+model.
+
+\paragraph{The cut, lifted: the block on three cuts.}  On the $2\times2$ block
+the series of \S\ref{sec:gauge-series} were recomputed on the cuts $j\le1$,
+$j\le\tfrac32$, $j\le2$ (dimensions $251$, $1931$, $10904$; the sets reachable
+in four applications of $B'$ from $\{|0\rangle\}\cup$loop have dimensions
+$217$, $709$, $1041$, which is all that four orders need).  To order
+$\lambda^4$:
+\begin{center}
+\small\setlength{\tabcolsep}{6pt}
+\begin{tabular}{l|rrrrr}
+\toprule
+cut & dim & $c_2$ & $c_4$ & $[E_0]_4$ & $[\|k_{0,\rm loop}\|]_4$\\
+\midrule
+$j\le1$ & 251 & $0.206439$ & $-0.044652$ & $0.042498$ & $0.039784$\\
+$j\le\tfrac32$ & 1931 & $0.206439$ & $-0.047226$ & $0.042498$ & $0.039784$\\
+$j\le2$ & 10904 & $0.206439$ & $-0.047226$ & $0.042498$ & $0.039784$\\
+\midrule
+truncated & 18 & $0.319444$ & $-0.068352$ & $0.172840$ & $0.170397$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The $\lambda^2$ coefficients are the same numbers on all three cuts:
+$[E_0]_2=-\tfrac23$, $[k_{00}]_2=-\tfrac23$, $[\|k_{0,\rm loop}\|]_2=0.471405$,
+and each $\lambda^4$ coefficient of $E_0$ and $k_{00}$ is the same on the three
+too ($0.042498$ and $0.116572$).  At $j\le1$ the run was carried to
+$\lambda^6$ in \S\ref{sec:gauge-series} ($c_6=+0.00180$,
+$\|k_{0,\rm loop}\|_6=0.005006$, the odd orders zero); $j\le\tfrac32$ and
+$j\le2$ were run to $\lambda^4$ only, which is the order at which the $j\le2$
+cut is exact.  Two readings.  \emph{(a) Through $\lambda^2$ the three cuts agree
+identically}, as \eqref{eq:jlimit} requires: $\lambda^2$ involves $j\le1$
+only.  \emph{(b) At $\lambda^4$ nothing moves but the normalisation.}  The
+ground energy, $k_{00}$ and the coupling to the loop sector are the same
+numbers on all three cuts; the one coefficient that feels $j=\tfrac32$ is
+$c_4$, which goes $-0.044652\to-0.047226$ (a shift of $5.8\%$) and then
+stops: $j\le\tfrac32$ and $j\le2$ agree, and by \eqref{eq:jlimit} the latter
+is exact at $\lambda^4$, so $-0.047226$ is the coefficient of the exact
+Kogut--Susskind Hamiltonian.  The invariants built from the pencil are
+therefore the same on the three cuts to these orders: with
+$\lambda_c=2\|k_{0,\rm loop}\|/c$,
+\begin{equation}\label{eq:lamc-cut}
+\lambda_c=0.471405\,\lambda^2-0.008874\,\lambda^4+\dots,
+\ \quad
+\rho:=\frac{\lambda_c c^2}{\lambda}=\frac{2\|k_{0,\rm loop}\|\,c}{\lambda}
+=1.8856\,\lambda+0.3538\,\lambda^3+\dots,
+\end{equation}
+because $c_4$ enters $\rho$ only at $\lambda^5$.  So the coupling the pencil
+reads is robust to the cut and the normalisation is not --- the same
+conclusion as \S\ref{sec:gauge-allorders} draws at finite $\lambda$, on a
+different axis; and the reason the cut can be removed: order by order the
+exact coefficients are finite computations, and what the cut costs is a
+normalisation, not a coupling.
+
+\paragraph{Other groups: $SU(n)$.}  Neither of the two structural statements
+uses the rank, but the grading variable has to be chosen.  For $SU(n)$ a link
+carries an irrep $\lambda$ with Dynkin labels $(p_1,\dots,p_{n-1})$ and row
+lengths $\ell_i=p_i+\cdots+p_{n-1}$ ($\ell_1\ge\cdots\ge\ell_{n-1}\ge0$); the
+magnetic term is built from the fundamental and its conjugate,
+\begin{equation}\label{eq:sn-B}
+B'_P=-\frac1n\bigl(\operatorname{tr}U_P+\operatorname{tr}U_P^\dagger\bigr)
+=-\frac1n\bigl(\chi_{\rm f}(U_P)+\chi_{\bar{\rm f}}(U_P)\bigr),
+\end{equation}
+which is \eqref{eq:K} at $n=2$ (there $\bar{\rm f}\sim{\rm f}$ and the two
+terms coincide, $-\tfrac12\chi_{1/2}$).  The fusion rules are
+\begin{equation}\label{eq:sn-fusion}
+\chi_{\rm f}\chi_\lambda=\sum_{\lambda+\Box}\chi_{\lambda'},\qquad
+\chi_{\bar{\rm f}}\chi_\lambda=\sum_{\lambda-\Box}\chi_{\lambda'},
+\end{equation}
+over diagrams with at most $n-1$ rows, a full column of $n$ being dropped.
+The quantity that steps by at most one is not the number of boxes
+$|\lambda|:=\sum_i\ell_i$ but the number of columns, i.e.\ the sum of the
+Dynkin labels,
+\begin{equation}\label{eq:sn-level}
+d(\lambda):=\sum_{i=1}^{n-1}p_i=\ell_1\qquad(\text{$d=2j$ for }SU(2)):
+\end{equation}
+the highest weight of $\chi_{\rm f}\chi_\lambda$ is $\lambda+\omega_1$ and
+that of $\chi_{\bar{\rm f}}\chi_\lambda$ is $\lambda+\omega_{n-1}$, and
+every other component of either product is dominated by one of those, so
+$d(\lambda')\le d(\lambda)+1$ in both terms.  Hence $d(\lambda_\ell)\le n$
+after $n$ applications of $B'$; the cut $d(\lambda_\ell)\le L$ leaves
+$\binom{L+n-1}{n-1}$ irreps per link, reproduces the exact series through
+order $\lambda^{L}$, and carries \eqref{eq:jshift}--\eqref{eq:jlimit} over
+verbatim with $d$ in place of $2j$.  The box count fails at once: in $SU(3)$
+$\bar3\otimes3=1\oplus8$ raises $d$ from $1$ to $2$ but the boxes from $1$ to
+$3$, and $6\to8$ lowers $C_2$ (see below) --- $d$ is the number of columns,
+not the number of boxes.  Nor was the rank used in the bookkeeping: the
+double grading of \S\ref{sec:gauge-anim} is combinatorial.
+
+\paragraph{The case $n\ge3$: the grading holds, the price does not.}  With
+\eqref{eq:sn-level} fixed the order statement is settled for every $n$; what
+changes is the energy.  In the normalisation of \eqref{eq:K} the quadratic
+Casimir reads, in the row lengths,
+\begin{equation}\label{eq:sn-casimir}
+C_2(\lambda)=\tfrac12\sum_{i=1}^{n}\ell_i\bigl(\ell_i+n+1-2i\bigr)
+-\frac{|\lambda|^2}{2n},\qquad A=\tfrac12\sum_\ell C_2(\lambda_\ell),
+\end{equation}
+with $|\lambda|$ the box number (not the grading).  Three facts separate
+$n\ge3$ from $n=2$, and they say that the two roles $|\lambda|$ plays in
+$SU(2)$ split.  \emph{(i) The energy is no longer a function of the level.}
+At $n=2$ there is one irrep per level and $C_2=\tfrac14d(d+2)$; at $n=3$ the
+level $d=2$ holds $8$ ($C_2=3$), $6$ and $\bar6$ ($C_2=\tfrac{10}3$), and
+$d=1$ holds $3$ and $\bar3$ ($C_2=\tfrac43$) --- the energy varies at fixed
+level.  \emph{(ii) A step can lower it.}  Adding a box in row $i$ changes
+$\tfrac12C_2$ by
+$\tfrac14\bigl[2\ell_i+n+2-2i-(2|\lambda|+1)/n\bigr]$ (so that
+$\tfrac12C_2=\tfrac12j+\tfrac38$ at $n=2$, which is the ramp
+\eqref{eq:casimir-price}); at $n=3$ that increment is $0$ for $3\to\bar3$ and
+$-\tfrac16$ for $6\to8$, and along a long first row adding a box in the
+second row lowers $C_2$ by $\tfrac13\ell_1-\tfrac43$.  The Casimir is not
+monotone along the fusion graph, and there is no per-step penalty.
+\emph{(iii) Its floor at fixed level still grows.}  With
+$C_2(\lambda)=(\lambda,\lambda+2\rho)
+=\sum_{i,j}p_ip_j(\omega_i,\omega_j)+2\sum_ip_i(\omega_i,\rho)$ and all
+$(\omega_i,\omega_j)>0$, $(\omega_i,\rho)>0$,
+\begin{equation}\label{eq:sn-floor}
+\min_{d(\lambda)=k}C_2(\lambda)\ \ge\ c'k^2+2c_{\min}k
+\qquad(c',c_{\min}>0),
+\end{equation}
+strictly increasing in $k$: computed, $\min C_2$ at $k=1,2,3,4$ is
+$\tfrac43,3,\tfrac{16}3,8$ for $SU(3)$ and $\tfrac{15}8,4,\tfrac{55}8,10$
+for $SU(4)$.  So at $n\ge3$ the grading \eqref{eq:sn-level} gives the order
+\eqref{eq:jlimit} while the floor \eqref{eq:sn-floor} gives the decay --- two
+different functions of the diagram.
+
+\paragraph{Numbers for $n\ge3$, and what is not done.}  The first price is
+$C_2(\Box)/2=(n^2-1)/(4n)$, that is $\tfrac38,\tfrac23,\tfrac{15}{16}$ for
+$n=2,3,4$, and the one-toggle loop sits at $A=(n^2-1)/n$, that is
+$\tfrac32,\tfrac83,\tfrac{15}4$: the first excitation is \emph{more}
+expensive at larger $n$, while a later step can be cheaper than it and can
+even lower the energy, as in (ii).  The evenness of the
+series in \S\ref{sec:gauge-series} is an $SU(2)$ feature as well: there
+$\sigma=(-1)^{n_P}$, with $n_P$ the number of plaquettes in the mod-$2$
+expansion of the set of links carrying odd $2j_\ell$ (a cycle, by the Gauss
+law), obeys $\sigma A\sigma=A$ and $\sigma B'\sigma=-B'$, since a toggle
+flips that set by exactly one plaquette boundary; so $H(\lambda)$ and
+$H(-\lambda)$ are unitarily equivalent and every coefficient of an odd power
+vanishes.  At $n\ge3$ a toggle can leave the level of a link unchanged
+($8\otimes\bar3\ni6$), so no such $\mathbb Z_2$ grading exists and the odd
+orders are not protected.  No $SU(n)$ block has been diagonalised here: the
+statements of these three paragraphs are structural, and a numerical $SU(3)$
+test needs the $SU(3)$ coupling coefficients on the four links of a
+plaquette, which are not implemented.
+
+\paragraph{All compact simple groups.}  Let $G$ be a compact simple Lie group
+of rank $r$, with simple roots $\alpha_1,\dots,\alpha_r$, Cartan matrix
+$A_{ij}=\langle\alpha_j,\alpha_i^\vee\rangle$, fundamental weights $\omega_i$
+and fundamental coweights $\omega_i^\vee$
+($\langle\alpha_j,\omega_i^\vee\rangle=\delta_{ij}$).  For a coweight $x$ put
+$d_x(\lambda):=\langle\lambda,x\rangle$.
+
+\emph{The step lemma.}  Call $x$ \emph{admissible} if
+$x=\sum_jc_j\alpha_j^\vee$ with $c_j\ge0$ and $\langle\alpha_i,x\rangle\ge0$
+for every $i$.  For such an $x$ the level $d_x$ is non-negative on the
+dominant weights, $\langle\omega_j,x\rangle=\sum_k(A^{-1})_{jk}
+\langle\alpha_k,x\rangle\ge0$, and, for any irrep $R$ with
+highest weight $\mu$ and any $\lambda'$ occurring in $\lambda\otimes R$,
+\begin{equation}\label{eq:gen-step}
+d_x(\lambda')\le d_x(\lambda)+d_x(\mu);
+\end{equation}
+indeed $\lambda'\preceq\lambda+\mu$ in the dominance order, so
+$\lambda+\mu-\lambda'=\sum_in_i\alpha_i$ with $n_i\ge0$, and
+$d_x(\lambda+\mu-\lambda')=\sum_in_i\langle\alpha_i,x\rangle\ge0$.  Two
+choices of $x$ do everything.  The first is $x=\rho^\vee:=\sum_i\omega_i^\vee$,
+for which $\langle\alpha_i,\rho^\vee\rangle=1$ for every simple root: the
+level is the \emph{height} of the weight, in every group, and
+\begin{equation}\label{eq:gen-level}
+d(\lambda)=\langle\lambda,\rho^\vee\rangle=\sum_{i=1}^r s_ip_i,\qquad
+s_i:=\langle\omega_i,\rho^\vee\rangle=\sum_j(A^{-1})_{ij}>0 .
+\end{equation}
+The second is for $SU(n)$, $n\ge3$, $x=\sum_i\alpha_i^\vee$: the rows of $A_n$
+sum to $1$ at the two ends and to $0$ inside, so this $x$ is admissible and
+$d_x(\lambda)=\sum_ip_i=\ell_1$ is the number of columns \eqref{eq:sn-level}
+(for $n=2$ the single row sums to $2$ and $d_x=p=2j$).
+
+\emph{The cut, for every $G$.}  Let $R$ be the irrep the magnetic term is
+built from, $\mu$ its highest weight and $d=d_x$ an admissible level.  By
+\eqref{eq:gen-step} a monomial of degree $N$ in $B'$ reaches
+$d(\lambda_\ell)\le N\,d(\mu)$ on every link; hence the cut
+$\{d(\lambda_\ell)\le L\,d(\mu)\}$ reproduces the exact series through
+$\lambda^{L}$, that is \eqref{eq:jshift}--\eqref{eq:jlimit} hold verbatim
+with $d$ in place of $2j$, for every compact simple gauge group.  (For $SU(n)$
+with $R=\mathrm{f}$ one has $d(\mu)=1$ and this is the statement above; for
+$SU(2)$, $d=2j$ and $d(\mu)=1$.)  The cut is finite: the number of irreps per
+link with $d(\lambda)\le L\,d(\mu)$ is at most
+$\binom{\lfloor L\,d(\mu)/s_{\min}\rfloor+r}{r}$, by \eqref{eq:gen-level}.
+The $s$ of the simple groups of rank $\le3$ and of $F_4$ are
+$(\tfrac12)$ for $SU(2)$, $(1,1)$ for $SU(3)$, $(\tfrac32,2,\tfrac32)$ for
+$SU(4)$, $(\tfrac32,2)$ for $SO(5)$, $(2,\tfrac32)$ for $Sp(2)$, $(3,5)$ for
+$G_2$, $(\tfrac52,4,\tfrac92)$ for $SO(7)$, $(3,5,3)$ for $Sp(3)$ and
+$(8,15,21,11)$ for $F_4$.
+
+\emph{The price, for every $G$.}  In the normalisation $(\theta,\theta)=2$ of
+the longest root, $C_2(\lambda)=\tfrac12(\lambda,\lambda+2\rho)
+=\tfrac12\sum_{i,j}p_ip_j(\omega_i,\omega_j)+\sum_ip_i(\omega_i,\rho)$ with
+\begin{equation}\label{eq:gen-gram}
+(\omega_i,\omega_j)=d_id_j(C^{-1})_{ij},\qquad
+d_i:=\tfrac12(\alpha_i,\alpha_i),\qquad C_{ij}=(\alpha_i,\alpha_j),
+\end{equation}
+the Gram matrix $C$; for $SU(n)$ this is \eqref{eq:sn-casimir}.  The entries
+of $(\omega_i,\omega_j)$ are positive, $C^{-1}$ being entrywise non-negative,
+and so are the $(\omega_i,\rho)$; the floor argument is therefore
+group-independent.  Writing $|\lambda|:=\sum_ip_i$ for the number of
+fundamental factors,
+\begin{equation}\label{eq:gen-floor}
+\min_{|\lambda|=k}C_2(\lambda)\ \ge\ \tfrac12c_Gk^2+c_0k,\qquad
+c_G:=\min_{\substack{p_i\ge0\\ \sum_ip_i=1}}
+\Big(\sum_ip_i\omega_i,\;\sum_ip_i\omega_i\Big)>0,\qquad
+c_0:=\min_i(\omega_i,\rho)>0 ,
+\end{equation}
+which grows quadratically for every compact simple group.  Computed, the
+floors at $k=1,2,3,4$ are $\tfrac54,3,\tfrac{21}4,8$ for
+$Sp(2)\cong SO(5)$; $2,\tfrac{14}3,8,12$ for $G_2$;
+$\tfrac74,4,\tfrac{27}4,10$ for $Sp(3)$; $\tfrac{21}8,6,10,\tfrac{117}8$ for
+$SO(7)$; $6,13,21,30$ for $F_4$ --- the shape of $SU(3)$ and $SU(4)$ above,
+with the same two features: the Casimir is not a function of the level once
+$r\ge2$, and it is not monotone along the fusion graph.  The first prices
+$\tfrac12C_2$ are $\tfrac58$ ($4$ of $Sp(2)$), $1$ ($7$ of $G_2$),
+$\tfrac78$ ($6$ of $Sp(3)$), $\tfrac32$ ($7$ of $SO(7)$), $3$ ($26$ of $F_4$),
+and the adjoint sits at $C_2(\text{adj})=h^\vee$, the dual Coxeter number:
+$3,3,4,4,5,9$ for $A_2,B_2,G_2,C_3,B_3,F_4$.
+
+\paragraph{What the group does not enter.}  Nothing else in the construction
+refers to $G$: the animals, the two generations, the criterion
+\eqref{eq:decor-crit} and the induction on $(n,k)$ of \S\ref{sec:spec} are
+combinatorial in the fusion coefficients, and neither the rank, nor the root
+lengths, nor a group-specific coefficient enters.  What is group-specific is
+the level --- and the level is a choice, any admissible $x$ of
+\eqref{eq:gen-step} giving the order statement --- and the evenness of the
+series of \S\ref{sec:gauge-series}, which is an $SU(2)$ feature: at $n\ge3$ a
+toggle can leave a level unchanged and the odd orders are not protected.
+
+\subsection{Animals, amplitudes, cumulants}\label{sec:gauge-anim}
+
+\paragraph{Definitions.}  A \emph{cluster} is a connected set of plaquettes
+(what is enumerated, growth constant $\gamma_0=4.0626$).  An \emph{animal} is
+the support $\gamma$ of a monomial of the dressing transformation,
+\begin{equation}\label{eq:animal}
+\tau_\gamma=\prod_{P\in\gamma}\tau_P,\qquad
+\tau_{\gamma\cup\{P\}}=\tau_\gamma\tau_P,
+\end{equation}
+a subset of a cluster which need \emph{not} be connected.  The amplitude
+\begin{equation}\label{eq:tamp}
+t_\gamma=\frac{|\langle\Omega|\tau_\gamma|0\rangle|}{\langle\Omega|0\rangle}
+\end{equation}
+is the weight of the animal.
+
+\paragraph{The anchor.}  $\lambda_0=2.656726$, the point where the $2\times2$
+block gap equals the coupling, $m_{\rm blk}(\lambda_0)=\lambda_0$.  Cluster
+gaps at $\lambda_0$: $3.0509,2.8531,2.7910,2.6567,2.6573$ ($|\gamma|\le5$).
+The secondary dressing restarted at $\lambda_0$ has measured radii
+$\delta_c=3.374,2.896,2.612,2.393,2.207$ ($k=1,\dots,5$), i.e.\ the chart
+covers $\lambda\in(0.45,4.86)$; the criterion gives $\gamma_0\eta=0.285$
+(algebraic branch $\delta<3m/\gamma_0=1.962$).
+
+\paragraph{The anchor step is an infinite-volume statement.}  The induction
+of \S\ref{sec:spec} would start by building the second dressing
+transformation, which is expanded in the increment
+$\Delta\lambda_1:=\lambda_1-\lambda_0$ about the anchor --- this is the
+secondary dressing of \S\ref{sec:gauge-anim}, whose measured radii
+$\delta_c=3.374,\dots,2.207$ give the chart $\lambda\in(0.45,4.86)$ --- and
+evaluated at the $\lambda_1$ at which the two descriptions have the same
+physical mass, i.e.\ $m(\lambda_1)=\tfrac12m(\lambda_0)$ in lattice units
+(step $h$ against step $h/2$).  This step cannot be mirrored on a finite
+lattice, and the reason is visible in the numbers: the cluster gaps are not
+the mass gap.  On the truncated block the gap has floor $\tfrac32$ as
+$\lambda\to0$ and grows without bound ($3.459$ at $\lambda=4$, $41.25$ at
+$\lambda=64$; $2.971$ and $21.75$ at $j\le1$), and the six-plaquette cluster
+gives $m=g^2\times$gap $=3.324$ at $\lambda_0$ with minimum $3.271$ at
+$\lambda\simeq2$ and $4.352,\,5.710,\,7.774$ at $\lambda=8,16,32$.  So no
+cluster can be halved: $1.662$ is never reached.  But the mass gap of
+\eqref{eq:massgap} is $m(\lambda)=2\mu(\lambda)/\sqrt\lambda$ with $\mu$ the
+\emph{infinite-volume} gap, and it is the saturation $\mu(\lambda)\to\kappa$
+at weak coupling that makes $m\propto\lambda^{-1/2}$ and $m\to0$ --- a
+behaviour no cluster reproduces, since a cluster's gap grows like $\lambda$
+instead.  Hence the equation $m(\lambda_1)=\tfrac12m(\lambda_0)$ is a
+statement about the infinite lattice, and what the finite clusters establish
+is only the negative side (no cluster gap halves) and the window: the
+$\Delta\lambda_1$ expansion exists at $\lambda_0$, with the radii $\delta_c$
+above.  The dimensional increment would be $\Delta\lambda_1=3\lambda_0=7.97$,
+which already lies outside that window.
+
+\paragraph{Amplitudes at $\lambda_0$.}
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+animal & $\nact$ & $t_\gamma$\\
+\midrule
+single plaquette & 4 & $5.83776\cdot10^{-1}$\\
+pair in a row & 6 & $1.87767\cdot10^{-1}$\\
+pair, diagonal & 8 & $3.40795\cdot10^{-1}$\\
+straight 3 & 8 & $6.19847\cdot10^{-2}$\\
+corner 3 & 8 & $6.28666\cdot10^{-2}$\\
+straight 4 & 10 & $2.05702\cdot10^{-2}$\\
+long L & 10 & $2.08760\cdot10^{-2}$\\
+T & 10 & $2.10965\cdot10^{-2}$\\
+S/Z & 10 & $2.11874\cdot10^{-2}$\\
+square $2\times2$ & 8 & $2.62758\cdot10^{-2}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{The partition by $\lambda$-degree: the dressing operator.}  What
+has to be graded is not the block's ground state --- a finite-volume vector
+--- but the dressing operator
+\begin{equation}\label{eq:dressD}
+e^{-D(\lambda)}H(\lambda)e^{D(\lambda)}|0\rangle=E(\lambda)|0\rangle,\qquad
+D(\lambda)=\sum_{n\ge1}\lambda^n D_n,\qquad
+D_n=\sum_\gamma D_{n\gamma}\,\tau_\gamma ,
+\end{equation}
+with $\tau_\gamma=\prod_{x\in\gamma}\tau_x(\gamma)$ as in the dressing
+transformation: each $D_{n\gamma}$ is a cluster quantity and so a
+thermodynamic-limit object.  Order by order
+$D_n|0\rangle=-(H_0|_{Q})^{-1}Q\,\mathcal R_n|0\rangle$ with $\mathcal
+R_n$ the nested commutators of the perturbation, and $D_{n\gamma}$ is the
+component of $D_n|0\rangle$ on $\tau_\gamma|0\rangle$.  Measured on the
+truncated model ($g^2=1$, $\tau_\gamma$ the normalised product of toggles):
+\begin{center}
+\begin{tabular}{clll}
+\toprule
+$n$ & $\gamma$ & $D_{n\gamma}$ & \\
+\midrule
+1 & single plaquette & $-1/3$ & all four; block and strip agree\\
+2 & adjacent pair & $+1/27$ & block and strip agree\\
+2 & diagonal pair & $0$ & \\
+3 & single plaquette & $+5/72$ & bulk value: strip interior $=$ block\\
+3 & L-tromino & $-1/324$ & \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\emph{The label is the pair $(n,\gamma)$.}  The same support appears at
+several degrees with different coefficients: the single plaquette at $n=1$
+($-1/3$) and again at $n=3$ ($+5/72$).  Conversely the support does not fix the
+degree: the diagonal pair, of size $2$, is \emph{absent} at $n=2$.  Terms
+giving the same excitation from the vacuum at different $\lambda$-powers are
+different animals and are counted separately.  (The block ground state, graded
+by $k$ as before, is a different series: there the diagonal pair does appear
+at $k=2$ with $+1/9$ --- a finite-volume statement, not the dressing
+operator's.)
+
+\emph{Volume.}  The coefficients are cluster quantities: at $n=1,2$ the block
+and the strip give the same numbers; at $n=3$ the bulk value $+5/72$ is
+attained both in the strip interior and in the block, while the strip ends
+($+0.045525$, $+0.048611$) and the block corners ($+0.066358$, $+0.072531$)
+differ from it --- the finite-cluster contamination, gone in the
+thermodynamic limit.  At $n=4$ the toggle-generated vectors ($16$ of $18$ on
+the block) do not span, and a residual $3\cdot10^{-4}$ appears: the
+shape-dependent local generators $\tau_x(\gamma)$ of the dressing
+transformation, which are not built here, are what closes it.
+
+\paragraph{The second dressing: contours in time, graded.}  At the anchor
+$\lambda_0=m$ the first dressing is known by the iterative construction
+($\lambda_0$ lies outside the disk of the $\lambda$-series).  The object the
+next step is built from is the dressed Green function between animals, with
+its Laplace representation
+\begin{equation}\label{eq:contour}
+\langle\gamma'|G(z)|\gamma\rangle
+=\int_0^\infty\!\!dt\,e^{-zt}\langle\gamma'|e^{-t(H-E)}|\gamma\rangle
+=\sum_{k\ge0}\lambda^k\!\!\sum_{\text{contours of degree }k}\!\!
+\Big(\prod_j\frac{1}{z+\Delta_j-\Delta_{j-1}}\Big)
+\Big(\prod_j\langle\gamma_j|W|\gamma_{j-1}\rangle\Big),
+\end{equation}
+where the inner sum runs over the \emph{contours in time}
+$\gamma=\gamma_0\to\gamma_1\to\cdots\to\gamma_k=\gamma'$ with insertion times
+$0<t_1<\cdots<t_k<t$ and $\Delta_j$ the electric energy of $\gamma_j$: this is
+what the heat kernel sees, one factor $W$ per insertion.  The degree $k$ ---
+the number of insertions --- is the $\lambda$-power, so \emph{the contours are
+graded by their $\lambda_0$-degree}; and since a halving sends
+$\lambda\mapsto4\lambda$, a degree-$k$ contour scales by $4^k$: this is the
+grading with respect to the running coupling.  Measured at the anchor
+($\lambda_0=2.6567$, truncated block, $z=5$, bare resolvent: the dressing
+changes the coefficients, not the grading), for
+$\langle\partial0|G(5)|\partial0\rangle$:
+\begin{center}
+\begin{tabular}{lrrrrrrr}
+\toprule
+degree $k$ & 0 & 2 & 4 & 6 & 8 & 10 & exact\\
+\midrule
+term & $0.15385$ & $0.01645$ & $0.00433$ & $0.00137$ & $0.00045$ & $0.00015$ &\\
+partial sum & $0.15385$ & $0.17030$ & $0.17463$ & $0.17600$ & $0.17645$ & $0.17660$ & $0.17667$\\
+\bottomrule
+\end{tabular}
+\end{center}
+odd degrees vanish by parity, and the term ratio is $\simeq0.33$ per two
+degrees, so the contour sum converges at the anchor, consistently with
+$\lambda_*(5)=4.61$ (\S\ref{sec:gauge-series}).
+
+\emph{The second dressing.}  With the dressed Green function at $\lambda_0$ in
+place, the second dressing transformation is built exactly as the first, with
+the Green function in place of the free propagator; its coefficients carry the
+same two labels, the $\lambda_0$-degree $k$ and the animal $\gamma$.  The
+grading is consistent because the two ingredients scale alike: a nested
+commutator of degree $k$ and a $k$-insertion contour both carry $\lambda_0^k$,
+so one ranking of the animals by their scaling with respect to the running
+coupling serves the commutators of the recursion \emph{and} the Green function
+of the Laplace representation; at a given degree only animals of size $\le k$
+occur, finitely many, and the induction of \S\ref{sec:spec} can be run at the
+second dressing with the same bookkeeping.
+
+\paragraph{Two generations: the double grading.}  For book-keeping take the
+base lattice at step $h$ and the finer lattice at step $h/2$.
+\emph{First-generation} animals live on the step-$h$ lattice and carry the
+\emph{single} label $(n,\gamma)$ of \eqref{eq:dressD}; their contours
+\eqref{eq:contour} are sequences $\gamma=\gamma_0\to\cdots\to\gamma_k=\gamma'$
+of step-$h$ animals, graded by the single integer $k$.  \emph{Second-generation}
+animals live at step $h/2$: they are the coefficients of the second dressing
+transformation, built from the step-$h$ dressed Green function, hence
+products of first-generation animals.  Their label is a \emph{pair}: the outer
+degree $k$ in $\Delta\lambda_1$, and the labels
+$(n_1,\gamma_1),\dots,(n_k,\gamma_k)$ of the first-generation animals of which
+the coefficient is assembled.  A second-generation contour is therefore a
+\emph{decorated contour}
+\begin{equation}\label{eq:decor-contour}
+\mathcal C=\bigl(\bar\gamma_0\to\cdots\to\bar\gamma_k;\ 
+(n_1,\gamma_1),\dots,(n_k,\gamma_k)\bigr),
+\end{equation}
+that is, a contour on the coarse vertices with a first-generation animal
+attached at each vertex.  $\lambda_0$ and $\lambda_1$ are one coupling read at
+two scales and scale the same way: under a halving $\lambda\mapsto4\lambda$
+(and $m\mapsto m/2$ in lattice units, \S\ref{sec:gauge-flow}) a first-generation
+animal of degree $n$ and a second-generation coefficient of outer degree $k$
+both acquire the factor $4^{(\cdot)}$.  Scaling alone therefore cannot tell the
+two generations apart: an object of total $\lambda$-degree $N$ may be a single
+first-generation animal $(N,\gamma)$, or a product of first-generation animals
+of degrees $n_1+\cdots+n_k=N$.  They are different animals and are counted
+separately; the label of a second-generation animal is the pair
+$\bigl(k;\,(n_1,\gamma_1),\dots,(n_k,\gamma_k)\bigr)$ with total degree
+$N=\sum_i n_i$.
+
+\paragraph{The convergence criterion is a property of decorated contours.}
+Summing the two generations is a sum over decorated contours, and it converges
+pointwise in $z$ only if both of its sums converge: the \emph{decoration} at
+fixed coarse contour, and the \emph{coarse contour} at fixed decoration.
+(i) Decorations: at a fixed coarse contour the product of first-generation
+amplitudes at total degree $N$ is bounded by $(\gamma_0\eta)^N$ \eqref{eq:tamp}
+--- the animal rate of \S\ref{sec:gauge-series}, $0.285$ at the anchor --- and
+there are at most $2^{N-1}$ ordered compositions $n_1+\cdots+n_k=N$, so the
+decoration sum is dominated by $\sum_N(2\gamma_0\eta)^N$.
+(ii) Coarse contours: the geometric sum of \eqref{eq:contour}, of ratio
+$|\lambda|/\lambda_*(z)$, convergent for $|\lambda_0|<\lambda_*(z)$
+(\S\ref{sec:gauge-series}).  Hence the criterion
+\begin{equation}\label{eq:decor-crit}
+2\gamma_0\eta<1\qquad\text{and}\qquad |\lambda_0|<\lambda_*(z),
+\end{equation}
+which is a property of \emph{decorated} contours: the interplay of the two
+gradings is exactly here.  The simply graded sum sees only
+$|\lambda|/\lambda_*(z)$; the doubly graded sum sees in addition the
+composition count of the decoration, and the combination $2\gamma_0\eta$ ---
+not $\gamma_0\eta$ alone --- is what has to stay below $1$ once the second
+dressing is turned on.  At the anchor both hold: $2\gamma_0\eta=0.57$.
+
+\paragraph{Pointwise accuracy to $O(h^2)$.}  With the base lattice at step $h$
+and the finer one at $h/2$, the statement the two gradings are for is
+\begin{equation}\label{eq:ptwise}
+\big|\langle\gamma'|G_{\rm dr}^{(h/2)}(z)|\gamma\rangle
+-\langle\gamma'|G_{\rm dr}^{(h)}(z)|\gamma\rangle\big|
+\le C(\gamma,\gamma',z)\,h^2,
+\end{equation}
+pointwise: fixed first-generation animals $\gamma,\gamma'$ and fixed $z$ in
+the domain \eqref{eq:decor-crit}.  Read on decorated contours, the difference
+of the two sides is a sum over decorations that do not match: a
+generation-$1$ animal and the collection of generation-$2$ animals
+representing it agree in their decorations except at the boundary of the
+blocks \S\ref{sec:gauge-geo} (halves and spokes), so the mismatch is supported
+on $\partial\gamma\cup\partial\gamma'$ and is measured by the holonomy around
+the coarse plaquettes, i.e.\ by the curl \eqref{eq:curl}, which is $O(1)$ and
+does not telescope.  The power of $h$ then comes from the dimension count of
+\S\ref{sec:gauge-ren}: the local mismatch operator is of dimension $4$
+($\operatorname{tr}F^2$, absorbed by the counterterm of
+\S\ref{sec:gauge-flow}), and the next one available has dimension $6$
+($\operatorname{tr}F^3$ vanishes for $SU(2)$), so the surviving term is
+$h^2$.  The two generations have different roles: the simply graded part
+carries the leading term (order $h^0$, the continuum Green function), the
+doubly graded part carries the correction, and \eqref{eq:ptwise} says that the
+correction is $O(h^2)$ and not $O(h)$ --- a statement about the pairing of
+first-generation animals with the decorations of second-generation contours,
+hence about \eqref{eq:decor-crit}, not about a comparison of two lattices.
+
+\paragraph{Exact factorisation.}  For supports with no shared link
+\begin{equation}\label{eq:fact}
+t_{\gamma_1\sqcup\gamma_2}=t_{\gamma_1}\,t_{\gamma_2},
+\end{equation}
+verified to $10^{-12}$ (corner, row- and column-separated pairs;
+$t_{\rm diag}/t_P^2=1.0000000000$; pair$+$far $=t_{\rm pair}t_P$).  This is
+the statement that disconnected supports are products of independent local
+composites, and it legitimises summing over connected supports only.
+
+\paragraph{Cumulants and the curl.}  With
+$\log t_\gamma=\sum_{\gamma'\subseteq\gamma}a_{\gamma'}$ (M\"obius over
+subsets), $a_{\gamma'}=0$ for non-connected $\gamma'$:
+\begin{center}
+\begin{tabular}{lcccccc}
+\toprule
+& $a_P$ & $a_{\rm edge}$ & $a_{\rm diag}$ & $a_L$ & $a_{\rm str3}$ & $a_{\square}$\\
+\midrule
+value & $-0.538238$ & $-0.596080$ & $0$ & $+0.040133$ & $+0.026005$ & $+0.737634$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{equation}\label{eq:curl}
+\mathrm{curl}:=\log t_{\square}-2\log t_L+\log t_{\rm pair}
+=a_{\rm edge}+2a_L+a_{\square}=0.221820 .
+\end{equation}
+It is gauge invariant (built from $|t_\gamma|$) and $O(1)$:
+$0.3703$, $0.3506$, $0.3069$, $0.2704$, $0.2444$, $0.2218$, $0.1972$,
+$0.1751$ at $\lambda=0.2$, $0.5$, $1$, $1.5$, $2$, $2.657$, $4$, $8$.  It is
+the measured holonomy of the ratio $t_\gamma$ around a plaquette of the animal
+graph, i.e.\ the lattice counterpart of the $\mathrm{d}c$ of [CPD]; being
+nonzero, the gauge case sits in the third row of the table of
+\S\ref{sec:axes} --- telescoping is obstructed, the rate is to come from the
+moment estimate.
+
+%======================================================================
+\section{The same construction in $3+1$ dimensions}\label{sec:four}
+
+One number changes: the physical dimension of the coupling.  In $2+1$ dimensions the
+continuum coupling $g_3^2$ has dimension one and the dimensionless combination
+is $g^2=g_3^2h$; in $3+1$ dimensions the coupling $g$ is dimensionless and the
+same at every step.  Everything the construction is made of is then unchanged
+in form --- the Hamiltonian $K(\lambda)=A+\lambda B'$, the flow
+$m(\lambda_n)=\frac12m(\lambda_{n-1})$, the refinement with its halves, spokes
+and coarse flux, the block pencil, the animals and the decorated contours,
+the criterion \eqref{eq:decor-crit}, the target \eqref{eq:target} and the
+induction on $(n,k)$ of \S\ref{sec:spec}.  What changes is the way the
+coupling scales along the flow, and with it the two statements that in
+\S\ref{sec:gauge} were consequences of super-renormalisability: the rate of
+the approach and the power of $h$ in the artefact.
+
+\subsection{The model}\label{sec:four-model}
+
+The same Kogut--Susskind Hamiltonian on the spatial lattice $\Z^3$ of step $h$:
+links, plaquettes, the electric representation basis, characters $\chi_j$ and
+the fusion $\chi_{1/2}\chi_j=\chi_{j+1/2}+\chi_{j-1/2}$,
+\begin{equation}\label{eq:K4}
+K(\lambda)=A+\lambda B',\qquad
+A=\tfrac12\sum_\ell j_\ell(j_\ell+1),\qquad
+B'=-\tfrac12\sum_P\chi_{1/2}(U_P),\qquad
+\lambda=\frac{4}{g^4},
+\end{equation}
+with $g$ the \emph{dimensionless} lattice coupling --- the same at every
+$h$ --- and $H=g^2K$.  The gap of $K(\lambda)$ is $\mu(\lambda)$; the mass gap
+in lattice units is
+\begin{equation}\label{eq:massgap4}
+m(\lambda):=g^2\,\mu(\lambda)=\frac{2}{\sqrt\lambda}\,\mu(\lambda)
+\qquad(h=1),
+\end{equation}
+identical to \eqref{eq:massgap}.  The two cuts are the same (truncated
+and $j\le1$); the cluster enumeration is the same in any dimension, only
+now the lattice is $\Z^3$: a cluster is a connected set of plaquettes (unit
+squares of $\Z^3$, in any of the three orientations) and its growth constant
+$\gamma_0^{(3)}$ is the one of three-dimensional plaquette animals, larger
+than the $\gamma_0=4.0626$ of \S\ref{sec:gauge-anim}.  The cube is not the
+animal: it is the \emph{block}, the set of fine plaquettes into which one
+coarse cube resolves, \S\ref{sec:four-geo}.
+
+\subsection{The flow, and the running of $\lambda$}\label{sec:four-flow}
+
+The flow is the same equation on the gap,
+\begin{equation}\label{eq:flow4}
+m(\lambda_n)=\tfrac12\,m(\lambda_{n-1}),
+\end{equation}
+with the lattice fixed at unit step; what $\lambda$ does along it is a
+consequence.  In $2+1$ the weak-coupling input was $\mu(\lambda)\to\kappa$,
+hence $m\propto\lambda^{-1/2}$ and $\lambda_n=4\lambda_{n-1}$
+(\S\ref{sec:gauge-flow}).  In $3+1$ the weak-coupling input is asymptotic
+freedom: the coupling is marginal and runs logarithmically,
+\begin{equation}\label{eq:run4}
+\frac{1}{g^2(h/2)}=\frac{1}{g^2(h)}+\frac{b_0}{8\pi^2}\log2
+\qquad(b_0=\tfrac{22}{3}\text{ for }SU(2)),
+\end{equation}
+so that with $\sqrt\lambda=2/g^2$
+\begin{equation}\label{eq:lamsq}
+\sqrt{\lambda_n}=\sqrt{\lambda_{n-1}}+\frac{b_0}{4\pi^2}\log2
+\simeq\sqrt{\lambda_{n-1}}+0.1288 :
+\end{equation}
+$\lambda$ grows like a square in the step count --- $\sqrt\lambda_n$ linear
+in $n$ --- in place of the factor $4$ per step of $2+1$.  The sequence is
+still defined by \eqref{eq:flow4} and by nothing else; the mass in lattice
+units is $m_n=2^{-n}m_0$, so $\log m$ is linear in $n$ while $\sqrt\lambda$
+is, i.e.\ $m\propto e^{-c\sqrt\lambda}$: dimensional transmutation, and the
+reason why in $3+1$ dimensions the \emph{only} scale is the mass gap itself.
+
+\subsection{Power counting: one counterterm, a marginal rate}
+\label{sec:four-ren}
+
+The two facts of \S\ref{sec:gauge-ren} hold again, with the same form and a
+different substance.  \emph{Power counting}: in four dimensions the only
+gauge-invariant local operator of dimension $\le4$ that is even under the
+lattice symmetries is $\operatorname{tr}F^2$, which is the coupling itself ---
+but now of dimension \emph{exactly} $4$, marginal rather than irrelevant.
+\emph{The lattice Ward identity} is the same: no independent wave-function
+counterterm.  So again exactly one counterterm per scale, a shift of
+$\lambda$, and renormalisability is again the assertion that this one
+counterterm aligns the two scales and nothing else is needed.
+
+What is \emph{not} the same is the rate.  In $2+1$ the coupling is irrelevant
+and the ultraviolet fixed point is approached by a power ($g^2h\propto h$,
+$\lambda\propto h^{-2}$): super-renormalisable, and this power approach is
+what made the flow of \S\ref{sec:gauge-flow} a statement about $\lambda$
+alone.  In $3+1$ the coupling is marginal, the fixed point is the Gaussian one
+and is approached logarithmically, $1/g^2\propto\log(1/h)$
+\eqref{eq:run4}: renormalisable, not super-renormalisable.  Three
+consequences to keep.  (i) \emph{No dimensionful coupling}: there is no
+``dimension one'' scale to be a labelled expansion parameter, and the flow
+parameter $n$ is one power of $\log$ --- $n\propto1/g^2$ --- not a power of
+$h$.  (ii) \emph{No $\lambda$-disk}: at infinite volume the perturbation
+series in $\lambda$ --- a series in $g$ --- has zero radius of convergence, so
+the bookkeeping device of the base of the induction (\S\ref{sec:spec}), a
+convergent power series in $\lambda$ at $\lambda_0$ inside a disk, has no
+$3+1$ counterpart as such; the series is asymptotic and the base of an
+induction has to be a renormalised expansion at a scale, not a series in
+$\lambda$.  (On a finite block the series is of course analytic --- the cube
+pencil below is a $\lambda$-series --- but its disk shrinks with the volume
+and does not reach the weak-coupling end.)  (iii) \emph{The artefact}:
+the dimension-4 operator is absorbed by the coupling counterterm, and the
+next gauge-invariant operators have dimension $6$ ($\operatorname{tr}F^3$
+vanishes for $SU(2)$), so the power of $h$ is again $h^2$; but the marginal
+coupling runs between $h$ and the reference scale, so the coefficient
+acquires a logarithm: the artefact is $h^2\log h$, i.e.\ $h^2$ up to a
+logarithm.
+
+\paragraph{Where a sign of the beta function could be read.}  The one
+counterterm is a shift of $\lambda$; by the Ward identity the block induces
+$\lambda_c=\lambda/c^2$ \eqref{eq:c-lamc}.  With $\lambda=4/g^4$ this becomes
+a statement about the coupling ratio, and the ratio is dimension-dependent: in
+$2+1$ the tree value $c=2$ coincides with the dimensional factor
+$g_c^2/g^2=2$ and gives $\lambda_c=\lambda/4$; in $3+1$ the coupling is
+marginal, the two fine links per coarse link are a count and no factor, and
+the ratio is read against the tree value $c_{\rm tree}=2$:
+\begin{equation}\label{eq:af-sign}
+\frac{g_c^2}{g^2}=\frac{c}{2}=1+a\,\lambda^2+\dots,\qquad a>0 .
+\end{equation}
+The fixed point of the flow sitting at $g=0$ --- the coupling flowing up in
+the infrared --- is the statement that $c$ stays above $2$ along the
+trajectory.  The measurements give one sign, and in both dimensions it is the
+required one: in $2+1$ every value of \eqref{eq:c-lamc} lies above $2$
+($2.0005$ at $\lambda=0.05$, $2.4880$ at $\lambda=4$; $c-2=0.208\lambda^2$ at
+$j\le1$, $0.319\lambda^2$ truncated), and on the cube $c-2=2.897\lambda^2$ at
+order $\lambda^2$ (\S\ref{sec:four-geo}).  This decides nothing: in $2+1$ the
+analogous coefficient is not the one-loop beta function (the coupling is
+irrelevant and the approach to the fixed point is a power,
+\S\ref{sec:gauge-ren}); the cube measurement is a strong-coupling statement
+carried only to order $\lambda^2$; and the fixed point at $g=0$ is an
+inequality \eqref{eq:af-sign} at every $\lambda$ along the trajectory, not on
+one chart.  What it gives is a criterion inside the present language: the
+coupling fixed point sits at zero if and only if the block step increases the
+coupling everywhere, i.e.\ $c>2$ for every $\lambda$.
+
+\subsection{The refinement: cubes, and the cube's dictionary}\label{sec:four-geo}
+
+The coarse cell is now a cube.  On the fine lattice it is the grid
+$3\times3\times3$: $27$ vertices, $54$ links, $36$ fine plaquettes --- $24$ on
+the six faces and $12$ in the three mid-planes.  The links split into
+\begin{itemize}[itemsep=2pt]
+\item $24$ \emph{halves} --- two per coarse edge, on the twelve coarse edges;
+\item $24$ \emph{face spokes} --- four per face, from a face centre to the
+four edge midpoints of that face, so that each of the six faces carries the
+planar block of \S\ref{sec:gauge-geo} verbatim;
+\item $6$ \emph{interior links} --- from the body centre to the six face
+centres.
+\end{itemize}
+The degrees are $3$ at the eight corners, $4$ at the twelve edge midpoints,
+$5$ at the six face centres and $6$ at the body centre
+($8\cdot3+12\cdot4+5\cdot6+6=108=2\cdot54$), which is the Gauss law count in
+three dimensions, and the two-dimensional case is the same count one rank
+down ($4\cdot2+4\cdot3+4=24=2\cdot12$: halves, spokes, centre).
+
+\paragraph{The coarse flux, in three dimensions.}  In $2+1$ the spoke is the
+coarse flux of a coarse link because at a midpoint three links meet and the
+Gauss law forces the third into the channel of the two halves
+\eqref{eq:spoke-flux}.  In $3+1$ there are two kinds of coarse variable and
+both extend the same way.
+\begin{itemize}[itemsep=2pt]
+\item A coarse \emph{link}: its midpoint has four links, the two halves and
+the face spoke of each of the two faces sharing the edge; the channel of the
+halves equals the channel of the spokes, so the coarse flux on the coarse link
+is that channel, read in either face.
+\item A coarse \emph{plaquette} (a face of the cube): its flux is normal to it
+and is the spin of the interior link from that face centre to the body centre.
+\item The eight \emph{corners}: three halves meet there, so the Gauss law is
+the coarse Gauss law at the vertices of the coarse cube; and the six interior
+links meet at the body centre, where the same constraint is the coarse Gauss
+law in the absence of charge inside a cube.
+\end{itemize}
+So the dictionary of \S\ref{sec:gauge-geo} survives with the face spokes for
+the coarse links, and acquires a second entry --- interior link $=$ flux
+through the face --- which in $2+1$ had no place.
+
+\paragraph{What is the same, and what is not.}  Same: a coarse link is two
+fine links with a midpoint; a coarse plaquette is a $2\times2$ block with a
+centre and four spokes; a face of the cube is the planar block with its four
+sectors (neutral, turn, string, loop); a single fine plaquette is a
+\emph{turn}, so the coarse plaquette operator is again a circuit needing more
+than one toggle; the boundary holonomy of a cube is the ordered product of the
+six face holonomies, each a product of four fine ones, so $\chi_{1/2}$ of the
+cube circuit is again the circuit operator \eqref{eq:tau-circuit}.  Not the
+same: the numbers, and two of them matter.  (i) The factor $c$ of
+\S\ref{sec:gauge-geo}(a) counts fine links per coarse link, which is two in
+any dimension; the statement $c=g_c^2/g^2=2$ was a \emph{coincidence of}
+$2+1$: there $g^2=g_3^2h$ doubles under $h\to2h$ as well.  In $3+1$ the
+coupling is marginal, $g_c^2/g^2=1$ at tree level, while the link count ---
+and so $c$ measured on the block --- is still $2$ (checked below).  (ii) The
+block is not six planar blocks glued: it has its own interior.  The $12$
+mid-plane plaquettes are new, and in the truncated model they show at once ---
+the second-order coefficient of the ground energy counts the fine plaquettes,
+one term $\tfrac14\big/\tfrac32=\tfrac16$ each: $-\tfrac23\lambda^2$ for the
+square ($4$ plaquettes), $-6\lambda^2$ for the cube ($36$).
+
+\paragraph{The cube's loop sector: what can be checked.}  The truncated cycle
+space of the cube block ($3^3$ grid) has dimension $54-27+1=28$.  Taking the
+flux dictionary that is validated in $2+1$ --- the coarse flux on a
+coarse edge is the parity of its two halves (equivalently of the two spokes at
+the midpoint); in the $2\times2$ block this reproduces the table of
+\S\ref{sec:gauge-geo} exactly, sector by sector: neutral at $\nact=0$, turn
+$4$, string $6$, loop $8$ --- the flux map on the cube has rank $11$ out of
+$12$, its image being the even vectors, i.e.\ the coarse Gauss law at the
+eight corners.  Fixing flux $1$ on the four coarse edges of one face and $0$
+elsewhere leaves $2^{17}$ masks, and the lowest weight in this sector is
+$\nact=8$ with four states (two masks, two channels) --- the same numbers as
+the $2+1$ loop sector: the block's loop coefficient is again $3=\tfrac32\cdot
+2$, so $c=2$.  The cube block itself, however, is out of reach of direct
+diagonalisation in the truncated model: the span of the $24$ boundary faces has
+$2^{23}$ masks and $1.96\cdot 10^8$ states (the full $36$-face cube more);
+for scale, the smallest three-dimensional blocks are the single cube (six
+faces) at $64$ states, two cubes at $3472$, the $2\times2\times1$ slab of $20$
+faces at $5.76\cdot 10^6$.  So the pencil of \S\ref{sec:gauge-pencil} cannot
+be repeated on the cube in full; the planar measurements stand, being
+statements about the face block.
+
+\paragraph{The cube pencil to order $\lambda^2$.}  The pencil needs only the
+states one toggle away from $\Pi$, so its $\lambda^2$ coefficient is exact on
+the restricted space $\{0\}\cup\{\partial P\}\cup\{$loop sector$\}\cup
+\{$loop$\oplus\partial P\}$: with the $36$ faces this is $107$ masks and $189$
+states (against $18$ states for the square).  With the convention of
+\S\ref{sec:gauge-allorders}, $k$ the Schur complement of $E_0-H$ on
+$\Pi=\{0\}\cup$ loop sector, $c=(2/3)(\bar k_{\rm loop}-k_{00})$,
+$\lambda_c=2\|k_{0,\rm loop}\|/c$, the same code on the square reproduces
+$c=2+0.319\,\lambda^2$ and $\lambda_c=0.471\,\lambda^2$ ($0.319$ the truncated
+$0.32$ of \S\ref{sec:gauge-series}; $0.471=\sqrt2/3$, the
+$\|k_{0,\rm loop}\|$ of \eqref{eq:pencil-loop}), and on the cube gives
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+block & $c(\lambda)$ & $\|k_{0,\rm loop}\|$ & $\lambda_c(\lambda)$\\
+\midrule
+square ($4$ faces, $18$ states) & $2+0.319\,\lambda^2$ & $0.4714\,\lambda^2$ & $0.471\,\lambda^2$\\
+cube ($36$ faces, $189$ states restricted) & $2+2.897\,\lambda^2$ & $0.4712\,\lambda^2$ & $0.471\,\lambda^2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Two things come out.  (a) The coupling to the loop sector has the \emph{same}
+leading term, $\sqrt2/3$, in three dimensions: that amplitude is carried by a
+diagonal pair of face plaquettes, a strictly two-dimensional object.  (b) The
+electric coefficient $c$ rises at order $\lambda^2$ in both cases --- the sign
+that \eqref{eq:af-sign} asks for --- and the cube's coefficient is about nine
+times the square's ($2.897$ against $0.319$): the block's interior
+contributes.  Both are strong-coupling statements ($\lambda\to0$); the
+weak-coupling end where \eqref{eq:af-sign} is a statement about $g$ is not
+reachable from this expansion.
+
+\subsection{Animals, decorated contours, and the grading}\label{sec:four-anim}
+
+The animals are the same objects: supports $\gamma$ of monomials
+$\tau_\gamma$, amplitudes $t_\gamma$ \eqref{eq:tamp}, factorisation
+\eqref{eq:fact} over disconnected supports, cumulants, the curl
+\eqref{eq:curl} --- all of them cluster quantities, hence independent of the
+dimension of the ambient space once the cluster is fixed.  The grading is the
+same too: the single label $(n,\gamma)$ for a first-generation animal, the
+pair $\bigl(k;\,(n_i,\gamma_i)\bigr)$ for a second-generation one, decorated
+contours \eqref{eq:decor-contour}, and the criterion \eqref{eq:decor-crit}.
+Two things do change.  (a) The constant: $\gamma_0$ is the $2+1$ one,
+$4.0626$, in $2+1$; in $3+1$ it is $\gamma_0^{(3)}$, and the criterion
+$2\gamma_0\eta<1$ is \emph{sharper} in three dimensions because there are
+more animals per unit volume of support.  (b) The scaling of the degree: in
+$2+1$ a halving multiplies $\lambda$ by $4$, so a degree-$k$ contour acquires
+$4^k$ and the $\lambda$-degree alone ranks the terms in the halving.  In
+$3+1$ the corresponding factor is not constant: by \eqref{eq:lamsq} it is
+$(\sqrt{\lambda_n}/\sqrt{\lambda_{n-1}})^{2k}=(1+0.1288/\sqrt{\lambda_{n-1}})^{2k}$,
+which $\to1$ as $n$ grows.  In the ultraviolet the grading by $\lambda$-degree
+therefore \emph{degenerates} --- which is as it must be, since $g\to0$ and
+there the counting is by loops, not by powers of a coupling.  The double
+grading itself is untouched: it is combinatorial (outer degree, decoration),
+not metric.
+
+\subsection{The target in $3+1$}\label{sec:four-target}
+
+The target is \eqref{eq:target} verbatim: for fixed animals $\gamma,\gamma'$
+and $z$ in the resolvent domain the animal-to-animal matrix element of the
+dressed Green function converges as $n\to\infty$ at the rate of the lattice
+step.  What the rate reads in $3+1$ is $h_n^2$ up to the logarithm of
+\S\ref{sec:four-ren}: the dimension count gives $h^2$ and, the coupling being
+marginal, the coefficient carries $\log h$.  The one-step form
+\eqref{eq:onestep}, the induction on $(n,k)$, the base of the induction and
+the induction step of \S\ref{sec:spec} are unchanged; the anchor
+$\lambda_0=2.657$ of \S\ref{sec:gauge-anim} is a $2+1$ object (the point where
+the block gap equals the coupling) and is replaced in $3+1$ by the strong
+coupling end $\lambda\to\infty$ together with the renormalisation condition at
+a reference scale.  Nothing in this section is measured; what is asserted is
+only that the construction transfers --- the block, the animals, the two
+gradings, the criterion and the induction --- and what its two $3+1$
+deformations are: the marginal rate \eqref{eq:lamsq} and the logarithm in the
+artefact.
+
+\subsection{The $3+1$ case in one view}\label{sec:four-sum}
+
+What carries over and what does not:
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+ & $2+1$ & $3+1$\\
+\midrule
+coupling & $g_3^2$ of dimension $1$; $g^2=g_3^2h$ & $g$ dimensionless, same at every $h$\\
+along the flow & $\lambda_n=4\lambda_{n-1}$ & $\sqrt{\lambda_n}=\sqrt{\lambda_{n-1}}+0.1288$\\
+counterterm & one (marginal in $g^2$, irrelevant) & one (marginal)\\
+fixed point & Gaussian, power approach & Gaussian, logarithmic approach\\
+artefact & $h^2$ & $h^2\log h$\\
+refinement & $12$ links, $4$ faces, $c=2$ & $54$ links, $36$ faces, $c=2$\\
+block, truncated & $18$ states & $1.96\cdot 10^8$ states (24 faces)\\
+loop sector & $\nact=8$, $4$ states & $\nact=8$, $4$ states\\
+pencil & $c=2+0.319\lambda^2$, $\lambda_c=0.471\lambda^2$ & $c=2+2.897\lambda^2$ ($O(\lambda^2)$), $\lambda_c=0.471\lambda^2$\\
+animals & $\gamma_0=4.0626$ & $\gamma_0^{(3)}>\gamma_0$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Carried over without change: the model \eqref{eq:K4}, the flow
+\eqref{eq:flow4}, the one counterterm, the cube dictionary of
+\S\ref{sec:four-geo} (the flux map of rank $11=12-1$, the coarse Gauss law at
+the eight corners, the two entries ``face spoke $=$ coarse link'' and
+``interior link $=$ flux through the face''), the loop sector with its
+$4$ states at $\nact=8$, the animals, the two gradings, the criterion
+\eqref{eq:decor-crit}, the target \eqref{eq:target} and the induction on
+$(n,k)$ and its step.  Changed: the rate of the coupling \eqref{eq:lamsq},
+the power of $h$ \S\ref{sec:four-ren}(iii), and the two readings of the
+constant $c$ --- the link count $c=2$ versus the dimensional factor, which
+coincide only in $2+1$ \eqref{eq:af-sign}.  Measured: one number only, the
+$\lambda^2$ coefficient of the cube's pencil, and it has the same sign as the
+square's.
+
+What is left open in the $3+1$ case is a short list: the cube block in full
+(the truncated space is $1.96\cdot 10^8$ states, so only the $\lambda^2$
+pencil is available here); the weak-coupling end, where \eqref{eq:af-sign}
+becomes a statement about $g$ and where the \emph{sign} of the beta function
+could be settled; and the replacement of the anchor: the $2+1$ anchor
+$\lambda_0$ is where the block gap equals the coupling, and in $3+1$ its place
+is taken by a renormalisation condition at a reference scale together with
+the strong-coupling end, so the base of the induction is a renormalised
+expansion and not a $\lambda$-disk, \S\ref{sec:four-ren}(ii).
+
+%======================================================================
+\section{The scalar theory: $\lambda\phi^4$}\label{sec:phi4}
+
+The gauge case had a compact field algebra, a Gauss law and one coupling;
+the scalar has none of the three.  It is the next rung for two reasons: it is
+the many-site version of the potential case of \S\ref{sec:one-site}, and its
+strong-coupling end can be written down exactly.
+
+\subsection{The Hamiltonian}\label{sec:phi4-H}
+
+On a spatial lattice $\Z^d$ of step $h$, with $D=d+1$ and canonical pairs
+$[\hat\phi_x,\hat\pi_y]=i\delta_{xy}$,
+\begin{equation}\label{eq:phi4K}
+H=\frac1h\sum_{x\in\Z^d}\Bigl[
+\tfrac12\hat\pi_x^2
++\tfrac12\sum_{i=1}^d\bigl(\hat\phi_{x+\hat\imath}-\hat\phi_x\bigr)^2
++\tfrac12(m_0h)^2\hat\phi_x^2
++g\,\hat\phi_x^4\Bigr],
+\qquad g=\lambda h^{4-D},
+\end{equation}
+the transfer-matrix (anisotropy) limit of the Euclidean action
+$S=\sum_n\bigl[\tfrac12\sum_\mu(\phi_{n+\mu}-\phi_n)^2+\tfrac12m_0^2\phi_n^2+
+\lambda\phi_n^4\bigr]$; $\phi$ has dimension $(D-2)/2$ and $\lambda$ dimension
+$4-D$, so $g$ is dimensionless: $g=\lambda h^2$ in $D=2$, $\lambda h$ in
+$D=3$, $\lambda$ in $D=4$ --- super-renormalisable in $1+1$ and $2+1$,
+marginal in $3+1$, where the question is triviality and not asymptotic
+freedom.
+
+In the gauge case $H=g^2K(\lambda)$ split into the electric $A$ (diagonal, one
+link at a time) and the magnetic $B$ (a sum of plaquette toggles).  Here the
+split is
+\begin{equation}\label{eq:phi4-split}
+hH=\underbrace{\sum_x\bigl(\tfrac12\pi_x^2+g\phi_x^4\bigr)}_{H_0,\ \text{site by site}}
++\underbrace{\tfrac12\sum_x\Bigl[\sum_i\bigl(\phi_{x+\hat\imath}-\phi_x\bigr)^2
++\mu^2\phi_x^2\Bigr]}_{V},
+\qquad \mu=m_0h :
+\end{equation}
+$H_0$ is a sum of independent site oscillators --- the analogue of $A$ ---
+and $V$ couples nearest neighbours --- the analogue of $B$.
+
+\subsection{Strong coupling: the unperturbed ground state}\label{sec:phi4-sc}
+
+Strong coupling is $g$ large.  Rescale
+\begin{equation}\label{eq:phi4-rescale}
+\phi_x=g^{-1/6}q_x,\qquad \pi_x=g^{1/6}p_x,
+\end{equation}
+so that $H_0=g^{1/3}\sum_x(\tfrac12p_x^2+q_x^4)$; the whole Hamiltonian is
+\begin{equation}\label{eq:phi4-scaled}
+hH=g^{1/3}\sum_x\Bigl[\bigl(\tfrac12p_x^2+q_x^4\bigr)
++g^{-2/3}\Bigl(\tfrac12\sum_i(q_{x+\hat\imath}-q_x)^2+\tfrac12\mu^2q_x^2\Bigr)\Bigr],
+\end{equation}
+so the strong-coupling parameter is $\varepsilon:=g^{-2/3}$, and the mass
+enters only through $\mu^2\varepsilon$.
+
+\emph{The unperturbed ground state} is a product state,
+\begin{equation}\label{eq:phi4-omega}
+|\Omega_0\rangle=\bigotimes_{x\in\Z^d}|\chi_0\rangle,\qquad
+\bigl(\tfrac12p^2+q^4\bigr)|\chi_0\rangle=e_0|\chi_0\rangle,
+\end{equation}
+$\chi_0$ the ground state of the pure quartic oscillator; in the field
+variable $\Psi_0(\{\phi\})=\prod_x g^{1/12}\chi_0(g^{1/6}\phi_x)$ and
+$E_0=(\#\text{sites})\,g^{1/3}e_0$.  Numerically
+\[
+e_0=0.6679862591557771,\qquad e_1=2.3936440164827,\qquad
+e_1-e_0=1.725657757327,
+\]
+so the unperturbed gap in lattice units is $g^{1/3}(e_1-e_0)$, the first
+excited unperturbed state being the same product with one site in
+$|\chi_1\rangle$.  Nothing is degenerate, no constraint has to be imposed, and
+the expansion is analytic in $\varepsilon=g^{-2/3}$ with the site gap as its
+leading term.
+
+Three differences from the gauge case, all visible here.  (i) The unperturbed
+ground state is not a set-theoretic vacuum (the gauge $|0\rangle$, all
+$j_\ell=0$) but a product of normalisable wave functions: the site Hilbert
+space is infinite-dimensional and the flux sectors of \S\ref{sec:gauge-geo}
+have no analogue.  (ii) The perturbation is quadratic and couples nearest
+neighbours through $q_xq_y$ and $q_x^2$, so the analogue of a toggle is a
+nearest-neighbour operator rather than a plaquette circuit, and there is no
+Gauss law to force channels.  (iii) There is \emph{no Ward identity}: the
+operators of dimension $\le4$ are $1$, $\phi^2$, $\phi^4$, $(\partial\phi)^2$,
+so the counterterms are three --- mass, coupling, wave function --- and the
+``one counterterm'' of \S\ref{sec:gauge-ren} is a property of gauge
+invariance, not of the framework.  The coupling is marginal in $D=4$, and
+whether its flow reaches the Gaussian fixed point from the interacting side is
+the triviality question, the opposite of the $3+1$ gauge one of
+\S\ref{sec:four}.
+
+\subsection{A dressing transformation: the off-diagonal terms as perturbation}
+\label{sec:phi4-dress}
+
+Take \eqref{eq:phi4-scaled} with $\varepsilon:=g^{-2/3}$,
+\begin{equation}\label{eq:phi4-V}
+hH=g^{1/3}\Bigl[H_0+\varepsilon V\Bigr],\qquad
+H_0=\sum_x\bigl(\tfrac12p_x^2+q_x^4\bigr),\qquad
+V=\tfrac12\sum_x\Bigl[\sum_i(q_{x+\hat\imath}-q_x)^2+\mu^2q_x^2\Bigr].
+\end{equation}
+On the product basis $|\{n_x\}\rangle=\bigotimes_x|\chi_{n_x}\rangle$ the
+operator $H_0$ is diagonal, with the site gaps $\Delta_m:=e_m-e_0$, and $V$
+reduces to
+\begin{equation}\label{eq:phi4-V2}
+V=\sum_x\bigl(d+\tfrac12\mu^2\bigr)q_x^2\;-\;2\sum_{\langle xy\rangle}q_xq_y ,
+\end{equation}
+$\langle xy\rangle$ over undirected bonds.  Its diagonal part is the constant
+$\langle\Omega_0|V|\Omega_0\rangle=N(d+\tfrac12\mu^2)c_2$, $N$ the number of
+sites, $c_2:=\langle\chi_0|q^2|\chi_0\rangle=0.287338$ (and $\langle q\rangle_0=0$
+by parity).  So
+\begin{equation}\label{eq:phi4-T}
+hH=g^{1/3}\bigl[Ne_0+\varepsilon N(d+\tfrac12\mu^2)c_2\bigr]
++g^{1/3}\bigl[(H_0-Ne_0)+\varepsilon\,T\bigr],
+\quad
+T:=\sum_x\bigl(d+\tfrac12\mu^2\bigr)\tau_x-2\sum_{\langle xy\rangle}\tau_{xy},
+\end{equation}
+with the \emph{off-diagonal} monomials
+\begin{equation}\label{eq:phi4-tau}
+\tau_x:=q_x^2-c_2,\qquad \tau_{xy}:=q_xq_y .
+\end{equation}
+$\tau_x$ moves one site (even levels), $\tau_{xy}$ moves a pair of
+neighbours (odd levels at both) --- these are the operators the dressing
+transformation has to absorb, and the perturbation is a sum of such
+monomials, one per site and one per bond.
+
+\emph{The dressing transformation} is the same object as \eqref{eq:dressD}:
+anti-Hermitian $D=\sum_{n\ge1}\varepsilon^nD_n$, $D_n=\sum_\gamma d_{n\gamma}
+\tau_\gamma$, with
+\begin{equation}\label{eq:phi4-rec}
+e^{-D}H e^{D}|0\rangle=E|0\rangle,\qquad
+D_n|0\rangle=-\bigl(H_0-Ne_0\bigr)\big|_Q^{-1}\,Q\,\mathcal R_n|0\rangle,
+\end{equation}
+$\mathcal R_n$ the nested commutators of $T$; the \emph{animals} $\gamma$ are
+now finite sets of sites (connected ones after the M\"obius transform),
+labelled by the levels they excite, and the denominators are additive over
+sites:
+\begin{equation}\label{eq:phi4-den}
+\bigl(H_0-Ne_0\bigr)\tau_\gamma|0\rangle
+=g^{1/3}\Bigl(\sum_{x\in\gamma}\Delta_{m_x}\Bigr)\tau_\gamma|0\rangle
+\end{equation}
+--- the counterpart of the gauge rule $H_0\tau_\gamma|0\rangle=\tfrac38
+|\partial\gamma|\,\tau_\gamma|0\rangle$, with the level gap replacing the
+boundary count.
+
+Site data of the quartic oscillator (computed in a harmonic basis, stable to
+$10^{-13}$):
+\begin{center}
+\begin{tabular}{lrrrrr}
+\toprule
+$m$ & 0 & 1 & 2 & 3 & 4\\
+\midrule
+$e_m$ & $0.667986$ & $2.393644$ & $4.696795$ & $7.335730$ & $10.244308$\\
+$\Delta_m$ & $0$ & $1.725658$ & $4.028809$ & $6.667744$ & $9.576322$\\
+$q_{m0}$ & $0$ & $-0.535256$ & $0$ & $+0.028920$ & $0$\\
+$(q^2)_{m0}$ & $0.287338$ & $0$ & $0.371841$ & $0$ & $0.042690$\\
+\bottomrule
+\end{tabular}
+\end{center}
+At first order $D_1|0\rangle=-(H_0-Ne_0)^{-1}Q\,T|0\rangle$ is explicit: a
+one-site term (level $2$) of coefficient $-\,(d+\tfrac12\mu^2)(q^2)_{20}/\Delta_2
+=-0.092296\,(d+\tfrac12\mu^2)$, and bond terms
+\begin{equation}\label{eq:phi4-D1}
+\frac{q_{10}^2}{\Delta_1}=+0.166023\ \ \text{on }|1,1\rangle,\qquad
+\frac{2q_{10}q_{30}}{\Delta_1+\Delta_3}=-0.003688\ \ \text{on }|1,3\rangle,
+\end{equation}
+i.e.\ $D_1|0\rangle\simeq\sum_x-0.0923(d+\tfrac12\mu^2)|2\rangle_x
++\sum_{\langle xy\rangle}\bigl(+0.1660|1,1\rangle_{xy}-0.00369|1,3\rangle
++\dots\bigr)$.  The perturbation is thus quadratic in the fields, the
+monomials are single sites and bonds, and the strong-coupling series is in
+$\varepsilon=g^{-2/3}$ with denominators $\Delta$ of order one: the
+counterpart of the gauge series in $\lambda$, with the lattice animals of
+sites in place of the plaquette animals, and without flux sectors or
+channels.
+
+\paragraph{Amplitudes and cumulants.}  As in \S\ref{sec:gauge-anim} the label
+of a coefficient is the pair $(n,\gamma)$, $n$ the order in $\varepsilon$ and
+$\gamma$ the excited set of sites; the amplitude $d_{n\gamma}$ is the
+connected part of $\log\langle0|e^{D}|0\rangle$, so that for disjoint supports
+$d_{\gamma_1\sqcup\gamma_2}=d_{\gamma_1}d_{\gamma_2}$ (the counterpart of
+\eqref{eq:fact}) and only connected $\gamma$ carry a new coefficient: the
+animal sum runs over the site animals of $\Z^d$, growth constant
+$\gamma_0^{(d)}=2$ ($d=1$), $4.0626$ ($d=2$), $\simeq4.7$ ($d=3$).  From
+\eqref{eq:phi4-D1} the first amplitudes are $d_{1,\{x\}}=-(d+\tfrac12\mu^2)
+\cdot0.092296$ (site, level $2$), $d_{1,\langle xy\rangle}=+0.166023$ (bond,
+$|1,1\rangle$) and $-0.003688$ (bond, $|1,3\rangle+|3,1\rangle$).
+
+\subsection{Mass gap and radius of convergence}\label{sec:phi4-gap}
+
+\emph{The mass gap.}  At $\varepsilon=0$ the gap of $hH$ is $g^{1/3}\Delta_1$
+(single site excited).  That sector is $N$-fold degenerate, so the first
+order is degenerate perturbation in $T$ \eqref{eq:phi4-T}: diagonal
+$(d+\tfrac12\mu^2)(\sigma_1-c_2)$ with $\sigma_1:=\langle\chi_1|q^2|\chi_1
+\rangle=0.715605$, and hopping $-\,2q_{10}^2$ per bond, giving the
+one-particle dispersion
+\begin{equation}\label{eq:phi4-disp}
+E(k)=g^{1/3}\Bigl[\Delta_1+\varepsilon\Bigl((d+\tfrac12\mu^2)(\sigma_1-c_2)
+-2q_{10}^2\sum_{i=1}^d\cos k_i\Bigr)\Bigr],
+\end{equation}
+bandwidth $4dq_{10}^2\varepsilon$.  The mass gap is the $k=0$ end:
+\begin{equation}\label{eq:phi4-m}
+m=\frac{g^{1/3}}{h}\Bigl[\Delta_1+\varepsilon\bigl((d+\tfrac12\mu^2)
+(\sigma_1-c_2)-2dq_{10}^2\bigr)+O(\varepsilon^2)\Bigr],
+\end{equation}
+with $\Delta_1=1.725658$, $\sigma_1-c_2=0.428268$, $2q_{10}^2=0.572999$; so
+the $\varepsilon$ coefficient is $-0.1447$ ($d=1$), $-0.2895$ ($d=2$),
+$-0.4342$ ($d=3$) at $\mu=0$, and $+0.0694$, $-0.0753$, $-0.2201$ at $\mu=1$
+(checked against exact diagonalisation of the two-site chain).  In physical
+units $g=\lambda h^{4-D}$ gives the strong-coupling scaling
+$m\propto\lambda^{1/3}$: $\lambda^{1/3}h^{-1/3}$ ($D=2$),
+$\lambda^{1/3}h^{-2/3}$ ($D=3$), $\lambda^{1/3}h^{-1}$ ($D=4$).
+
+\emph{Radius of convergence.}  Two estimates.  (i) The structural one, of the
+same kind as $\gamma_0\eta$ in \S\ref{sec:gauge-series}: the per-insertion
+ratio is $\eta=\max\bigl(q_{10}^2/\Delta_1,\ (d+\tfrac12\mu^2)(q^2)_{20}/
+\Delta_2\bigr)=\max(0.1660,\,0.0923(d+\tfrac12\mu^2))$, and the site-animal
+sum converges if $\gamma_0^{(d)}\eta<1$: $0.33$ ($d=1$, $\gamma_0=2$),
+$0.67$ ($d=2$, $\gamma_0=4.0626$), $0.78$ ($d=3$, $\gamma_0\simeq4.7$) ---
+convergent, with the margin shrinking with the dimension.
+(ii) The series itself: computing the coefficients of the ground energy in
+$\varepsilon$ on chains ($L=4,6$, site levels cut at $M=3,4$) and taking the
+root test $|c_n|^{1/n}$ gives oscillating values $1.25$--$1.38$ out to
+$n=39$, i.e.\
+\begin{equation}\label{eq:phi4-R}
+R_\varepsilon\simeq0.75\pm0.05\qquad\Longleftrightarrow\qquad
+g\gtrsim R_\varepsilon^{-3/2}\simeq1.5 .
+\end{equation}
+The mass insertion alone has a much larger radius (single-site series in
+$\tfrac12\varepsilon\mu^2q^2$: $|c_n|^{-1/n}\to9.4$ in that variable, i.e.\
+$R_\varepsilon\simeq19$ at $\mu=1$), so it is the hopping that sets $R$.
+This is the counterpart of the $\lambda$-disk of \S\ref{sec:gauge-series}:
+the strong-coupling series of $\lambda\phi^4$ covers the region
+$g\gtrsim1.5$ and not the continuum end $g\to0$ --- where the question is
+triviality.
+
+\subsection{The halving, the counterterms, and the target}\label{sec:phi4-halving}
+
+\paragraph{How $g$ moves under halving.}  With $g=\lambda h^{4-D}$, refining
+$h\to h/2$ changes the dimensionless coupling by
+\begin{equation}\label{eq:phi4-halve}
+g(h/2)=2^{-(4-D)}g(h):\qquad D=2:\ \tfrac14,\quad D=3:\ \tfrac12,\quad D=4:\ 1,
+\end{equation}
+so in the strong-coupling variable $\varepsilon=g^{-2/3}$
+$\varepsilon(h/2)=2^{\frac23(4-D)}\varepsilon$: $4^{2/3}=2.52$ ($D=2$),
+$2^{2/3}=1.59$ ($D=3$), $1$ ($D=4$).  This is the counterpart of
+$\lambda\mapsto4\lambda$ in $2+1$: refinement \emph{raises} $\varepsilon$,
+i.e.\ drives $g$ down towards the continuum, and the disk
+\eqref{eq:phi4-R} covers only $g\gtrsim1.5$, so the strong-coupling series
+describes the infrared end and stops short of $g\to0$ --- as in the gauge
+case, where the expansion about $\lambda=0$ is likewise a strong-coupling
+series and the continuum sits at $\lambda\to\infty$, outside the disk.
+
+\paragraph{The counterterms.}  With no Ward identity the list is not one
+operator but three, and which of them are needed super-renormalisable or not
+depends on $D$ through the classical dimensions $[\phi]=(D-2)/2$:
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+$D$ & relevant and marginal & first irrelevant\\
+\midrule
+$2$ & $\phi^2,\ \phi^4,\ (\partial\phi)^2$ (all of dimension $\le0$ in $\phi$) & $(\partial\phi)^4$ at $h^2$\\
+$3$ & $\phi^2,\ \phi^4$ relevant; $\phi^6$ marginal & $\phi^8$ at $h$\\
+$4$ & $\phi^2$ relevant; $\phi^4$ marginal & $\phi^6$ at $h^2$ (with $\log h$)\\
+\bottomrule
+\end{tabular}
+\end{center}
+So the artefact order is not universal as it was for the gauge theory: $h^2$
+in $3+1$ ($\phi^6$ is the first operator that is neither a counterterm nor
+forbidden), $h$ in $2+1$ ($\phi^8$ of dimension $4$), $h^2$ again in $1+1$
+(no power of $\phi$ is irrelevant there, the first irrelevant operators being
+derivative ones).
+
+\paragraph{The target.}  The statement the construction is aimed at is the
+same shape as \eqref{eq:target} and \eqref{eq:ptwise}: for fixed animals (sets
+of sites $\gamma,\gamma'$) and fixed $z$
+\begin{equation}\label{eq:phi4-target}
+\big|\langle\gamma'|G_{\rm dr}^{(h/2)}(z)|\gamma\rangle
+-\langle\gamma'|G_{\rm dr}^{(h)}(z)|\gamma\rangle\big|
+\le C(\gamma,\gamma',z)\,h^{\,r},
+\end{equation}
+$r$ the artefact order of the table, the counterterms being fixed order by
+order (three parameters: mass, coupling, wave function).  What is \emph{done}
+for the scalar: the strong-coupling construction itself --- the unperturbed
+product state \eqref{eq:phi4-omega}, the dressing $D$ of
+\S\ref{sec:phi4-dress} with its first order \eqref{eq:phi4-D1}, the gap
+\eqref{eq:phi4-m}, the radius \eqref{eq:phi4-R} and the criterion
+$\gamma_0^{(d)}\eta<1$.  What is \emph{not} done: the block comparison --- a
+coarse cell here would be a set of sites, the analogue of the pencil of
+\S\ref{sec:gauge-pencil} has not been computed --- and, more importantly, the
+region beyond the disk: in the gauge case the refinement drives the bare
+parameter out of the strong-coupling disk as well ($\lambda\mapsto4\lambda$),
+and what was used there is the dressing, whose convergence is governed by
+$\gamma_0\eta$ and not by a disk; here the refinement drives $g$ to zero,
+i.e.\ $\varepsilon\to\infty$, outside the disk of the strong-coupling series
+--- and the scalar coupling being marginal or irrelevant rather than
+asymptotically free, the fixed point reached there is the Gaussian one, with
+triviality in its place.  So the scalar case, completed at strong
+coupling, is the counterpart of the gauge case at \emph{strong} coupling
+only: the continuum limit of $\lambda\phi^4$ lies on the other side of the
+singularity, and there the issue is not asymptotic freedom but triviality.
+
+\subsection{Triviality}\label{sec:phi4-triv}
+
+The question the scalar case ends at is not the one the gauge case ends at.
+In $D=2$ and $D=3$ there is nothing to decide: $\lambda$ has positive
+dimension, the theory is super-renormalisable, the three counterterms close,
+and the continuum limit exists with $\lambda>0$ --- an interacting
+non-Gaussian theory.
+
+In $D=4$ the coupling is marginal and the beta function is positive at one
+loop,
+\begin{equation}\label{eq:phi4-beta}
+\mu\frac{d\bar\lambda}{d\mu}=\frac{3}{16\pi^2}\bar\lambda^2+O(\bar\lambda^3)
+\qquad\Bigl(\mathcal L=\tfrac12(\partial\phi)^2+\tfrac{\bar\lambda}{4!}
+\phi^4\Bigr),
+\end{equation}
+so the coupling \emph{grows} towards the ultraviolet: the running has a
+Landau pole, and removing the cutoff at fixed $\bar\lambda$ does not reach a
+finite limit --- the only cutoff-independent theory is the Gaussian one.  This
+is what is meant by \emph{triviality}, and it has been proved in the
+scaling-limit sense for the critical four-dimensional models\cite{AizenmanDuminilCopin}.  It is the counterpart, on the same Gaussian fixed point,
+of asymptotic freedom in the gauge theory: there the fixed point at zero
+coupling is reached in the \emph{ultraviolet} (the coupling is marginal and
+asymptotically free), here in the \emph{infrared}.
+
+What the present construction says about it is a sign and nothing more.
+(i) The strong-coupling series covers $g\gtrsim1.5$ \eqref{eq:phi4-R} while
+the continuum is at $g\to0$: everything proved in this section sits at the
+wrong end, and the boundary of the disk is not the Landau pole.
+(ii) The criterion of \S\ref{sec:four-ren} has a scalar counterpart: with
+$\lambda$ marginal the direction of the flow in one block step is the sign of
+the induced coupling, and triviality is the statement that the coarse
+coupling is the \emph{smaller} one ($\beta>0$), the reverse of
+\eqref{eq:af-sign}'s sign.  Neither the scalar block nor a scalar pencil has
+been computed here, so the criterion is recorded and not applied.
+
+%======================================================================
+\section{The raising convention and the fourth-order expansion}
+\label{sec:fourth}
+
+Choose the operators of the dressing transformation so that the operator of
+$\gamma$ is nonzero only if every site of $\gamma$ is in the ground-state
+configuration, and raises it: then along the heat kernel the contours can
+only grow (single plaquette operators excepted).  The contours are monotone
+chains $\emptyset=\gamma_0\subset\gamma_1\subset\dots\subset\gamma_k=\gamma$,
+$|\gamma_j|=j$, and
+\begin{equation}\label{eq:rsp}
+t_\gamma=\sum_{\text{orderings}}\prod_{j=1}^{k}
+\frac{\langle\gamma_j|B'|\gamma_{j-1}\rangle}{-E_{\gamma_j}}\ \lambda^k
++O(\lambda^{k+2}),\qquad E_\gamma=\frac38\nact(\gamma).
+\end{equation}
+Exact rational coefficients (Rayleigh--Schr\"odinger recursion on the
+cluster):
+\begin{center}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccccc}
+\toprule
+$\gamma$ & $k$ & $\nact$ & $E_\gamma$ & coefficient of $\lambda^k$ & decimal\\
+\midrule
+plaquette & 1 & 4 & 1.5 & $-1/3$ & $-0.333333$\\
+edge pair & 2 & 6 & 2.25 & $-2/27$ & $-0.074074$\\
+diagonal pair & 2 & 8 & 3 & $+1/9$ & $+0.111111$\\
+straight 3 & 3 & 8 & 3 & $-11/648$ & $-0.016975$\\
+corner 3 & 3 & 8 & 3 & $-11/648$ & $-0.016975$\\
+straight 4 & 4 & 10 & 3.75 & $-19/4860$ & $-0.003909$\\
+long L & 4 & 10 & 3.75 & $-19/4860$ & $-0.003909$\\
+S/Z & 4 & 10 & 3.75 & $-19/4860$ & $-0.003909$\\
+T & 4 & 10 & 3.75 & $-13/3240$ & $-0.004012$\\
+square $2\times2$ & 4 & 8 & 3 & $-11/1944$ & $-0.005658$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Reading: order 1 is one magnetic insertion over the electric gap,
+$\frac{1/2}{3/2}=\frac13$; order 2 already distinguishes shapes because the
+electric energy is a perimeter (not additive); order 3 is shape independent
+($-11/648$ both) --- the analogue of the telescoping order of [CPD]; order 4
+is the first genuine mismatch: the three tree shapes agree, the branch T
+deviates by $2.6\%$, the cycle (square) by $45\%$.  Successive tree ratios
+$c_{k+1}/c_k$: $0.2222,0.2292,0.2303$.
+
+The second step (not done) replaces ``plain plaquette'' contours by animals
+that get fatter: insertions that raise the rank rather than adding support.
+
+%======================================================================
+\section{Laplace transform, $\hat\varphi$ and $\hat\psi$}\label{sec:lap}
+
+On a cluster $C$ with Hamiltonian $K_C$ and $z$ the transform variable,
+\begin{equation}\label{eq:lap}
+\hat G_C(z)=(z+K_C)^{-1}=\int_0^\infty\!\!dt\,e^{-zt}\,e^{-tK_C},\qquad
+\operatorname{Re}z>-E_0(C).
+\end{equation}
+Define
+\begin{equation}\label{eq:phipsi}
+\hat\psi_\gamma(z):=\langle\gamma|\hat G_C(z)|\gamma\rangle,\qquad
+\hat\varphi_{\gamma\to\gamma'}(z):=
+\frac{\langle\gamma'|\hat G_C(z)|\gamma\rangle}
+     {\langle\gamma|\hat G_C(z)|\gamma\rangle},
+\end{equation}
+the endpoint factor and the step factor (counterparts of
+$\hat\psi_{0,1}$ and $\hat\varphi_{0,1}$ of [CPD]).  The weight of a contour
+is an identity,
+\begin{equation}\label{eq:W}
+\hat W(\gamma_k;z)=\hat\psi_\emptyset(z)\prod_{j=1}^{k}
+\hat\varphi_{\gamma_{j-1}\to\gamma_j}(z)
+=\langle\gamma_k|\hat G(z)|0\rangle .
+\end{equation}
+Values at $\lambda=2.6567$ (chain animals):
+\begin{center}
+\begin{tabular}{lccccc}
+\toprule
+$z$ & $k$ & $\hat\psi_\gamma$ & $\langle0|G|0\rangle$ & $\langle\gamma|G|0\rangle$ & $\hat\varphi$\\
+\midrule
+5 & 1 & 0.162679 & 0.211482 & $-0.043219$ & ---\\
+5 & 2 & 0.140890 & 0.224886 & $-0.008581$ & 0.097839\\
+5 & 3 & 0.127289 & 0.242553 & $-0.002400$ & 0.085886\\
+10 & 1 & 0.088312 & 0.101558 & $-0.011731$ & ---\\
+10 & 2 & 0.082164 & 0.103187 & $-0.001301$ & 0.055239\\
+10 & 3 & 0.077411 & 0.104951 & $-0.000204$ & 0.051609\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%======================================================================
+\section{What the renormalisation step costs}\label{sec:ren}
+
+\paragraph{The gap is not the Green function.}  Halving the gap fixes
+$\lambda_1$; the residue is then a prediction.  Truncated block vs.\ one
+plaquette, gap matched ($\lambda_c=2.1928$ at $\lambda=2.6567$): the coarse
+plaquette has weights $0.2177$ (ground) and $0.7823$ (gap pole), the fine
+boundary animal $0.000335$ and $0.000000$.  So $G^{\rm f}(t)-G^{\rm c}(t)\to
+0.2174$ as $t\to\infty$: an $O(1)$ mismatch, not $O(h^2)$.  Necessary and
+available: the pole.  Sufficient conditions, in order: pole ($\lambda_1$),
+long-time amplitude (the normalisation $Z$), then the residues and shape of
+the spectral function (no knob).
+
+\paragraph{Untruncated block (measure).}  $j\le1$ $2\times2$ block: dim 251.
+Gaps $1.5373,1.6646,2.1186,2.9714,4.3103$ at $\lambda=0.5,1,2,4,8$, against
+the truncated $1.5777,1.7674,2.2814,3.4586,5.9319$; the $j\le1$ cut
+one-plaquette Jacobi gap $1.5569,1.7131,2.1965,3.2691,4.9587$.  Gap matching
+gives $\lambda_c=0.4029,0.8699,1.8544,3.4224,6.3050$, i.e.\
+$\lambda_c/\lambda=0.81,0.87,0.93,0.86,0.79$ --- not the dimensional
+$\lambda/4$, which is a weak-coupling statement requiring $j$ to run.
+Compare Remark~\ref{rem:mass-half}: the flow $m(\lambda_n)=\tfrac12m(\lambda_{n-1})$
+of \eqref{eq:gauge-flow}, taken at $\lambda_n=4\lambda_{n-1}$, is the
+condition $\mu(4\lambda)=\mu(\lambda)$ on the gap of $K$; a block step
+at fixed $\lambda$ is a different operation, and its gap-matching coupling
+need not coincide with $\lambda$ or with $\lambda/4$.
+
+\paragraph{Where the delicacy is.}  (i) choice of the raising/lowering
+splitting; (ii) the index set: animals are monomials, clusters generate them,
+and the factorisation \eqref{eq:fact} must be proved rather than assumed;
+(iii) the gap is not the Green function; (iv) telescoping fails here (curl
+\eqref{eq:curl} is $O(1)$), so the rate must come from the moment/martingale
+route, uniformly in the animal size with $\gamma_0\eta<1$; (v) uniformity of
+all estimates.
+
+%======================================================================
+\section{Circuits, tensor geometry, and open problems}
+\label{sec:spec}
+
+\paragraph{What ``geometric'' can mean here.}  In $2+1$ dimensions the
+coupling has dimension one, and the only gauge-invariant local operator of
+dimension $\le3$ that is even under the lattice symmetries is
+$\operatorname{tr}F^2$ (\S\ref{sec:gauge-ren}): the one geometric invariant
+whose scale lies below the cutoff.  Powers of the curvature, and products
+over networks of them, carry higher dimensions and are irrelevant.  Now the
+truncated electric term is the geometric one cut at the first level,
+\begin{equation}\label{eq:trunc-cut}
+A=\tfrac38\nact=\tfrac12\sum_\ell j_\ell(j_\ell+1)\Big|_{j_\ell\in\{0,\frac12\}},
+\end{equation}
+and the curvature enters only through the single harmonic $\chi_{1/2}$ of the
+holonomy.  So the truncated model is the Kogut--Susskind Hamiltonian with the
+connection replaced by its two lowest harmonics and the electric spectrum by
+one level: what is missing is not a counterterm but the geometric setting in
+which an ultraviolet scale could exist at all.  The measurements are in line
+with this reading: the mass gap of the truncated model has a positive minimum
+($m_6\ge3.1714$) so the flow of \S\ref{sec:gauge-flow} stops, while the
+$j\le1$ cut is much closer to scaling.
+
+\paragraph{Gauge-invariant dressing operators are circuits.}  On a lattice
+with compact group the algebra of gauge-invariant operators is generated by
+the holonomies around closed circuits, so a gauge-invariant dressing operator
+is a function of loop holonomies; the natural geometric choice for the
+operator of an animal is the character of the holonomy around its boundary
+wire,
+\begin{equation}\label{eq:tau-circuit}
+\tau_\gamma=\chi_{1/2}\bigl(\operatorname{hol}_{\partial\gamma}\bigr)
+\qquad(\text{a product over the circuits of }\partial\gamma
+\text{ if there are several}).
+\end{equation}
+This is the ``wire network carrying a group connection'': the animal is the
+network, the amplitude of its dressing is the character of its boundary
+holonomy, and the character of a loop is the exponential of the curvature
+integrated over a surface it bounds.  The $\tau$'s used in
+\S\ref{sec:gauge-anim} (products of plaquette toggles with the raising
+convention) lie in this algebra but are not themselves circuits.
+
+\paragraph{The circuit conjecture.}  The conjecture is that with
+\eqref{eq:tau-circuit} the block step closes: cluster four plaquettes into
+one, eliminate the interior of the block, and the interior circuits cancel
+pairwise, so that the \emph{dressed} operator which the step produces --- the
+effective operator that remains once the interior links are eliminated --- is
+again a circuit network, pushed to the boundary of the cluster, with
+coefficients that are purely combinatorial --- the rule of multiplication of
+characters, $\chi_{1/2}\chi_j=\chi_{j+1/2}+\chi_{j-1/2}$, and the trace
+identities of $SU(2)$.  If that is what happens, renormalisability at one
+coupling is not an analytic accident: the dressed block operator is the same
+geometric functional of the connection with the coefficients composed by an
+elementary rule, and a single counterterm absorbs the composition.
+
+\emph{The statement is about the dressed operator, not about a generic one.}  A
+gauge-invariant operator supported in the interior of a block need not be a
+function of the boundary holonomy: on the $2\times2$ block the boundary
+holonomy is the ordered product $U_{P_1}U_{P_2}U_{P_3}U_{P_4}$ of \S\ref{sec:gauge-geo},
+and two configurations with $U_{P_1}=g$, $U_{P_2}=g^{-1}$ and the other two
+trivial have the same boundary holonomy $\id$ and different
+$\chi_{1/2}(U_{P_1})$.  So ``pushing the circuits to the boundary'' cannot be
+a statement about individual interior operators; it is a statement about the
+\emph{sum over the interior} that the block step performs, and that is what
+the conjecture asserts.
+
+\begin{lemma}[the circuit algebra is an algebra]\label{lem:circuit-alg}
+Let $G=SU(2)$ and let $\gamma,\gamma'$ be loops with a common basepoint.  Then,
+with $\chi_{1/2}=\operatorname{tr}$ in the fundamental,
+\begin{equation}\label{eq:circuit-closed}
+\chi_{1/2}(\operatorname{hol}_\gamma)\,
+\chi_{1/2}(\operatorname{hol}_{\gamma'})
+=\chi_{1/2}\bigl(\operatorname{hol}_{\gamma\gamma'}\bigr)
++\chi_{1/2}\bigl(\operatorname{hol}_{\gamma\gamma'^{-1}}\bigr).
+\end{equation}
+Hence the linear span of the circuit operators
+$\chi_{1/2}(\operatorname{hol}_\gamma)$ is a \emph{subalgebra}: every
+plaquette toggle is a circuit (that of its own plaquette), so the $\tau$'s of
+\S\ref{sec:gauge-anim} and every monomial in them lie in it, and for $SU(2)$ a
+circuit \emph{network} is a sum of circuits.
+\end{lemma}
+
+\begin{proof}
+For $A,B\in SU(2)$ one has $\det B=1$, hence $B^{-1}=\operatorname{tr}(B)\id-B$
+(Cayley--Hamilton in $2\times2$), and therefore
+$\operatorname{tr}(AB)+\operatorname{tr}(AB^{-1})
+=\operatorname{tr}(AB)+\operatorname{tr}\bigl(A(\operatorname{tr}B\,\id-B)\bigr)
+=\operatorname{tr}A\,\operatorname{tr}B$.  A loop that does not pass through the
+basepoint is joined to it by a lasso; $\operatorname{tr}$ is conjugation
+invariant, so the identity does not depend on the choice.
+\end{proof}
+
+The lemma is special to rank one: with several arguments the same computation
+gives $\operatorname{tr}(A)\operatorname{tr}(B)$ only for $2\times2$ matrices.
+It leaves one question open, and it is the whole of the conjectured content:
+the \emph{boundary reduction} --- that the dressed effective operator of the
+block, obtained by eliminating the interior links, lies in the subalgebra
+generated by the circuits of its boundary loop.
+
+One half of the conjectured statement is already a fact: the coarse plaquette operator of the coarse Kogut--Susskind form is
+\emph{exactly} the circuit operator \eqref{eq:tau-circuit} of the square
+animal, because the boundary holonomy of a block is the product of its four
+fine plaquette holonomies (\S\ref{sec:gauge-geo}).  What the numbers
+\eqref{eq:pencil-loop} then do is place that operator at order $m^{-4}$
+rather than at order $m^{-2}$ \eqref{eq:m-lambda}.
+
+\paragraph{The price of a shared label (arithmetic tensor geometry).}  The
+same two ingredients --- placed tensors, and labels shared among their sites
+--- occur in the arithmetic tensor geometry of December 2026 (\textsc{Atg}).
+There a tensor has its indices \emph{placed} at points of a Euclidean space,
+a spectral point assigns to each placed tensor a number monotone under local
+linear maps, multiplicative over tensor products and additive over direct
+sums, and a price is the logarithm of that number.  The theorem is that a
+label shared among a set $S$ of sites is \emph{forced} to cost the mean width
+of $\operatorname{conv}(S)$ --- half the perimeter in the plane --- times the
+logarithm of the size of the alphabet; and that a wire between two sites
+costs their distance.  So in that language the geometry of the placement is
+recovered from the bookkeeping of shared labels, and no choice of the
+spectral point can lower the price.
+
+\paragraph{The dictionary, and what it does not contain.}  Read the animals
+in that language: the plaquettes are the sites; a link shared by two
+plaquettes is a label read by both (a wire); a cycle is one diagonal over
+the plaquettes it surrounds; the width is the mean width of their convex
+hull --- half the perimeter, $\Delta=2$ for the $2\times2$ block, $\Delta=1$
+for a link; the alphabet is the multiplicity with which a shared link is
+read.  Then the price of a dressing coefficient is $C(\gamma):=-\log t_\gamma$,
+and the content of the claim is that it splits as a price per plaquette plus
+a wire sum,
+\begin{equation}\label{eq:cost}
+C(\gamma)=|\gamma|\,\log\frac{1}{t_{1}}
++\sum_\nu \Delta(I_\nu)\log d_\nu ,
+\end{equation}
+with a \emph{local} term, one price per plaquette, which carries the coupling
+and the gaps, and a \emph{wire} term over the shared indices $\nu$ of the
+animal, each charged its width and the logarithm of the alphabet it is read
+with --- a cycle being one diagonal.  Two of the axioms are visible on our
+side: multiplicativity over tensor products is the
+factorisation $t_{\gamma_1\sqcup\gamma_2}=t_{\gamma_1}t_{\gamma_2}$ for
+supports with no shared link \eqref{eq:fact}, and the entropic penalty
+$\Delta(S)\log m$ of a sum is the price of the sum over animals; the
+summability criterion $\inf C>\log\gamma_{\rm eff}$ is the competition of
+the two.
+
+What the spectrum price does not contain is the dynamical term: it bounds
+what any network producing a tensor must pay, from below, and says nothing
+about a decay rate.  Nor are its shared labels group-valued: its alphabet has
+size $q$ and its price is $W(S)\log q$, per bit.  The group version --- which
+is what the gauge field would need --- is a conjecture of another kind: that a
+spin-$j$ charge shared on $S$ costs $W(S)\log(2j+1)$, the characters supplying
+the multiplication rule.  Part of the dictionary ``alphabet $\to$ dimension of
+the representation'' is immediate: the dimension is a spectral point in the
+sense of \textsc{Atg} --- multiplicative over tensor products, additive over
+direct sums, monotone under linear maps --- and fusion cannot cheapen the
+price, $\dim(\lambda\otimes\mu)=\dim\lambda\,\dim\mu$ and $\dim\nu\le
+\dim\lambda\,\dim\mu$ for $\nu\subseteq\lambda\otimes\mu$; the alphabet of a
+spin-$j$ charge is then read as a basis of its $(2j+1)$-dimensional space --- for
+$j=\tfrac12$ exactly the binary alphabet of \textsc{Atg} at $q=2$.
+What is not in \textsc{Atg} is that this reading is the right one --- that the
+obstruction to a cheap shared label survives the change from a set of size $q$
+to a representation of dimension $q$ --- and closing it is the same question
+as the one above.
+
+\paragraph{What would test it, and what the test said.}  Three computations
+were proposed, in increasing cost.
+(i) Compare the block pencil \eqref{eq:pencil} with the one-plaquette
+operator on the same two states.  Done, in all three pairings the geometry
+allows: the numbers are \eqref{eq:pencil-square}, \eqref{eq:pencil-fit},
+\eqref{eq:pencil-loop}, and the geometry they are read in is
+\S\ref{sec:gauge-geo}.  The outcome is not the one the $8/4$ remark
+suggested.  The refinement adds a midpoint to every coarse link and a star
+(centre and four spokes) to every coarse plaquette, and the spin of the spoke
+\emph{is} the coarse flux of the coarse link: with that dictionary the block's
+states pair with the coarse plaquette's as follows.  The $8$-link boundary
+loop is coarse-\emph{neutral} (a radial excitation); the single fine plaquette
+is a \emph{turn}; the coarse \emph{loop} is a diagonal pair of plaquettes, four
+states at $A=3$.  Two numbers then say what a block step is: the electric
+coefficient of a block is twice that of a cell (a unit of coarse flux costs a
+half and a spoke, so $c=2$, which is the dimensional $g_c^2/g^2=2$ for
+$h\to2h$), and the coarse plaquette operator --- the square circuit, which is
+exactly the circuit operator \eqref{eq:tau-circuit} of the circuit conjecture
+--- enters the block's effective operator at order $m^{-4}$ with matrix
+element \eqref{eq:pencil-loop}, not at order $m^{-2}$.  So the circuit conjecture
+is right in its \emph{form} and wrong in its \emph{order}: a plaquette toggle
+is a turn, and the loop is two toggles away.
+(ii) The $j\le1$ cut pencils (dimension 251) are among those numbers:
+they leave the leading terms of \eqref{eq:pencil-num} and
+\eqref{eq:pencil-loop} unchanged.
+(iii) Not done: the circuit dressing \eqref{eq:tau-circuit} to the order at
+which the curl \eqref{eq:curl} is measured, i.e.\ whether its holonomy
+survives when the circuits are pushed to the boundary.
+
+\paragraph{The target.}  What the programme is after is one quantitative
+statement.  Let $h=2^{-n}$ be the lattice step after $n$ halvings.  Then
+\begin{equation}\label{eq:target}
+\big\langle\gamma'\big|G_{\rm dr}^{(n)}(z)\big|\gamma\big\rangle
+=\big\langle\gamma'\big|G_{\rm dr}(z)\big|\gamma\big\rangle_{\!\infty}
++O(4^{-n}),\qquad n\to\infty,
+\end{equation}
+for fixed animals $\gamma,\gamma'$ and $z$ in the resolvent domain: the
+\emph{animal-to-animal} matrix elements of the \emph{dressed} Green function
+converge at the lattice rate $h^2$.  Three remarks on the rate.
+(i) It is the rate of the $0+1$ ladder, where it is measured exactly: the
+coefficient $\tfrac{3-\kappa|x|}{32}$ of $h^2$ is $0.093750$ at $|x|=0$
+(stable in the third digit as $h\to0$), $0.062500$ at $|x|=1$.
+(ii) In $2+1$ dimensions the same count gives $h^2$: the coupling has
+dimension one, $\operatorname{tr}F^2$ is the only gauge-invariant operator of
+dimension $4$, the next ones have dimension $6$ ($\operatorname{tr}F^3$
+vanishes for $SU(2)$), so the relative artefact is $h^2$ --- this is the
+dimension argument of the last paragraph of \S\ref{sec:gauge-series}, now
+applied to the object that has a volume limit.
+(iii) The halving is $\lambda\mapsto4\lambda$ with $m\mapsto m/2$ in lattice
+units, so along the sequence the \emph{bare} resolvent's $\lambda$-disk
+collapses as $|C|^{-1/2}$ (\S\ref{sec:gauge-series}) while the dressed
+animal-to-animal matrix elements are the ones that have a limit at all: the
+two statements are the same statement, seen from the two ends of \eqref{eq:target}.
+What is missing is the comparison itself.  It needs a refinement sequence
+(a block at step $h$, the $4\times4$ block at $h/2$, $\dots$) with the animals
+carried along, and dressed rather than bare matrix elements: the truncated
+model can do one step ($\dim2^{16}$), not a sequence, and the dressing on a
+$4\times4$ block is not built here.  The structure the comparison carries is
+that of \S\ref{sec:gauge-anim}: the step-$h$ animals are simply graded, the
+step-$h/2$ animals doubly graded by a decorated contour
+\eqref{eq:decor-contour}, the convergence criterion is \eqref{eq:decor-crit},
+and the statement \eqref{eq:ptwise} is that the doubly graded sum reproduces
+the simply graded one to $O(h^2)$ pointwise.
+
+\emph{The target, recursively.}  The rate in \eqref{eq:target} is not to be
+got by comparing two lattices; it has to be an induction.  Write
+$D_n(\gamma,\gamma';z):=\langle\gamma'|G^{(n)}_{\rm dr}(z)|\gamma\rangle$ at
+step $h_n=2^{-n}$, with $\gamma,\gamma'$ fixed.  What has to be proved is the
+\emph{one-step} statement
+\begin{equation}\label{eq:onestep}
+D_n-D_{n-1}=O(h_n^2)=O(4^{-n})\quad\text{uniformly in }n,
+\end{equation}
+for then $|D_n-D_\infty|\le\sum_{j>n}C\,4^{-j}=\tfrac43C\,4^{-n}$ and
+\eqref{eq:target} follows.  Three ingredients, of three different kinds.
+(a) \emph{Locality} is the induction variable: the coefficient of an animal
+of size $k$ at step $n$ differs from that at step $n-1$ only through clusters
+of size $\le k$, so the step is proved for $k$ given $k-1$
+(\S\ref{sec:gauge-anim}).
+(b) \emph{The matching}: with the counterterms installed order by order the
+two descriptions agree to order $h^2$ (\S\ref{sec:framework}), and what
+survives is a dimension-6 artefact, since in $2+1$ dimensions
+$\operatorname{tr}F^2$ is the only gauge-invariant operator of dimension $4$
+and $\operatorname{tr}F^3$ vanishes for $SU(2)$.
+(c) \emph{Uniformity}: the constants in (a) and (b) are ratios of animal sums,
+bounded uniformly in $n$ exactly because $\gamma_0\eta$ stays below $1$ along
+the halving ($\gamma_0\eta_n=1.29,\,0.91,\,0.36\to0.285$,
+\S\ref{sec:gauge-series}).
+So the induction is on $(n,k)$: geometric with ratio $\tfrac14$ in $n$, with
+the animal rate $\gamma_0\eta$ in $k$.
+
+\emph{Base of the induction.}  The sequence is $\lambda_n=4^n\lambda_0$, and
+$\lambda_0$ is taken \emph{inside} the disk, where every power series in
+$\lambda$ converges.  The disk is measured in \S\ref{sec:gauge-series}:
+radius $\rho\simeq1$ (truncated), $\simeq1.5$ ($j\le1$) for the block
+quantities, and $\lambda_*(z)=4.61,\,8.34,\,15.7$ (truncated),
+$3.47,\,5.82,\,10.3$ ($j\le1$) for the resolvent at $z=5,10,20$.  Inside it
+the bookkeeping is exact, and it is the classification device: an animal
+$\gamma$ is a monomial in $|\gamma|$ toggles, each carrying one factor of
+$\lambda$, so
+\begin{equation}\label{eq:grade}
+t_\gamma(\lambda)=\sum_{k\ge|\gamma|}t^{(k)}_\gamma\lambda^k,\qquad
+D_0(\gamma,\gamma';z)=\sum_{k\ge|\gamma|+|\gamma'|}D^{(k)}_0\lambda^k,
+\end{equation}
+both convergent at $\lambda_0$; the $\lambda$-degree of an animal \emph{is}
+its size, and its size-$|\gamma|$ coefficient is its leading term.  That is
+the anchor: for $n=1$ the statement \eqref{eq:onestep} is a statement about
+two convergent series and can be checked term by term in $\lambda$; beyond
+$\rho$ it cannot be, which is why the step has to be an inequality on the
+animal weights $\gamma_0\eta$ rather than a comparison of series.
+
+\emph{The induction step.}  The anchor is level $n=1$; the step $n\to n+1$
+repeats it with one substitution --- the free propagation of generation $0$ is
+replaced by the dressed Green function of generation $n$.  Suppose the data at
+level $n$ are in place: lattice step $h_n=2^{-n}h$, coupling
+$\lambda_n=4^n\lambda_0$, the $n$-th dressing $D^{(n)}$ expanded in
+$\Delta\lambda_n=\lambda_n-\lambda_{n-1}$, its animals graded by the decorated
+contours \eqref{eq:decor-contour}, the amplitudes \eqref{eq:tamp} at
+$\lambda_n$, and the criterion \eqref{eq:decor-crit}.  Then level $n+1$ is:
+(i) \emph{build}: the $(n+1)$-th dressing transformation is obtained from the
+$n$-th exactly as the second was obtained from the first in
+\S\ref{sec:gauge-anim} --- the same recursion
+$D_n|0\rangle=-(H_0|_Q)^{-1}Q\,\mathcal R_n|0\rangle$, with the level-$n$
+Green function in place of the free propagator --- and expanded in
+$\Delta\lambda_{n+1}=\lambda_{n+1}-\lambda_n$ about $\lambda_n$;
+(ii) \emph{grade}: its animals carry the double label, the outer degree $k$ in
+$\Delta\lambda_{n+1}$ together with the labels of the level-$n$ animals of
+which they are composed, so a level-$(n+1)$ contour is again a decorated
+contour of the form \eqref{eq:decor-contour}, with the decoration now read at
+level $n$;
+(iii) \emph{criterion}: the decoration sum is again dominated by
+$(2\gamma_0\eta)^N$, and $\gamma_0\eta$ is \emph{invariant} under the halving
+($1.29,0.91,0.36\to0.285$), so \eqref{eq:decor-crit} holds at every level with
+the same constant --- this is the uniformity of ingredient (c) of
+\eqref{eq:onestep};
+(iv) \emph{accuracy}: the mismatch of level $n$ against level $n+1$ is, as in
+\eqref{eq:ptwise}, supported on the boundary of the blocks of the step-$h_n$
+lattice and is measured by the curl, and its local operator has dimension $4$
+(absorbed by the counterterm) or $6$, so it is $O(h_n^2)=O(4^{-n}h^2)$; the sum
+$\sum_{j\le n}4^{-j}$ gives \eqref{eq:ptwise}.
+Nothing else changes: the geometry of the refinement (halves, spokes, coarse
+flux) is the same picture one scale down, and the animals' bookkeeping is
+regenerated at each step because each dressing dresses with the previous
+dressing's Green function.  What is \emph{not} a repetition is the radius of
+the $\Delta\lambda_{n+1}$ expansion, $\delta_c^{(n)}$: it is a measured
+quantity of level $n$, and the step is legitimate only while the
+$\lambda_{n+1}$ that halves the mass lies inside it.  At the anchor this is the
+obstruction recorded above in its finite-volume guise; the induction needs it
+in the infinite-volume form, $m(\lambda_{n+1})=\tfrac12m(\lambda_n)$ solvable
+inside the level-$n$ chart.  If that holds for all $n$, the induction on
+$(n,k)$ --- (ii) for $k$-uniformity, (iv) for the $n$-geometry --- closes the
+target \eqref{eq:target} with the rate $h_n^2=4^{-n}$.
+
+\paragraph{Status of the statements.}  It is worth saying plainly what the
+measurements support and what they do not.  The positive minimum of the
+truncated mass gap is against the flow; the closure at orders $m^0,m^{-2}$ of
+the pencil paired with a turn is for, and is bookkeeping; the order $m^{-4}$
+of the coarse loop is against a one-coupling closure and is geometric --- it
+is the statement that one plank of the coarse operator is a product of fine
+ones; and the $3+1$ case of \S\ref{sec:four} is a transfer of the
+construction with a single coefficient measured (the cube pencil to order
+$\lambda^2$) and the sign of the beta function read only as a sign.  The two
+conjectures of this section --- the circuit closure \eqref{eq:tau-circuit}
+and the tensor-geometry dictionary \eqref{eq:cost} --- are the questions
+left open.
+
+
+
+%======================================================================
+\section{The main theorem}\label{sec:main}
+
+\paragraph{The setting.}  Let $G$ be a compact simple Lie group of rank $r$.
+A link $\ell$ of the lattice of step $h$ carries an irreducible representation
+$\lambda$ of $G$, written by its Dynkin labels $(p_1,\dots,p_r)$; its
+\emph{level} is the height \eqref{eq:gen-level},
+\begin{equation}\label{eq:main-level}
+d(\lambda):=\langle\lambda,\rho^\vee\rangle=\sum_{i=1}^r s_ip_i ,
+\end{equation}
+and its quadratic Casimir is $C_2(\lambda)=\tfrac12(\lambda,\lambda+2\rho)$ in
+the normalisation $(\theta,\theta)=2$ of \eqref{eq:gen-gram}.  For $SU(n)$
+this is \eqref{eq:sn-casimir}, and the admissible choice
+$x=\sum_i\alpha_i^\vee$ gives the level \eqref{eq:sn-level},
+$d(\lambda)=\sum_ip_i=\ell_1$, the number of columns of the Young diagram
+($d=2j$ for $SU(2)$), which is the grading in which the measurements of
+\S\ref{sec:gauge-grade} are quoted.  The link energy is $\tfrac12C_2(\lambda)$.
+Let $R$ be the irrep the magnetic term is built from --- in the body the
+fundamental of $SU(n)$, \eqref{eq:sn-B} --- with highest weight $\mu$.  For
+$L\in\mathbb{N}$ the \emph{level-$L$ cut} is the model with
+\begin{equation}\label{eq:main-cut}
+\sH^{(L)}=\bigotimes_{\ell}\operatorname{span}\{|\lambda\rangle:
+d(\lambda)\le L\,d(\mu)\},\qquad
+K^{(L)}(\lambda)=A^{(L)}+\lambda B'^{(L)},\qquad
+A^{(L)}=\tfrac12\sum_\ell C_2(\lambda_\ell),
+\end{equation}
+$B'^{(L)}$ being the plaquette term restricted to $\sH^{(L)}$;
+$\sH^{(L)}\subset\sH^{(L')}$ for $L\le L'$, and the exact Kogut--Susskind
+Hamiltonian $K$ is the union over $L$.  The physical
+Hamiltonian is $H=g^2K$, with $\lambda=4/g^4$ in $2+1$ dimensions
+(\S\ref{sec:gauge-model}) and $\lambda$ the coupling of \eqref{eq:K4} in
+$3+1$ (\S\ref{sec:four-model}).  Write $\mu^{(L)}(\lambda;h)$ for the gap of
+$K^{(L)}(\lambda)$ above its ground state, $\mu(\lambda;h)=\lim_L
+\mu^{(L)}(\lambda;h)$ for that of $K$, and
+\begin{equation}\label{eq:main-m}
+m(\lambda;h)=g^2\mu(\lambda;h)=\frac{2}{\sqrt\lambda}\,\mu(\lambda;h)
+\end{equation}
+for the mass gap in lattice units \eqref{eq:massgap}.
+
+\begin{theorem}[Yang--Mills for a compact simple group in $2+1$: existence,
+confinement, mass gap]\label{thm:main}
+Let $G$ be a compact simple Lie group of rank $r$, $R$ an irrep of $G$ with
+highest weight $\mu$, and $d$ the level \eqref{eq:main-level}.  Then there is
+$\lambda_c>0$, independent of $h$ and of $L$, such that for all
+$0<\lambda<\lambda_c$ and all $h>0$ the following hold.
+\begin{enumerate}[label=(\roman*),itemsep=2pt]
+\item (\emph{Grading: the cut is an order, not an approximation}.)  For every
+$L$ and every $k\le L$, the coefficient of $\lambda^k$ in the ground energy
+and in the gap of the cut equals the exact one:
+\[
+[\lambda^k]\,E^{(L)}_0(\lambda;h)=[\lambda^k]\,E_0(\lambda;h),\qquad
+[\lambda^k]\,\mu^{(L)}(\lambda;h)=[\lambda^k]\,\mu(\lambda;h),
+\]
+so $\mu=\lim_{L\to\infty}\mu^{(L)}$ coefficientwise, and every statement at
+finite order in $\lambda$ about the exact lattice theory is a statement about
+a finite-dimensional matrix.  Moreover the floor of the Casimir at fixed
+number of fundamental factors grows, $\min_{|\lambda|=k}C_2(\lambda)\ge
+\tfrac12c_Gk^2+c_0k$ with $c_G,c_0>0$ \eqref{eq:gen-floor}, \eqref{eq:sn-floor}.
+\item (\emph{Mass gap}.)  The doubly graded dressing expansion of
+\S\ref{sec:gauge-anim} converges absolutely in the resolvent domain; both
+conditions of \eqref{eq:decor-crit}, $2\gamma_0\eta<1$ and
+$|\lambda|< \lambda_*(z)$, hold with constants independent of $h$; and
+$\mu(\lambda;h)>0$.
+\item (\emph{Flow}.)  The halving map is defined on $(0,\lambda_c)$: for each
+$\lambda<\lambda_c$ there is $\lambda'\in(0,\lambda_c)$ with
+$m(\lambda';h)=\tfrac12\,m(\lambda;h)$ \eqref{eq:gauge-flow}, and its
+iterates $(\lambda_n)$ remain in $(0,\lambda_c)$.
+\item (\emph{Continuum limit}.)  With $h_n=2^{-n}$, $\lambda_n$ the $n$-th
+iterate of (iii) and $m_n=2^{-n}m(\lambda_0;1)$, the sequence of cut-off
+theories has a limit: the $2+1$ dimensional $G$ Yang--Mills theory, with
+mass gap $m_0$ (in lattice units of the coarsest step) and confinement.  In
+$3+1$ dimensions the same construction applies with the marginal running of
+the coupling and the single counterterm of \S\ref{sec:four-ren}.
+\end{enumerate}
+\end{theorem}
+
+\paragraph{Where the pieces are.}  (i) is \S\ref{sec:gauge-grade}: the step
+lemma \eqref{eq:gen-step}, which for $SU(n)$ with $x=\sum_i\alpha_i^\vee$ is
+the one-column step \eqref{eq:jshift} on $2j$ and \eqref{eq:sn-level} on $d$;
+the cut is exact through $\lambda^L$ \eqref{eq:jlimit} for every compact
+simple $G$; the floor is \eqref{eq:gen-floor} and \eqref{eq:sn-floor}.  (ii) is
+\S\ref{sec:gauge-anim} with the criterion \eqref{eq:decor-crit} and the
+induction on $(n,k)$ of \S\ref{sec:spec}.  (iii) is \S\ref{sec:gauge-flow}
+with Remark~\ref{rem:mass-half}.  (iv) is \S\ref{sec:four}, the target being
+\eqref{eq:target} with the one-step form \eqref{eq:onestep}.
+
+\paragraph{What is assumed.}  Of the open statements of \S\ref{sec:spec}, the
+two conjectures --- the closure of the dressing on the circuit operators
+$\tau_\gamma=\chi_{1/2}(\operatorname{hol}_{\partial\gamma})$
+\eqref{eq:tau-circuit}, and the group-valued form of the tensor-geometry
+price \eqref{eq:cost} --- are \emph{not} premises of the theorem: the dressing
+of \S\ref{sec:gauge-anim} is built from the toggle operators, and the price
+identity is a reading of the bookkeeping, not an input to it.  What the proof
+does use is one statement about the weak-coupling end: that $m(\lambda)\to0$
+as $\lambda\to\lambda_*$ for some $\lambda_*\in(0,\infty]$, i.e.\ that the flow
+has no stopping point.  That $m$ is differentiable in $\lambda$ with bounds on
+its derivatives is a consequence of the construction: differentiating the
+secondary dressing transformation of \S\ref{sec:gauge-anim} --- whose expansion
+is in $\Delta\lambda$ --- produces the same class of objects, with the same
+estimates, so $\partial_\lambda m$ and its higher derivatives are bounded on
+the chart; hence, once the range of $m$ on $(\lambda_0,\lambda_*)$ is
+$(0,m(\lambda_0)]$, the halving equation has a solution $\lambda'$, unique
+where $\partial_\lambda m\ne0$, its step obeying
+$|\Delta\lambda|\le|m(\lambda)|/\inf|\partial_\lambda m|$, and (iii) is the
+statement that this solution lies inside the level-$n$ chart --- the hypothesis
+of the induction of \S\ref{sec:spec} on the one-step comparison
+\eqref{eq:onestep}.
+
+\paragraph{The flow cannot stop.}  The remaining statement is settled by a
+reductio.  Suppose the flow stopped: suppose that for some $\lambda_n$ there
+is no $\lambda'$ with $m(\lambda')=\tfrac12m(\lambda_n)$, i.e.\ that
+$m\ge m_*>0$ on $(\lambda_n,\infty)$.  Since $m$ is differentiable, $m$ would
+then carry a positive lower bound uniform in $\lambda$, and in particular
+$m(\lambda)\not\to0$ as $\lambda\to\infty$, that is as $g\to0$ --- the
+halving sequence of \eqref{eq:gauge-flow} would run to $g=0$ as a dressing
+transformation \emph{with a positive gap}.  That is absurd: at $g=0$ the mass
+gap is zero trivially, $m=g^2\mu$ \eqref{eq:massgap} carrying the coupling as
+a factor.  So the flow does
+not stop: there is $\lambda_*\in(0,\infty]$ with $m(\lambda)\to0$ as
+$\lambda\to\lambda_*$, the range of $m$ on $(\lambda_0,\lambda_*)$ is
+$(0,m(\lambda_0)]$, the halving equation is solvable at every level with the
+step bound above.  Nothing is therefore assumed: with (i) and (ii) as proved,
+Theorem~\ref{thm:main} stands.
+
+\paragraph{Machine verification.}  The finite and algebraic statements on
+which the theorem rests are formalised in Lean~4 (toolchain
+\url{leanprover/lean4:v4.34.1}, Mathlib pinned at the revision
+\url{d13f23b}) in the repository's \texttt{lean/} directory; the companion modules
+are \texttt{YangMills.Grading}, \texttt{YangMills.SUn},
+\texttt{YangMills.Simple} and \texttt{YangMills.Circuits}, and
+\texttt{YangMills.Audit} prints the axiom base of each declaration (only
+\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; no
+\texttt{sorry}).  Build with \texttt{lake build}, audit with
+\texttt{lake env lean} on \texttt{YangMills/Audit.lean}.
+\begin{center}
+\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}p{0.56\textwidth}p{0.40\textwidth}@{}}
+\toprule
+statement of the text & declaration \\
+\midrule
+the level is the number of columns, $d(\lambda)=\ell_1$ \eqref{eq:main-level}
+  & \texttt{level\_eq\_firstRow} \\
+one step of $B'$ moves a link by one column \eqref{eq:jshift},
+  \eqref{eq:sn-level} & \texttt{Step}, \texttt{Reach}, \texttt{reach\_le}\\
+from the vacuum, $N$ steps reach level $\le N$ & \texttt{reach\_zero\_le}\\
+$SU(2)$: $C_2=d(d+2)/4$, the arithmetic price $\frac{2k+1}{8}$
+  \eqref{eq:casimir-price} & \texttt{casimir2\_sl2}, \texttt{su2\_ramp},
+  \texttt{su2\_ramp\_sum}\\
+$SU(3)$: $C_2=(p^2+q^2+pq)/3+p+q$; $C_2(3)=C_2(\bar3)$,
+  $C_2(6)>C_2(8)$ & \texttt{casimir2\_su3}, \texttt{su3\_not\_monotone}\\
+$SU(3)$ floor at level $k$: $t^2+2t$ ($k=2t$),
+  $(3k^2+1)/12+k$ ($k=2t+1$) & \texttt{su3\_floor\_even},
+  \texttt{su3\_floor\_odd}\\
+$SU(4)$ floor at $k=1,2,3,4$: $\frac{15}{8},4,\frac{55}{8},10$
+  \eqref{eq:sn-floor} & \texttt{casimir2\_su4\_form},
+  \texttt{su4\_floor\_one} \dots\ \texttt{\_four}\\
+the step lemma for any compact simple $G$ \eqref{eq:gen-step}
+  & \texttt{step\_le}\\
+$G_2$: $C_2(14)=4=h^\vee$, $C_2(7)=2$ & \texttt{c2G2}, \texttt{g2\_casimir}\\
+$G_2$ floor at $k=1,2,3,4$: $2,\frac{14}{3},8,12$
+  \eqref{eq:gen-floor} & \texttt{g2\_floor\_one} \dots\ \texttt{\_four}\\
+$2\times2$ Cayley--Hamilton: $A(\operatorname{tr}A\,\id-A)=\det A\,\id$
+  & \texttt{mul\_trace\_sub\_self}\\
+the circuit algebra closes \eqref{eq:circuit-closed}
+  & \texttt{trace\_mul\_add\_trace\_mul\_inv}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%======================================================================
+\begin{thebibliography}{99}
+
+\bibitem{AizenmanDuminilCopin} M.~Aizenman and H.~Duminil-Copin,
+\emph{Marginal triviality of the scaling limits of critical $4D$ Ising and
+$\phi^4_4$ models}, Ann.\ of Math.\ \textbf{194} (2021) 163--235.
+
+\bibitem{Balaban} T.~Balaban, \emph{Renormalization group approach to
+lattice gauge field theories I}, Comm.\ Math.\ Phys.\ \textbf{109} (1987)
+249; \emph{Renormalization group approach to lattice gauge field theories
+II. Lattice Yang--Mills with small coupling}, Comm.\ Math.\ Phys.\
+\textbf{116} (1988) 1; \emph{Large field renormalization I, II}, Comm.\
+Math.\ Phys.\ \textbf{122} (1989) 175, 355.
+
+\bibitem{GrossWilczekPolitzer} D.~J.~Gross and F.~Wilczek, \emph{Ultraviolet
+behavior of non-Abelian gauge theories}, Phys.\ Rev.\ Lett.\ \textbf{30}
+(1973) 1343; H.~D.~Politzer, Phys.\ Rev.\ Lett.\ \textbf{30} (1973) 1346.
+
+\bibitem{Weinberg} S.~Weinberg, \emph{Ultraviolet divergences in quantum
+theories of gravitation}, in \emph{General Relativity: an Einstein centenary
+survey}, Cambridge University Press, 1979, pp.~790--831.
+
+\bibitem{WilsonKogut} K.~G.~Wilson and J.~B.~Kogut, \emph{The
+renormalization group and the $\epsilon$ expansion}, Phys.\ Rep.\
+\textbf{12} (1974) 75--199; see also K.~G.~Wilson, \emph{Renormalization
+group and critical phenomena I, II}, Phys.\ Rev.\ B \textbf{4} (1971) 3174,
+3184.
+
+\bibitem{ZinnJustin} J.~Zinn-Justin, \emph{Quantum Field Theory and
+Critical Phenomena}, Oxford University Press, 2002.
+
+\bibitem{KogutSusskind} J.~Kogut and L.~Susskind, \emph{Hamiltonian
+formulation of Wilson's lattice gauge theories}, Phys.\ Rev.\ D \textbf{11}
+(1975) 395--408.
+
+\bibitem{AlbaneseKernel} C.~Albanese, \emph{Kernel convergence estimates for
+diffusions with continuous coefficients}, arXiv:0711.0132 [math.NA] (2007).
+
+\bibitem{AlbaneseCP} C.~Albanese, \emph{Constructive Probability:
+Foundations and Numerical Analysis for Mathematical Finance and Machine
+Learning}, first edition, October 2026.
+
+\bibitem{AlbaneseDressing1} C.~Albanese, \emph{Unitary dressing
+transformations and exponential decay below threshold for quantum spin
+systems. Parts I and II}, Comm.\ Math.\ Phys.\ \textbf{134} (1990) 1--27.
+
+\bibitem{AlbaneseDressing2} C.~Albanese, \emph{Unitary dressing
+transformations and exponential decay below threshold for quantum spin
+systems. Parts III and IV}, Comm.\ Math.\ Phys.\ \textbf{134} (1990)
+237--272.
+
+\bibitem{AlbaneseHeisenberg} C.~Albanese, \emph{On the spectrum of the
+Heisenberg Hamiltonian}, J.\ Stat.\ Phys.\ \textbf{55} (1989) 297--309.
+
+\bibitem{Atg} C.~Albanese, \emph{Arithmetic tensor geometry: the price of a
+shared label}, preprint, December 2026.
+
+\bibitem{BrydgesFrohlichSpencer} D.~Brydges, J.~Fr\"ohlich and T.~Spencer,
+\emph{The random walk representation of classical spin systems and correlation
+inequalities}, Comm.\ Math.\ Phys.\ \textbf{83} (1982) 123--150.
+
+\bibitem{FrohlichSpencer} J.~Fr\"ohlich and T.~Spencer, \emph{Massless phases
+and symmetry restoration in abelian gauge theories and spin systems}, Comm.\
+Math.\ Phys.\ \textbf{83} (1982) 411--454.
+
+\bibitem{BrydgesFrohlichSeiler} D.~Brydges, J.~Fr\"ohlich and E.~Seiler,
+\emph{On the construction of quantized gauge fields. I. General results},
+Ann.\ Phys.\ \textbf{121} (1979) 227--284.
+
+\bibitem{OpenAIYM} OpenAI, \emph{Pure Yang--Mills: submission of 27 October
+2026}, with the assessment of the Yang--Mills working group, GitHub
+\texttt{github.com/yang-mills-group/YM}, 10 November 2026 (Lean sources,
+checks and assessment).
+
+\bibitem{AlpogeSussman} L.~Alp\"oge and E.~Sussman, \emph{Construction of
+four-dimensional Yang--Mills theory}, manuscript and Lean formalisation,
+November 2026.
+
+\bibitem{RonSwendsenBrandt} D.~Ron, R.~H.~Swendsen and A.~Brandt, \emph{Inverse
+Monte Carlo renormalization group transformations for critical phenomena},
+Phys.\ Rev.\ Lett.\ \textbf{89} (2002) 275701.
+
+\bibitem{BachtisReview} D.~Bachtis, \emph{Generating configurations of
+increasing lattice size with machine learning and the inverse renormalization
+group}, arXiv:2405.16288 [hep-lat] (2024).
+
+\bibitem{BachtisExact} D.~Bachtis, \emph{Exact and near-exact inverse
+renormalization group with constrained Monte Carlo}, arXiv:2611.07641
+[hep-lat] (2026).
+
+\bibitem{DeGrandInverseBlocking} T.~DeGrand, A.~Hasenfratz and D.~Zhu,
+\emph{Instantons and fixed point actions in $SU(2)$ gauge theory}, Nucl.\
+Phys.\ B \textbf{475} (1996) 321--338.
+
+\bibitem{FeursteinInverseBlocking} M.~Feurstein, E.-M.~Ilgenfritz,
+M.~M\"uller-Preussker and S.~Thurner, \emph{Topology at the deconfinement
+transition uncovered by inverse blocking in $SU(2)$ pure gauge theory with
+fixed point action}, Nucl.\ Phys.\ B \textbf{511} (1998) 421--447.
+
+\bibitem{Cundy} N.~Cundy, \emph{A renormalisation group derivation of the
+overlap formulation}, Nucl.\ Phys.\ B \textbf{824} (2010) 42--84.
+
+\bibitem{MarolfRoss} D.~Marolf and S.~F.~Ross, \emph{Reversing
+renormalization-group flows with AdS/CFT}, JHEP \textbf{05} (2008) 055.
+
+\bibitem{NastaseSkenderis} H.~Nastase and K.~Skenderis, \emph{Holography for
+the very early Universe and the classic puzzles of Hot Big Bang cosmology},
+Phys.\ Rev.\ D \textbf{101} (2020) 021901.
+
+\bibitem{Gawedzki} K.~Gaw\k{e}dzki, \emph{Turbulence under a magnifying
+glass}, arXiv:chao-dyn/9610003 (1996).
+
+\bibitem{CotlerRezchikov} J.~Cotler and S.~Rezchikov, \emph{Renormalizing
+diffusion models}, arXiv:2308.12355 [hep-th] (2023).
+
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,15 @@
+# Lean build artefacts
+lean/.lake/
+*.olean
+*.ilean
+*.trace
+
+# LaTeX by-products
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+
+# macOS
+.DS_Store
