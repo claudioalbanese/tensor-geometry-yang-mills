@@ -58,8 +58,8 @@ Axiom audit of every certified declaration of the companion article
 /-! A general compact simple group: the step lemma and `G₂` -/
 #print axioms YangMills.step_le
 #print axioms YangMills.finite_level_set
-#print axioms YangMills.card_level_set_le
-#print axioms YangMills.g2_casimir
+#print axioms YangMills.card_level_set_le#print axioms YangMills.card_level_le_choose
+#print axioms YangMills.card_level_choose#print axioms YangMills.g2_casimir
 #print axioms YangMills.g2_floor_one
 #print axioms YangMills.g2_floor_two
 #print axioms YangMills.g2_floor_three

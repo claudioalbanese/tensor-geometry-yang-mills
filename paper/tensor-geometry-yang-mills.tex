@@ -3342,9 +3342,9 @@ $SU(4)$ floor at $k=1,2,3,4$: $\frac{15}{8},4,\frac{55}{8},10$
   \texttt{su4\_floor\_one} \dots\ \texttt{\_four}\\
 the step lemma for any compact simple $G$ \eqref{eq:gen-step}
   & \texttt{step\_le}\\
-the cut is finite: at most $\prod_i(\lfloor M/s_i\rfloor+1)$ weights with
-  $d(\lambda)=\sum s_ip_i\le M$
-  & \texttt{finite\_level\_set}, \texttt{card\_level\_set\_le}\\
+the cut is finite: at most $\binom{\lfloor M/s_0\rfloor+r}{r}$ weights with
+  $d(\lambda)=\sum s_ip_i\le M$, $s_i\ge s_0>0$
+  & \texttt{finite\_level\_set}, \texttt{card\_level\_choose}\\
 $G_2$: $C_2(14)=4=h^\vee$, $C_2(7)=2$ & \texttt{c2G2}, \texttt{g2\_casimir}\\
 $G_2$ floor at $k=1,2,3,4$: $2,\frac{14}{3},8,12$
   \eqref{eq:gen-floor} & \texttt{g2\_floor\_one} \dots\ \texttt{\_four}\\

@@ -24,6 +24,7 @@ rest can be done.
 | the step lemma for a compact simple group, G₂ Casimir and floors | `YangMills.Simple` |
 | the cut is finite: finitely many weights with `∑ sᵢ pᵢ ≤ M` (`sᵢ > 0`) | `YangMills.Simple` (`finite_level_set`) |
 | the count of the cut: at most `∏ᵢ (⌊M/sᵢ⌋ + 1)` | `YangMills.Simple` (`card_level_set_le`) |
+| the binomial count of the cut: at most `binom(⌊M/s₀⌋ + r, r)`, `sᵢ ≥ s₀ > 0` | `YangMills.Simple` (`card_level_le_choose`, `card_level_choose`) |
 | closure of the circuit algebra for SU(2) | `YangMills.Circuits` |
 | level cut as a finite matrix: `Cut`, `K(λ)`, spectrum, ground energy, gap | `YangMills.Cut` |
 | the ground energy is attained, `μ ≥ 0`, and `μ = 0` iff the ground state is degenerate | `YangMills.Cut` (`ground_mem`, `gap_nonneg`, `gap_eq_zero_iff`) |

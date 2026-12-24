@@ -90,6 +90,90 @@ theorem card_level_set_le {r : ℕ} (s : Fin r → ℚ) (hs : ∀ i, 0 < s i) (M
         rw [hT, Fintype.card_piFinset]
         simp
 
+/-- **The binomial count.**  The number of weights `p : Fin r → ℕ` with
+`∑ p ≤ N` is at most `binom(N + r, r)`: a weight is a multiset of size
+`∑ p` over `r` letters (`Multiset.toFinsupp`), of which there are
+`r.multichoose i` at level `i`, and Zhu Shijie's identity sums them. -/
+theorem card_level_le_choose (r N : ℕ) :
+    Nat.card {p : Fin r → ℕ // ∑ j, p j ≤ N} ≤ (N + r).choose r := by
+  let Φ : {p : Fin r → ℕ // ∑ j, p j ≤ N} → Σ i : Fin (N + 1), Sym (Fin r) i :=
+    fun p =>
+      ⟨⟨∑ j, p.1 j, by have hp := p.2; omega⟩,
+        ⟨Finsupp.toMultiset (Finsupp.equivFunOnFinite.symm p.1), by
+          rw [Finsupp.card_toMultiset, Finsupp.sum_fintype _ _ (fun j => rfl)]
+          simp⟩⟩
+  have hinj : Function.Injective Φ := by
+    intro p q hpq
+    have hm : Finsupp.toMultiset (Finsupp.equivFunOnFinite.symm p.1)
+        = Finsupp.toMultiset (Finsupp.equivFunOnFinite.symm q.1) := by
+      have h := congrArg (fun x : Σ i : Fin (N + 1), Sym (Fin r) i => (x.2 : Multiset (Fin r))) hpq
+      simpa [Φ] using h
+    have h3 := congrArg Multiset.toFinsupp hm
+    rw [Finsupp.toMultiset_toFinsupp, Finsupp.toMultiset_toFinsupp] at h3
+    have h4 := congrArg (fun f : Fin r →₀ ℕ => Finsupp.equivFunOnFinite f) h3
+    have h5 : p.1 = q.1 := by simpa using h4
+    exact Subtype.ext h5
+  calc Nat.card {p : Fin r → ℕ // ∑ j, p j ≤ N}
+      ≤ Nat.card (Σ i : Fin (N + 1), Sym (Fin r) i) :=
+        Nat.card_le_card_of_injective Φ hinj
+    _ = ∑ i : Fin (N + 1), Nat.card (Sym (Fin r) i) := Nat.card_sigma
+    _ = ∑ i ∈ Finset.range (N + 1), r.multichoose i := by
+        rw [Fin.sum_univ_eq_sum_range (fun i => Nat.card (Sym (Fin r) i)) (N + 1)]
+        refine Finset.sum_congr rfl (fun i _ => ?_)
+        rw [Nat.card_eq_fintype_card, Sym.card_sym_fin_eq_multichoose]
+    _ = (N + r).choose r := Nat.sum_range_multichoose N r
+
+/-- **The cut count of the note.**  With `d(p) = ∑ sᵢ pᵢ` and `sᵢ ≥ s₀ > 0`,
+the number of weights of level `≤ M` is at most
+`binom(⌊M / s₀⌋ + r, r)` --- the bound printed as
+`binom(⌊L d(μ)/s_min⌋ + r, r)` for the cut `{d ≤ L d(μ)}`. -/
+theorem card_level_choose {r : ℕ} (s : Fin r → ℚ) (s0 : ℚ) (hs0 : 0 < s0)
+    (hs : ∀ i, s0 ≤ s i) (M : ℚ) :
+    Nat.card {p : Fin r → ℕ | ∑ i, s i * (p i : ℚ) ≤ M}
+      ≤ (⌊M / s0⌋₊ + r).choose r := by
+  have hsub : {p : Fin r → ℕ | ∑ i, s i * (p i : ℚ) ≤ M}
+      ⊆ {p : Fin r → ℕ | ∑ i, p i ≤ ⌊M / s0⌋₊} := by
+    intro p hp
+    simp only [Set.mem_ofPred_eq] at hp ⊢
+    have h1 : s0 * (∑ i, (p i : ℚ)) ≤ ∑ i, s i * (p i : ℚ) := by
+      rw [Finset.mul_sum]
+      refine Finset.sum_le_sum (fun i _ => ?_)
+      have hi := hs i
+      have hpi : (0 : ℚ) ≤ (p i : ℚ) := Nat.cast_nonneg _
+      nlinarith
+    have h2 : s0 * (∑ i, (p i : ℚ)) ≤ M := le_trans h1 hp
+    have h3 : (∑ i, (p i : ℚ)) ≤ M / s0 := by
+      rw [le_div_iff₀ hs0]
+      linarith
+    have h4 : ((∑ i, p i : ℕ) : ℚ) ≤ M / s0 := by
+      push_cast
+      exact h3
+    exact Nat.le_floor h4
+  have : Finite {p : Fin r → ℕ | ∑ i, p i ≤ ⌊M / s0⌋₊} := by
+    refine Finite.of_injective
+      (fun p : {p : Fin r → ℕ | ∑ i, p i ≤ ⌊M / s0⌋₊} =>
+        fun i : Fin r => (⟨p.1 i, ?_⟩ : Fin (⌊M / s0⌋₊ + 1))) ?_
+    · have h1 := Finset.single_le_sum (f := fun i => p.1 i)
+        (fun _ _ => Nat.zero_le _) (Finset.mem_univ i)
+      have h2 : ∑ i, p.1 i ≤ ⌊M / s0⌋₊ := p.2
+      omega
+    · intro p q hpq
+      exact Subtype.ext (funext fun i => by
+        have := congrFun hpq i
+        simpa using this)
+  have hle : Nat.card {p : Fin r → ℕ | ∑ i, s i * (p i : ℚ) ≤ M}
+      ≤ Nat.card {p : Fin r → ℕ | ∑ i, p i ≤ ⌊M / s0⌋₊} :=
+    Nat.card_le_card_of_injective
+      (fun p : {p : Fin r → ℕ | ∑ i, s i * (p i : ℚ) ≤ M} =>
+        (⟨p.1, hsub p.2⟩ : {p : Fin r → ℕ | ∑ i, p i ≤ ⌊M / s0⌋₊}))
+      (fun p q h => by
+        have h' : (⟨p.1, hsub p.2⟩ : {p : Fin r → ℕ | ∑ i, p i ≤ ⌊M / s0⌋₊}).1
+            = (⟨q.1, hsub q.2⟩ : {p : Fin r → ℕ | ∑ i, p i ≤ ⌊M / s0⌋₊}).1 :=
+          congrArg (fun x : {p : Fin r → ℕ | ∑ i, p i ≤ ⌊M / s0⌋₊} => (x : Fin r → ℕ)) h
+        exact Subtype.ext h')
+  refine le_trans hle ?_
+  exact card_level_le_choose r ⌊M / s0⌋₊
+
 /-! ### `G₂`: the Casimir and its floor -/
 
 /-- The quadratic Casimir of `G₂` in the normalisation `(θ,θ) = 2`, in the
