@@ -3324,20 +3324,23 @@ which the theorem rests are formalised in Lean~4 (toolchain
 \url{d13f23b}) in the repository's \texttt{lean/} directory, in the modules
 \texttt{Grading}, \texttt{SUn}, \texttt{Simple}, \texttt{Floors},
 \texttt{Cut}, \texttt{LevelCut}, \texttt{Perturb}, \texttt{Growth},
-\texttt{Branch}, \texttt{Variational}, \texttt{Flow}, \texttt{Spin}, \texttt{CutSub}, \texttt{Tensor}, \texttt{CG}, \texttt{CGDecomp} and \texttt{CGSecond} of the namespace
+\texttt{Branch}, \texttt{Variational}, \texttt{Flow}, \texttt{FlowUp}, \texttt{Spin}, \texttt{CutSub}, \texttt{Tensor}, \texttt{CG}, \texttt{CGDecomp}, \texttt{CGSecond}, \texttt{CGDet} and \texttt{PieceWeight} of the namespace
 \texttt{YangMills}.
 The finite lattice is \texttt{Basic} and the invariant-graph lemma is
-\texttt{Dressing}; \texttt{Audit} prints the axiom base of each of the $340$ audited declarations
+\texttt{Dressing}; \texttt{Audit} prints the axiom base of each of the $390$ audited declarations
 (only \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; no
 \texttt{sorry}).  Build with \texttt{lake build} and audit the axioms with
 \texttt{lake env lean} on the file \texttt{Audit.lean}.  One entry of the
-table below deserves a caveat: the halving lemma \texttt{exists\_halving\_point}
+table below deserves a remark: the halving lemma \texttt{exists\_halving\_point}
 of \texttt{Flow} is the intermediate value statement at the $\lambda\to0^+$
 (strong-coupling) end of $(0,\lambda_0]$, whereas the flow of (iii) moves
-$\lambda$ up and the point is sought in $(\lambda_0,\lambda_c)$; the lemma for
-that end is the same argument on $(\lambda_0,\lambda)$ with the limit at
-$\lambda\uparrow\lambda_c$ --- the weak-coupling premise above --- and is not
-formalised.  The algebraic modules are unaffected.
+$\lambda$ up and the point is sought in $(\lambda_0,\lambda_c)$.  The upper-end
+lemma is now supplied by \texttt{FlowUp}: under the limit $m\to0$ at
+$\lambda\uparrow\lambda_c$ --- the weak-coupling premise above ---
+\texttt{exists\_halving\_point\_up}, \texttt{existsUnique\_halving\_point\_up},
+\texttt{range\_subset\_up} and \texttt{exists\_halving\_iterate\_up} give the
+halving point, its uniqueness and the iterates on $(\lambda_0,\lambda_c)$.  The
+algebraic modules are unaffected.
 {\small\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{0.95}
 \begin{longtable}{@{}p{0.56\textwidth}p{0.40\textwidth}@{}}
 \toprule
@@ -3466,6 +3469,20 @@ if $\mu$ is continuous on $(0,\lambda_0]$, $\mu(\lambda_0)>0$ and
   $m(\lambda_0)/2$ on $(0,\lambda_0)$, uniquely under strict monotonicity of $m$
   & \texttt{exists\_halving\_point}, \texttt{halving\_point\_unique},
   \texttt{existsUnique\_halving\_point}\\
+if $\mu$ is continuous on $[\lambda_0,\lambda_c]$, $\mu(\lambda_0)>0$,
+  $\lambda_0<\lambda_c$ and $\mu(\lambda)/\sqrt{\lambda}\to0$ as
+  $\lambda\uparrow\lambda_c$, then $m\to0$ at that end, $m$ is continuous on
+  $[\lambda_0,\lambda_c]$ and its range on $(\lambda_0,\lambda_c)$ contains
+  $(0,m(\lambda_0))$
+  & \texttt{halvingMap\_tendsto\_zero\_up},
+  \texttt{continuousOn\_halvingMap\_Icc}, \texttt{exists\_halvingMap\_lt},
+  \texttt{range\_subset\_up}\\
+the halving equation at the upper end has a solution in $(\lambda_0,\lambda_c)$,
+  unique under strict monotonicity of $m$, and the halving step and its iterates
+  stay in $(0,\lambda_c)$
+  & \texttt{exists\_halving\_point\_up}, \texttt{halving\_point\_unique\_up},
+  \texttt{existsUnique\_halving\_point\_up}, \texttt{exists\_halving\_step\_up},
+  \texttt{exists\_halving\_iterate\_up}\\
 the spin-$j$ space as the space of binary forms of degree $j$ in two variables, of
   dimension $j+1$ ($2j+1$ with $d=2j$)
   & \texttt{spinSpace}, \texttt{spinSpace\_finrank}\\
@@ -3530,6 +3547,44 @@ the second summand is disjoint from the first: $\mathrm{range}(\mathrm{cgMap}_2)
   & \texttt{mulTensor\_cgMap\textsubscript{2}},
   \texttt{disjoint\_range\_cgMap\_cgMap\textsubscript{2}},
   \texttt{finrank\_range\_sup}\\
+the determinant vector $\mathrm{detVec}=X_0\otimes X_1-X_1\otimes X_0$: killed by
+  $e$, $h$, $f$ and multiplication, nonzero in characteristic $0$, and of
+  bidegree $(1,1)$: $\mathrm{detVec}\in\mathrm{tensorPiece}\,j\,k\iff j=1\wedge k=1$
+  & \texttt{detVec}, \texttt{tensorE\_detVec}, \texttt{tensorH\_detVec},
+  \texttt{tensorF\_detVec}, \texttt{mulTensor\_detVec},
+  \texttt{detVec\_ne\_zero}, \texttt{detVec\_mem\_tensorPiece\_iff}\\
+the third highest-weight vector
+  $\mathrm{nextHigh_2}\,j\,k=D^2(X_0^{j-2}\otimes X_0^{k-2})$ ($j,k\ge2$):
+  $e$-annihilated, weight $j+k-4$, nonzero in characteristic $0$, in
+  $\mathrm{tensorPiece}\,j\,k$, killed by multiplication, and \emph{not} in the
+  range of $\mathrm{cgMap}$
+  & \texttt{nextHigh\textsubscript{2}},
+  \texttt{tensorE\_nextHigh\textsubscript{2}},
+  \texttt{tensorH\_nextHigh\textsubscript{2}},
+  \texttt{nextHigh\textsubscript{2}\_ne\_zero},
+  \texttt{nextHigh\textsubscript{2}\_mem\_tensorPiece},
+  \texttt{mulTensor\_nextHigh\textsubscript{2}},
+  \texttt{nextHigh\textsubscript{2}\_not\_mem\_range\_cgMap}\\
+the $f$-string through $\mathrm{nextHigh_2}$: weights $j+k-4-2m$, the $e$-action
+  $e f^{n+1}v=(n+1)(j+k-4-n)f^nv$, and nonzero vectors for $m\le j+k-4$
+  & \texttt{tensorH\_tensorF\_pow\_nextHigh\textsubscript{2}},
+  \texttt{tensorE\_tensorF\_pow\_nextHigh\textsubscript{2}\_succ},
+  \texttt{tensorF\_pow\_nextHigh\textsubscript{2}\_ne\_zero}\\
+weights on the graded piece: every \texttt{tensorH}-eigenvalue of a nonzero vector of
+  $\mathrm{tensorPiece}\,j\,k$ is a monomial weight $2(a+b)-(j+k)$, and
+  $|\mu|\le j+k$
+  & \texttt{tensorH\_eigenvalue\_of\_\allowbreak mem\_tensorPiece},
+  \texttt{tensorH\_eigenvalue\_le}\\
+nilpotence on the graded piece: $e^{j+k+1}=0$ and $f^{j+k+1}=0$ on
+  $\mathrm{tensorPiece}\,j\,k$ (and the weaker $e^{2(j+k)+1}=0$)
+  & \texttt{tensorE\_pow\_eq\_zero\_of\_\allowbreak mem\_tensorPiece},
+  \texttt{tensorF\_pow\_eq\_zero\_of\_\allowbreak mem\_tensorPiece},
+  \texttt{tensorE\_pow\_eq\_zero\_of\_\allowbreak mem\_tensorPiece'}\\
+the highest-weight-vector theorem: every nonzero $e$-invariant subspace of
+  $\mathrm{tensorPiece}\,j\,k$ contains a nonzero vector killed by $e$; adding
+  $f$-invariance gives an $h$-eigenvector of top weight
+  & \texttt{exists\_highest\_weight\_of\_le},
+  \texttt{exists\_top\_weight\_of\_le}\\
 the series is even when a sign grading exists (as at $SU(2)$): odd
   coefficients of diagonal entries and of the trace vanish, and $e_k=0$ at
   odd $k$ with $v_k$ on the sign $(-1)^ks_{i_0}$

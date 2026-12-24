@@ -82,6 +82,11 @@ rest can be done.
 | the second Clebsch–Gordan map `cgMap₂ : V_{j+k−2} → V_j ⊗ V_k` on the weight-string basis and highest-weight vector, `sl₂`-equivariant (`f`, `h`, `e`) | `YangMills.CGSecond` (`cgMap₂`, `cgMap₂_spinWeight`, `cgMap₂_high`, `cgMap₂_spinF`, `cgMap₂_spinH`, `cgMap₂_spinE`) |
 | the string is linearly independent and `cgMap₂` is injective | `YangMills.CGSecond` (`linearIndependent_tensorF_nextHigh`, `cgMap₂_injective`) |
 | `range (cgMap₂)` is disjoint from `range (cgMap)`; `mulTensor` on the string; `finrank = (j+k+1) + (j+k−1)` | `YangMills.CGSecond` (`mulTensor_tensorF_pow`, `mulTensor_cgMap₂`, `disjoint_range_cgMap_cgMap₂`, `finrank_range_sup`) |
+| the **determinant vector** `detVec = X 0 ⊗ X 1 − X 1 ⊗ X 0`: killed by `tensorE`, `tensorH`, `tensorF` and `mulTensor`, nonzero in characteristic `0`, of bidegree `(1,1)` (`detVec ∈ tensorPiece j k ↔ j = 1 ∧ k = 1`) | `YangMills.CGDet` (`detVec`, `tensorE_detVec`, `tensorH_detVec`, `tensorF_detVec`, `mulTensor_detVec`, `detVec_ne_zero`, `detVec_mem_tensorPiece_one`, `detVec_mem_tensorPiece_iff`) |
+| the **third highest-weight vector** `nextHigh₂ j k = D²(X 0^{j−2} ⊗ X 0^{k−2})` (`j, k ≥ 2`): annihilated by `tensorE`, weight `j+k−4`, nonzero in char 0, in `tensorPiece`, killed by `mulTensor`, and **not in `range (cgMap)`**; the `tensorF`-string through it (weights `j+k−4−2m`, the `tensorE`-action, nonzero vectors for `m ≤ j+k−4`) | `YangMills.CGDet` (`nextHigh₂`, `tensorE_nextHigh₂`, `tensorH_nextHigh₂`, `nextHigh₂_ne_zero`, `mulTensor_nextHigh₂`, `nextHigh₂_mem_tensorPiece`, `nextHigh₂_not_mem_range_cgMap`, `tensorH_tensorF_pow_nextHigh₂`, `tensorE_tensorF_pow_nextHigh₂_succ`, `tensorF_pow_nextHigh₂_ne_zero`) |
+| weights on the graded piece and nilpotence: every `tensorH`-eigenvalue of a nonzero vector of `tensorPiece j k` is a monomial weight `2(a+b) − (j+k)`, so `|μ| ≤ j+k`; `tensorE^(j+k+1) = 0` and `tensorF^(j+k+1) = 0` on `tensorPiece j k` | `YangMills.PieceWeight` (`tensorH_eigenvalue_of_mem_tensorPiece`, `tensorH_eigenvalue_le`, `tensorE_pow_eq_zero_of_mem_tensorPiece`, `tensorF_pow_eq_zero_of_mem_tensorPiece`, `tensorE_pow_eq_zero_of_mem_tensorPiece'`) |
+| the **highest-weight-vector theorem**: every nonzero `tensorE`-invariant subspace of `tensorPiece j k` contains a nonzero vector killed by `tensorE`; with `tensorF`-invariance as well, a `tensorH`-eigenvector of top weight | `YangMills.PieceWeight` (`exists_highest_weight_of_le`, `exists_top_weight_of_le`) |
+| the halving point at the **upper (zero-gap) end** of the flow: with `μ` continuous on `[λ₀, λ_c]`, `μ(λ₀) > 0`, `λ₀ < λ_c` and `μ(λ)/√λ → 0` as `λ ↑ λ_c`, the range of `m` on `(λ₀, λ_c)` contains `(0, m(λ₀))`; the halving equation is solvable in `(λ₀, λ_c)`, uniquely under strict monotonicity, and the step and its iterates stay in `(0, λ_c)` | `YangMills.FlowUp` (`halvingMap_tendsto_zero_up`, `continuousOn_halvingMap_Icc`, `range_subset_up`, `exists_halving_point_up`, `halving_point_unique_up`, `existsUnique_halving_point_up`, `exists_halving_step_up`, `exists_halving_iterate_up`) |
 
 ## The layers that remain
 
@@ -161,7 +166,26 @@ independent (`linearIndependent_tensorF_nextHigh`), so `cgMap₂` is injective
 (`cgMap₂_injective`), and `range (cgMap₂)` is disjoint from `range (cgMap)`
 (`disjoint_range_cgMap_cgMap₂`), with `finrank_range_sup` giving dimension
 `(j+k+1) + (j+k−1)`.  Two summands `V_{j+k} ⊕ V_{j+k−2}` of the tensor square
-are therefore formalised.  What is formalised is still a model with a
+are therefore formalised.  `YangMills.CGDet` adds the **third highest-weight
+vector** `nextHigh₂ j k = D²(X 0^{j−2} ⊗ X 0^{k−2})` (`j, k ≥ 2`), of weight
+`j+k−4`, annihilated by `tensorE`, in `tensorPiece` and **not** in
+`range (cgMap)` (`nextHigh₂_not_mem_range_cgMap`), together with the
+`tensorF`-string through it (weights `j+k−4−2m`, the `tensorE`-action, and
+nonzero vectors up to `m ≤ j+k−4`), and the determinant vector
+`detVec = X 0 ⊗ X 1 − X 1 ⊗ X 0`, killed by `tensorE`, `tensorH`, `tensorF` and
+`mulTensor`, nonzero in characteristic `0` (`detVec_ne_zero`) and of bidegree
+`(1,1)` only (`detVec_mem_tensorPiece_iff`).  `YangMills.PieceWeight` adds the
+weights of `tensorH` on the graded piece (`tensorH_eigenvalue_of_mem_tensorPiece`,
+`tensorH_eigenvalue_le`: every eigenvalue is a monomial weight
+`2(a+b) − (j+k)`, so `|μ| ≤ j+k`), the nilpotence of the raising and lowering
+operators on it (`tensorE_pow_eq_zero_of_mem_tensorPiece`,
+`tensorF_pow_eq_zero_of_mem_tensorPiece`: `e^{j+k+1} = f^{j+k+1} = 0` on
+`tensorPiece j k`), and the **highest-weight-vector theorem**
+(`exists_highest_weight_of_le`): every nonzero `tensorE`-invariant subspace of
+`tensorPiece j k` contains a nonzero vector killed by `tensorE`, and with
+`tensorF`-invariance as well a `tensorH`-eigenvector of top weight
+(`exists_top_weight_of_le`) — a structural fact towards the completeness of
+the decomposition.  What is formalised is still a model with a
 combinatorial index set `Fin n` and a level function `lev`; what remains is the
 full multiplicity-free decomposition `V_j ⊗ V_k = ⊕_r V_{j+k−2r}` down to
 `|j−k|`, the spin networks on the block with loops `≤ L`, the operator
@@ -172,11 +196,19 @@ energy of the cut equals that of the exact model.
 
 **Stage 3 — the flow (item (iii)).**
 `m(λ) = 2 μ(λ)/√λ`, the halving map, and the existence/uniqueness of `λ'`
-given the derivative bounds. The existence and uniqueness of the halving point
-are now formalised in `YangMills.Flow` given continuity on `(0, λ₀]` and the
-limit `μ(λ)/√λ → 0`; what remains are the derivative/monotonicity inputs. The
-derivative bounds themselves come from the
-secondary dressing transformation and are analytic inputs (Stage 4).
+given the derivative bounds. Both ends of the flow are now formalised:
+`YangMills.Flow` gives the halving point at the `λ → 0⁺` (strong-coupling) end
+of `(0, λ₀]` given continuity there and `μ(λ)/√λ → 0` at `0⁺`, and
+`YangMills.FlowUp` gives the upper (zero-gap) end on `(λ₀, λ_c)`: with `μ`
+continuous on `[λ₀, λ_c]`, `μ(λ₀) > 0`, `λ₀ < λ_c` and the limit `m → 0` at
+`λ ↑ λ_c`, the range of `m` on `(λ₀, λ_c)` contains `(0, m(λ₀))`
+(`range_subset_up`), the halving equation is solvable in `(λ₀, λ_c)`
+(`exists_halving_point_up`), uniquely under strict monotonicity
+(`existsUnique_halving_point_up`), and the step and its iterates stay in
+`(0, λ_c)` (`exists_halving_step_up`, `exists_halving_iterate_up`). What
+remains are the derivative/monotonicity inputs and the weak-coupling premise
+itself (the limit at `λ ↑ λ_c`); the derivative bounds come from the secondary
+dressing transformation and are analytic inputs (Stage 4).
 
 **Stage 4 — the dressing expansion and its convergence criterion (item (ii)).**
 Needs a formal theory of animals, decorated contours and the sum over them,

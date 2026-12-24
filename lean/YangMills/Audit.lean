@@ -16,12 +16,15 @@ import YangMills.Growth
 import YangMills.Branch
 import YangMills.Variational
 import YangMills.Flow
+import YangMills.FlowUp
 import YangMills.Spin
 import YangMills.CutSub
 import YangMills.Tensor
 import YangMills.CG
 import YangMills.CGDecomp
 import YangMills.CGSecond
+import YangMills.CGDet
+import YangMills.PieceWeight
 
 /-!
 # YangMills.Audit
@@ -234,6 +237,17 @@ Axiom audit of every certified declaration of the companion article
 #print axioms YangMills.halving_point_unique
 #print axioms YangMills.existsUnique_halving_point
 
+/-! The halving point at the upper (zero-gap) end of the flow -/
+#print axioms YangMills.halvingMap_tendsto_zero_up
+#print axioms YangMills.continuousOn_halvingMap_Icc
+#print axioms YangMills.exists_halvingMap_lt
+#print axioms YangMills.range_subset_up
+#print axioms YangMills.exists_halving_point_up
+#print axioms YangMills.halving_point_unique_up
+#print axioms YangMills.existsUnique_halving_point_up
+#print axioms YangMills.exists_halving_step_up
+#print axioms YangMills.exists_halving_iterate_up
+
 /-! The spin-j space and the sl2 action -/
 #print axioms YangMills.spinSpace
 #print axioms YangMills.mem_spinSpace
@@ -409,3 +423,48 @@ Axiom audit of every certified declaration of the companion article
 #print axioms YangMills.mulTensor_cgMap₂
 #print axioms YangMills.disjoint_range_cgMap_cgMap₂
 #print axioms YangMills.finrank_range_sup
+
+/-! The determinant vector and the third highest-weight vector of the graded piece -/
+#print axioms YangMills.spinE_X0
+#print axioms YangMills.spinE_X1
+#print axioms YangMills.spinF_X0
+#print axioms YangMills.spinF_X1
+#print axioms YangMills.spinH_X0
+#print axioms YangMills.spinH_X1
+#print axioms YangMills.basisMonomials_add_single
+#print axioms YangMills.basisTensor_mul
+#print axioms YangMills.tensorBasis_X0_X1
+#print axioms YangMills.tensorBasis_X1_X0
+#print axioms YangMills.detVec
+#print axioms YangMills.tensorE_detVec
+#print axioms YangMills.tensorH_detVec
+#print axioms YangMills.tensorF_detVec
+#print axioms YangMills.mulTensor_detVec
+#print axioms YangMills.detVec_ne_zero
+#print axioms YangMills.detVec_mem_tensorPiece_one
+#print axioms YangMills.monoIndex_eq_single_zero_one
+#print axioms YangMills.monoIndex_eq_single_one_one
+#print axioms YangMills.detVec_not_mem_tensorPiece
+#print axioms YangMills.detVec_mem_tensorPiece_iff
+#print axioms YangMills.nextHigh₂
+#print axioms YangMills.spinE_X0_pow_mul_X1_sq
+#print axioms YangMills.spinH_X0_pow_mul_X1_sq
+#print axioms YangMills.tensorH_X0_pow_mul_tmul
+#print axioms YangMills.tensorE_nextHigh₂
+#print axioms YangMills.tensorH_nextHigh₂
+#print axioms YangMills.nextHigh₂_ne_zero
+#print axioms YangMills.mulTensor_nextHigh₂
+#print axioms YangMills.nextHigh₂_mem_tensorPiece
+#print axioms YangMills.nextHigh₂_not_mem_range_cgMap
+#print axioms YangMills.tensorH_tensorF_pow_nextHigh₂
+#print axioms YangMills.tensorE_tensorF_pow_nextHigh₂_succ
+#print axioms YangMills.tensorF_pow_nextHigh₂_ne_zero
+
+/-! Weights on the graded piece and the highest-weight-vector theorem -/
+#print axioms YangMills.tensorH_eigenvalue_of_mem_tensorPiece
+#print axioms YangMills.tensorH_eigenvalue_le
+#print axioms YangMills.tensorE_pow_eq_zero_of_mem_tensorPiece
+#print axioms YangMills.tensorF_pow_eq_zero_of_mem_tensorPiece
+#print axioms YangMills.exists_highest_weight_of_le
+#print axioms YangMills.tensorE_pow_eq_zero_of_mem_tensorPiece'
+#print axioms YangMills.exists_top_weight_of_le

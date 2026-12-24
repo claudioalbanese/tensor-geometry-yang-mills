@@ -132,6 +132,9 @@ lake env lean YangMills/Audit.lean    # axiom audit
 | `YangMills.Flow` | the gap profile of the flow: `m(λ) = 2 μ(λ) / √λ` | `halvingMap` |
 | | if `μ` is continuous on `(0, λ₀]`, `μ λ₀ > 0` and `μ(λ)/√λ → 0` at `0⁺`, then `m` takes the value `m(λ₀)/2` on `(0, λ₀)` | `exists_halving_point` |
 | | uniqueness of the halving point under `StrictMonoOn (halvingMap mu) (Ioo 0 lam0)`; existence and uniqueness together | `halving_point_unique`, `existsUnique_halving_point` |
+| `YangMills.FlowUp` | the halving map at the **upper (zero-gap) end**: `m → 0` at `λ_c⁻` from `μ(λ)/√λ → 0`, and `m` is continuous on `[λ₀, λ_c]` when `λ₀ > 0` | `halvingMap_tendsto_zero_up`, `continuousOn_halvingMap_Icc`, `exists_halvingMap_lt` |
+| | the range of `m` on `(λ₀, λ_c)` contains `(0, m(λ₀))`; the halving equation `m(λ') = m(λ₀)/2` is solvable in `(λ₀, λ_c)`, uniquely under strict monotonicity on `(λ₀, λ_c)`; existence and uniqueness together | `range_subset_up`, `exists_halving_point_up`, `halving_point_unique_up`, `existsUnique_halving_point_up` |
+| | the halving step from any `λ < λ_c` has a solution in `(λ, λ_c)`; for every `n`, `λ_n ∈ (λ₀, λ_c)` with `m(λ_n) = m(λ₀)/2^(n+1)` | `exists_halving_step_up`, `exists_halving_iterate_up` |
 | `YangMills.Spin` | the spin-`j` space: homogeneous binary forms of degree `j`, `V_j := MvPolynomial.homogeneousSubmodule (Fin 2) K j` | `spinSpace`, `mem_spinSpace` |
 | | `dim V_j = j + 1` (via `basisRestrictSupport` and `Finset.Nat.card_antidiagonal`) | `spinSpace_finrank`, `degreeFin2Equiv` |
 | | the `sl₂` triple on binary forms: `e = X 0 * pderiv 1`, `f = X 1 * pderiv 0`, `h = X 0 * pderiv 0 - X 1 * pderiv 1`, preserving each `V_j`, with `⁅e,f⁆ = h`, `⁅h,e⁆ = 2e`, `⁅h,f⁆ = -2f` | `spinE`, `spinF`, `spinH`, `spinE_mem`, `spinF_mem`, `spinH_mem`, `spinE_comm_spinF`, `spinH_comm_spinE`, `spinH_comm_spinF` |
@@ -159,6 +162,13 @@ lake env lean YangMills/Audit.lean    # axiom audit
 | | the **second Clebsch–Gordan map** `cgMap₂ : V_{j+k−2} → V_j ⊗ V_k`, sending `f^i (X 0 ^ (j+k−2))` to `f^i (nextHigh)`; its values on the weight-string basis and the highest-weight vector; `sl₂`-equivariant (`f`, `h`, `e`) | `cgMap₂`, `cgMap₂_spinWeight`, `cgMap₂_high`, `cgMap₂_spinF`, `cgMap₂_spinH`, `cgMap₂_spinE` |
 | | the string is linearly independent and the second map is **injective** | `linearIndependent_tensorF_nextHigh`, `cgMap₂_injective` |
 | | `mulTensor` on the string; the image of `cgMap₂` is **disjoint from `range (cgMap)`**, and `finrank = (j+k+1) + (j+k−1)` | `mulTensor_tensorF_pow`, `mulTensor_cgMap₂`, `disjoint_range_cgMap_cgMap₂`, `finrank_range_sup` |
+| `YangMills.CGDet` | the **determinant vector** `detVec = X 0 ⊗ X 1 − X 1 ⊗ X 0`: killed by `tensorE`, `tensorH`, `tensorF` and `mulTensor`, nonzero in characteristic `0`, of bidegree `(1,1)` (`detVec ∈ tensorPiece j k ↔ j = 1 ∧ k = 1`) | `detVec`, `tensorE_detVec`, `tensorH_detVec`, `tensorF_detVec`, `mulTensor_detVec`, `detVec_ne_zero`, `detVec_mem_tensorPiece_one`, `detVec_not_mem_tensorPiece`, `detVec_mem_tensorPiece_iff` |
+| | auxiliary facts on `X 0`, `X 1`, the monomial and tensor bases, and the index identities at `1, 1` | `spinE_X0`, `spinE_X1`, `spinF_X0`, `spinF_X1`, `spinH_X0`, `spinH_X1`, `basisMonomials_add_single`, `basisTensor_mul`, `tensorBasis_X0_X1`, `tensorBasis_X1_X0`, `monoIndex_eq_single_zero_one`, `monoIndex_eq_single_one_one` |
+| | the **third highest-weight vector** `nextHigh₂ j k = D²(X 0^{j−2} ⊗ X 0^{k−2})` (`j, k ≥ 2`): annihilated by `tensorE`, `tensorH`-weight `j+k−4`, nonzero in characteristic `0`, killed by `mulTensor`, in `tensorPiece j k`, and **not in `range (cgMap j k)`** | `nextHigh₂`, `tensorE_nextHigh₂`, `tensorH_nextHigh₂`, `nextHigh₂_ne_zero`, `mulTensor_nextHigh₂`, `nextHigh₂_mem_tensorPiece`, `nextHigh₂_not_mem_range_cgMap` |
+| | the `tensorF`-string through `nextHigh₂`: `tensorH`-weights `j+k−4−2m`, the `tensorE`-action, and nonzero vectors; auxiliary facts on `X 0^a X 1²` and `tensorH` on a simple tensor | `tensorH_tensorF_pow_nextHigh₂`, `tensorE_tensorF_pow_nextHigh₂_succ`, `tensorF_pow_nextHigh₂_ne_zero`, `spinE_X0_pow_mul_X1_sq`, `spinH_X0_pow_mul_X1_sq`, `tensorH_X0_pow_mul_tmul` |
+| `YangMills.PieceWeight` | the `tensorH`-eigenvalue of a nonzero vector in `tensorPiece j k` is a monomial weight `2(a+b) − (j+k)`, and in particular `|μ| ≤ j+k` | `tensorH_eigenvalue_of_mem_tensorPiece`, `tensorH_eigenvalue_le` |
+| | nilpotence on the graded piece: `tensorE^(j+k+1) = 0` and `tensorF^(j+k+1) = 0` on `tensorPiece j k` (and the weaker `tensorE^(2(j+k)+1) = 0`) | `tensorE_pow_eq_zero_of_mem_tensorPiece`, `tensorF_pow_eq_zero_of_mem_tensorPiece`, `tensorE_pow_eq_zero_of_mem_tensorPiece'` |
+| | the **highest-weight-vector theorem**: every nonzero `tensorE`-invariant subspace of `tensorPiece j k` contains a nonzero vector killed by `tensorE`; with `tensorF`-invariance as well, a `tensorH`-eigenvector of top weight | `exists_highest_weight_of_le`, `exists_top_weight_of_le` |
 | `YangMills.Cut` (spectral facts) | `E₀` is an eigenvalue and `E₀ ≤` every eigenvalue | `ground_mem`, `ground_le` |
 | | the gap is the excess of an excited eigenvalue, `μ ≥ 0` | `gap_eq_excess`, `gap_nonneg` |
 | | `μ = 0` iff the ground state is degenerate | `gap_eq_zero_iff` |
@@ -350,6 +360,15 @@ lake env lean YangMills/Audit.lean    # axiom audit
 'YangMills.exists_halving_point' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.halving_point_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.existsUnique_halving_point' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.halvingMap_tendsto_zero_up' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.continuousOn_halvingMap_Icc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.exists_halvingMap_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.range_subset_up' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.exists_halving_point_up' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.halving_point_unique_up' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.existsUnique_halving_point_up' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.exists_halving_step_up' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.exists_halving_iterate_up' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.spinSpace' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.mem_spinSpace' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.finsuppFin2Equiv' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -514,6 +533,47 @@ lake env lean YangMills/Audit.lean    # axiom audit
 'YangMills.mulTensor_cgMap₂' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.disjoint_range_cgMap_cgMap₂' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.finrank_range_sup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinE_X0' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinE_X1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinF_X0' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinF_X1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinH_X0' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinH_X1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.basisMonomials_add_single' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.basisTensor_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorBasis_X0_X1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorBasis_X1_X0' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.detVec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorE_detVec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorH_detVec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorF_detVec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.mulTensor_detVec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.detVec_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.detVec_mem_tensorPiece_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.monoIndex_eq_single_zero_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.monoIndex_eq_single_one_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.detVec_not_mem_tensorPiece' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.detVec_mem_tensorPiece_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.nextHigh₂' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinE_X0_pow_mul_X1_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinH_X0_pow_mul_X1_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorH_X0_pow_mul_tmul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorE_nextHigh₂' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorH_nextHigh₂' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.nextHigh₂_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.mulTensor_nextHigh₂' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.nextHigh₂_mem_tensorPiece' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.nextHigh₂_not_mem_range_cgMap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorH_tensorF_pow_nextHigh₂' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorE_tensorF_pow_nextHigh₂_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorF_pow_nextHigh₂_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorH_eigenvalue_of_mem_tensorPiece' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorH_eigenvalue_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorE_pow_eq_zero_of_mem_tensorPiece' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorF_pow_eq_zero_of_mem_tensorPiece' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.exists_highest_weight_of_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorE_pow_eq_zero_of_mem_tensorPiece'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.exists_top_weight_of_le' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
 No `sorryAx`: every declaration depends only on the three standard axioms

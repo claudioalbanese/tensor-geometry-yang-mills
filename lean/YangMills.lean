@@ -16,12 +16,15 @@ import YangMills.Growth
 import YangMills.Branch
 import YangMills.Variational
 import YangMills.Flow
+import YangMills.FlowUp
 import YangMills.Spin
 import YangMills.CutSub
 import YangMills.Tensor
 import YangMills.CG
 import YangMills.CGDecomp
 import YangMills.CGSecond
+import YangMills.CGDet
+import YangMills.PieceWeight
 
 /-!
 # `YangMills`
@@ -46,11 +49,14 @@ Lean companion of *The mass of Yang--Mills*.
 * `YangMills.Branch`   -- bounds and uniqueness of the eigenpair in the window
 * `YangMills.Variational` -- the Rayleigh principle at the branch, Lipschitz in `λ`
 * `YangMills.Flow`     -- the flow: m(λ) = 2 μ(λ)/√λ, halving point
+* `YangMills.FlowUp`   -- the halving point at the upper (zero-gap) end of the flow
 * `YangMills.Spin`    -- the spin-j space: binary forms of degree j, dim j+1, sl2
 * `YangMills.CutSub`  -- the cut as a subspace: invariance, eigenvector in the cut
 * `YangMills.Tensor`  -- diagonal sl2 on a tensor square; highest weight j+k
 * `YangMills.CG`     -- Clebsch-Gordan: V_{j+k} injects into V_j tensor V_k
 * `YangMills.CGDecomp` -- the graded piece `V_j ⊗ V_k`: monomial basis, dimension, the second highest weight not in the range of `cgMap`, the multiplicity-free dimension count
 * `YangMills.CGSecond` -- the second Clebsch-Gordan summand: the `tensorF`-string through `nextHigh` is an `sl₂`-submodule isomorphic to `V_{j+k-2}`, disjoint from `range (cgMap)`
+* `YangMills.CGDet`    -- the determinant vector `X 0 ⊗ X 1 − X 1 ⊗ X 0` and the third highest-weight vector `nextHigh₂` (weight `j+k-4`), not in `range (cgMap)`
+* `YangMills.PieceWeight` -- weights on the graded piece, nilpotence of `tensorE`/`tensorF`, the highest-weight-vector theorem on `tensorPiece`
 * `YangMills.Audit`    -- `#print axioms`
 -/
