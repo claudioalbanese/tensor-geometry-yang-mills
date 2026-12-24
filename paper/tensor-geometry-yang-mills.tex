@@ -3295,7 +3295,8 @@ which the theorem rests are formalised in Lean~4 (toolchain
 \url{leanprover/lean4:v4.34.1}, Mathlib pinned at the revision
 \url{d13f23b}) in the repository's \texttt{lean/} directory, in the modules
 \texttt{Grading}, \texttt{SUn}, \texttt{Simple}, \texttt{Floors},
-\texttt{Cut} and \texttt{LevelCut} of the namespace \texttt{YangMills}.
+\texttt{Cut}, \texttt{LevelCut} and \texttt{Perturb} of the namespace
+\texttt{YangMills}.
 The finite lattice is \texttt{Basic} and the invariant-graph lemma is
 \texttt{Dressing}; \texttt{Audit} prints the axiom base of each declaration
 (only \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; no
@@ -3315,6 +3316,9 @@ from the vacuum, $N$ steps reach level $\le N$ & \texttt{reach\_zero\_le}\\
 the coefficient of $\lambda^k$ connects only level $\le k$, and the cut at
   level $L$ leaves it unchanged for $k\le L$ \eqref{eq:main-cut}
   & \texttt{coefMat\_level\_le}, \texttt{coefMat\_trunc}\\
+the coefficient of $\lambda^k$ in the eigenvector lives on levels $\le k$,
+  and the cut reproduces $e_k$ and $v_k$ through $\lambda^{L}$
+  & \texttt{supp\_vk}, \texttt{series\_agree}\\
 $E_0$ is an eigenvalue, $\mu\ge0$, and $\mu=0$ exactly when the ground
   state is degenerate & \texttt{ground\_mem}, \texttt{gap\_nonneg},
   \texttt{gap\_eq\_zero\_iff}\\

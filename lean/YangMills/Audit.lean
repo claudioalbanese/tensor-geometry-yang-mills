@@ -11,6 +11,7 @@ import YangMills.Circuits
 import YangMills.Cut
 import YangMills.LevelCut
 import YangMills.Floors
+import YangMills.Perturb
 
 /-!
 # YangMills.Audit
@@ -69,6 +70,11 @@ Axiom audit of every certified declaration of the companion article
 /-! The level cut -/
 #print axioms YangMills.coefMat_level_le
 #print axioms YangMills.coefMat_trunc
+#print axioms YangMills.cut_spec
+
+/-! The perturbative level bound -/
+#print axioms YangMills.supp_vk
+#print axioms YangMills.series_agree
 
 /-! The ground energy and the gap are spectral points -/
 #print axioms YangMills.Cut.ground_le

@@ -129,6 +129,23 @@ theorem cutEntry_of_not_le_left {n : ℕ} (lev : Fin n → ℕ) (L : ℕ)
     (levProj lev L * M * levProj lev L) i j = 0 := by
   simp [cutEntry, hi]
 
+/-- The compression `P B P` to the cut still raises the level by at most one,
+agrees with `B` inside the cut and vanishes off it. -/
+theorem cut_spec {n : ℕ} (B : Matrix (Fin n) (Fin n) ℝ) (lev : Fin n → ℕ) (L : ℕ)
+    (hB : ∀ i j, B i j ≠ 0 → lev i ≤ lev j + 1) :
+    (∀ i j, (levProj lev L * B * levProj lev L) i j ≠ 0 → lev i ≤ lev j + 1) ∧
+    (∀ i j, lev i ≤ L → lev j ≤ L → (levProj lev L * B * levProj lev L) i j = B i j) ∧
+    (∀ i j, L < lev i ∨ L < lev j → (levProj lev L * B * levProj lev L) i j = 0) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro i j hij
+    exact hB i j (fun h0 => hij (by rw [cutEntry]; simp [h0]))
+  · intro i j hi hj
+    exact cutEntry_of_le lev L B i j hi hj
+  · intro i j h
+    rcases h with h | h
+    · exact cutEntry_of_not_le_left lev L B i j (by omega)
+    · exact cutEntry_of_not_le_right lev L B i j (by omega)
+
 /-- **The cut is exact through `λ^L`.**  If `A` preserves the level and `B`
 moves it by at most one, then for `lev i + k ≤ L` the entry `(i, j)` of the
 coefficient of `λ^k` in `(A + λ B)^m` is unchanged on compressing `A` and `B`

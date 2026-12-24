@@ -27,6 +27,7 @@ rest can be done.
 | the ground energy is attained, `μ ≥ 0`, and `μ = 0` iff the ground state is degenerate | `YangMills.Cut` (`ground_mem`, `gap_nonneg`, `gap_eq_zero_iff`) |
 | the coefficient of `λ^k` in `(A + λB)^m` connects only level `≤ k` | `YangMills.LevelCut` |
 | the cut at level `L` leaves every entry of every `λ^k` coefficient, `k ≤ L`, unchanged | `YangMills.LevelCut` (`coefMat_trunc`) |
+| the perturbative level bound: `v k` lives on levels `≤ k`; the cut reproduces `e k`, `v k` through `λ^L` | `YangMills.Perturb` (`supp_vk`, `series_agree`) |
 | the Casimir floors at `k = 1,2,3,4` and `C₂(adj) = h∨` for `Sp(2)`, `Sp(3)`, `SO(7)`, `F₄` | `YangMills.Floors` |
 
 ## The layers that remain
@@ -37,7 +38,12 @@ rest can be done.
 `(A + λB)^m` at the entry `(i, j)` forces `lev j ≤ lev i + k`, and
 `coefMat_trunc` shows that compressing `A`, `B` to the levels `≤ L` leaves
 the entry `(i, j)` of every `λ^k` coefficient, `k ≤ L`, unchanged whenever
-`lev i + k ≤ L` (in particular from the vacuum).
+`lev i + k ≤ L` (in particular from the vacuum).  `YangMills.Perturb` adds the
+perturbative form: for a formal solution of the eigenvalue equation
+`(A + λB) v(λ) = e(λ) v(λ)` with `A` diagonal and `e 0` separated from the
+positive levels, `supp_vk` shows `v k` is supported on the levels `≤ k`, and
+`series_agree` shows that two solutions whose `B`'s differ only off the cut
+agree in `e k` and in `v k` on the levels `≤ L` for `k ≤ L`.
 *Remaining:* the cut space has to be built as an honest finite-dimensional
 Hilbert space
 (spin networks on the block with `j ≤ L/2` on every link), `K^{(L)}` as a real

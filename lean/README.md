@@ -72,6 +72,9 @@ lake env lean YangMills/Audit.lean    # axiom audit
 | `YangMills.LevelCut` | the coefficient of `λ^k` in `(A + λB)^m` | `coefMat` |
 | | a nonzero `λ^k` coefficient connects only level `≤ k` (eq. 60) | `coefMat_level_le` |
 | | the cut at level `L` leaves every `λ^k` coefficient, `k ≤ L`, unchanged | `coefMat_trunc` |
+| | the compression `P B P` still raises the level by ≤ 1 and is `B` on the cut | `cut_spec` |
+| `YangMills.Perturb` | the perturbative level bound: `v k` lives on levels `≤ k` | `supp_vk` |
+| | the cut reproduces `e k` and `v k` on the levels `≤ L` for `k ≤ L` | `series_agree` |
 | `YangMills.Cut` (spectral facts) | `E₀` is an eigenvalue and `E₀ ≤` every eigenvalue | `ground_mem`, `ground_le` |
 | | the gap is the excess of an excited eigenvalue, `μ ≥ 0` | `gap_eq_excess`, `gap_nonneg` |
 | | `μ = 0` iff the ground state is degenerate | `gap_eq_zero_iff` |
