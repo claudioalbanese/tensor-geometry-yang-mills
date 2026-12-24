@@ -24,6 +24,7 @@ rest can be done.
 | the step lemma for a compact simple group, G₂ Casimir and floors | `YangMills.Simple` |
 | closure of the circuit algebra for SU(2) | `YangMills.Circuits` |
 | level cut as a finite matrix: `Cut`, `K(λ)`, spectrum, ground energy, gap | `YangMills.Cut` |
+| the ground energy is attained, `μ ≥ 0`, and `μ = 0` iff the ground state is degenerate | `YangMills.Cut` (`ground_mem`, `gap_nonneg`, `gap_eq_zero_iff`) |
 | the coefficient of `λ^k` in `(A + λB)^m` connects only level `≤ k` | `YangMills.LevelCut` |
 | the Casimir floors at `k = 1,2,3,4` and `C₂(adj) = h∨` for `Sp(2)`, `Sp(3)`, `SO(7)`, `F₄` | `YangMills.Floors` |
 

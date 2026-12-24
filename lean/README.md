@@ -71,6 +71,9 @@ lake env lean YangMills/Audit.lean    # axiom audit
 | | closure: `tr(AB) + tr(A(tr B · 1 − B)) = tr A · tr B` | `trace_mul_add_trace_mul_inv` |
 | `YangMills.LevelCut` | the coefficient of `λ^k` in `(A + λB)^m` | `coefMat` |
 | | a nonzero `λ^k` coefficient connects only level `≤ k` (eq. 60) | `coefMat_level_le` |
+| `YangMills.Cut` (spectral facts) | `E₀` is an eigenvalue and `E₀ ≤` every eigenvalue | `ground_mem`, `ground_le` |
+| | the gap is the excess of an excited eigenvalue, `μ ≥ 0` | `gap_eq_excess`, `gap_nonneg` |
+| | `μ = 0` iff the ground state is degenerate | `gap_eq_zero_iff` |
 | `YangMills.Floors` | `Sp(2) ≅ SO(5)`: `C₂ = p²/2 + pq/2 + q²/4 + 3p/2 + q` | `c2Sp2` |
 | | `Sp(2)` floor at `k = 1,2,3,4`: `5/4, 3, 21/4, 8` (eq. 58) | `sp2_floor_one` … `sp2_floor_four`, `sp2_adjoint` |
 | | `Sp(3)` floor at `k = 1,2,3,4`: `7/4, 4, 27/4, 10` | `c2Sp3`, `sp3_floor_one` … `sp3_floor_four`, `sp3_adjoint` |

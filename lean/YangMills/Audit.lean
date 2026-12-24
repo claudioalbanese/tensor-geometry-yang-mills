@@ -8,6 +8,7 @@ import YangMills.Grading
 import YangMills.SUn
 import YangMills.Simple
 import YangMills.Circuits
+import YangMills.Cut
 import YangMills.LevelCut
 import YangMills.Floors
 
@@ -67,6 +68,13 @@ Axiom audit of every certified declaration of the companion article
 
 /-! The level cut -/
 #print axioms YangMills.coefMat_level_le
+
+/-! The ground energy and the gap are spectral points -/
+#print axioms YangMills.Cut.ground_le
+#print axioms YangMills.Cut.ground_mem
+#print axioms YangMills.Cut.gap_nonneg
+#print axioms YangMills.Cut.gap_eq_excess
+#print axioms YangMills.Cut.gap_eq_zero_iff
 
 /-! The Casimir floors of `Sp(2)`, `Sp(3)`, `SO(7)`, `F₄` -/
 #print axioms YangMills.sp2_floor_one
