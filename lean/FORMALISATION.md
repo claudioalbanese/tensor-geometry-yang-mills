@@ -71,6 +71,7 @@ rest can be done.
 | the `sl₂` triple on binary forms: `e = X 0 * pderiv 1`, `f = X 1 * pderiv 0`, `h = X 0 * pderiv 0 - X 1 * pderiv 1`, preserving each `V_j`, with `⁅e,f⁆ = h`, `⁅h,e⁆ = 2e`, `⁅h,f⁆ = -2f` | `YangMills.Spin` (`spinE`, `spinF`, `spinH`, `spinE_mem`, `spinF_mem`, `spinH_mem`, `spinE_comm_spinF`, `spinH_comm_spinE`, `spinH_comm_spinF`) |
 | the highest-weight vector `X 0 ^ j` of `V_j`: `h`-eigenvalue `j`, killed by `e` | `YangMills.Spin` (`spinH_X0_pow`, `spinE_X0_pow`) |
 | the Casimir `J² = (1/4)h² + (1/2)(ef+fe)` acts on `V_j` by `j(j+2)/4 = d(d+2)/4` (`d = 2j`) | `YangMills.Spin` (`spinCasimir`, `spinCasimir_apply`) |
+| the weight string `f^i (X 0 ^ j) = (j.descFactorial i) • X 0 ^ (j-i) * X 1 ^ i` is a basis of `V_j` (irreducibility of the spin-`j` space with highest weight `j`) | `YangMills.Spin` (`spinWeight`, `spinWeight_eq`, `spinWeight_linearIndependent`, `spinWeight_span`, `spinWeightBasis`) |
 
 ## The layers that remain
 
@@ -115,7 +116,11 @@ dimension `j+1`, and the `sl₂` triple `spinE`, `spinF`, `spinH` acting on it
 `J² = (1/4) h² + (1/2)(ef + fe)` acts on `V_j` by `j(j+2)/4 = d(d+2)/4`
 (`d = 2j`), so the electric term `a` of the model is the Casimir on `V_j`; the
 highest-weight vector `X 0 ^ j` is an `h`-eigenvector with eigenvalue `j` killed
-by `e`.  What is formalised is
+by `e`, and the weight strings `f^i (X 0 ^ j)` (`0 ≤ i ≤ j`, with
+`f^i (X 0 ^ j) = (j.descFactorial i) • X 0 ^ (j-i) * X 1 ^ i`) are linearly
+independent and span `V_j`, so `V_j` is irreducible with highest weight `j`
+(`spinWeight`, `spinWeight_linearIndependent`, `spinWeight_span`,
+`spinWeightBasis`).  What is formalised is
 still a model with a combinatorial index set `Fin n` and a level function `lev`;
 what remains is the tensor-product recoupling (spin networks on the block with
 loops, with `j ≤ L/2` on every link), the operator `K^{(L)}(λ)` as a real

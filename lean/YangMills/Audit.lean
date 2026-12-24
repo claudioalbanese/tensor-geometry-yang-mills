@@ -264,3 +264,15 @@ Axiom audit of every certified declaration of the companion article
 #print axioms YangMills.spinH_X0_pow
 #print axioms YangMills.spinE_X0_pow
 #print axioms YangMills.spinCasimir_apply
+#print axioms YangMills.spinWeight
+#print axioms YangMills.pderiv_X0_pow
+#print axioms YangMills.pderiv_0_X1_pow
+#print axioms YangMills.spinF_X0_pow_mul_X1_pow
+#print axioms YangMills.X0_pow_mul_X1_pow_eq_monomial
+#print axioms YangMills.spinWeight_eq
+#print axioms YangMills.spinWeight_mem
+#print axioms YangMills.spinWeight_linearIndependent
+#print axioms YangMills.spinWeight_span
+#print axioms YangMills.spinWeightBasis
+#print axioms YangMills.spinWeightBasis_apply
+#print axioms YangMills.spinWeightBasis_apply_coe
