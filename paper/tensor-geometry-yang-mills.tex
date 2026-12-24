@@ -3300,7 +3300,7 @@ which the theorem rests are formalised in Lean~4 (toolchain
 \texttt{Branch}, \texttt{Variational}, \texttt{Flow} and \texttt{Spin} of the namespace
 \texttt{YangMills}.
 The finite lattice is \texttt{Basic} and the invariant-graph lemma is
-\texttt{Dressing}; \texttt{Audit} prints the axiom base of each of the $193$ audited declarations
+\texttt{Dressing}; \texttt{Audit} prints the axiom base of each of the $210$ audited declarations
 (only \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; no
 \texttt{sorry}).  Build with \texttt{lake build} and audit the axioms with
 \texttt{lake env lean} on the file \texttt{Audit.lean}.
@@ -3440,6 +3440,12 @@ the $\mathfrak{sl}_2$ triple on binary forms, $e=X_0\partial_1$, $f=X_1\partial_
   $[e,f]=h$, $[h,e]=2e$, $[h,f]=-2f$
   & \texttt{spinE}, \texttt{spinF}, \texttt{spinH},
   \texttt{spinE\_comm\_spinF}, \texttt{spinH\_comm\_spinE}, \texttt{spinH\_comm\_spinF}\\
+the highest-weight vector $X_0^j$ of the spin-$j$ space: $h$-eigenvalue $j$,
+  annihilated by the raising operator $e$
+  & \texttt{spinH\_X0\_pow}, \texttt{spinE\_X0\_pow}\\
+the quadratic Casimir $J^2=\tfrac14h^2+\tfrac12(ef+fe)$ acts on the spin-$j$ space
+  by $\tfrac{j(j+2)}{4}=\tfrac{d(d+2)}{4}$ with $d=2j$
+  & \texttt{spinCasimir}, \texttt{spinCasimir\_apply}\\
 the series is even when a sign grading exists (as at $SU(2)$): odd
   coefficients of diagonal entries and of the trace vanish, and $e_k=0$ at
   odd $k$ with $v_k$ on the sign $(-1)^ks_{i_0}$

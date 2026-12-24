@@ -135,6 +135,8 @@ lake env lean YangMills/Audit.lean    # axiom audit
 | `YangMills.Spin` | the spin-`j` space: homogeneous binary forms of degree `j`, `V_j := MvPolynomial.homogeneousSubmodule (Fin 2) K j` | `spinSpace`, `mem_spinSpace` |
 | | `dim V_j = j + 1` (via `basisRestrictSupport` and `Finset.Nat.card_antidiagonal`) | `spinSpace_finrank`, `degreeFin2Equiv` |
 | | the `sl₂` triple on binary forms: `e = X 0 * pderiv 1`, `f = X 1 * pderiv 0`, `h = X 0 * pderiv 0 - X 1 * pderiv 1`, preserving each `V_j`, with `⁅e,f⁆ = h`, `⁅h,e⁆ = 2e`, `⁅h,f⁆ = -2f` | `spinE`, `spinF`, `spinH`, `spinE_mem`, `spinF_mem`, `spinH_mem`, `spinE_comm_spinF`, `spinH_comm_spinE`, `spinH_comm_spinF` |
+| | the highest-weight vector `X 0 ^ j`: `h`-eigenvalue `j`, annihilated by `e` | `spinH_X0_pow`, `spinE_X0_pow` |
+| | the Casimir `J² = (1/4) h² + (1/2)(ef+fe)` has eigenvalue `j(j+2)/4` on `V_j` (for `p ∈ spinSpace K j`) | `spinCasimir`, `spinCasimir_apply` |
 | `YangMills.Cut` (spectral facts) | `E₀` is an eigenvalue and `E₀ ≤` every eigenvalue | `ground_mem`, `ground_le` |
 | | the gap is the excess of an excited eigenvalue, `μ ≥ 0` | `gap_eq_excess`, `gap_nonneg` |
 | | `μ = 0` iff the ground state is degenerate | `gap_eq_zero_iff` |
@@ -343,6 +345,23 @@ lake env lean YangMills/Audit.lean    # axiom audit
 'YangMills.spinE_comm_spinF' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.spinH_comm_spinE' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.spinH_comm_spinF' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinCasimir' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinD' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinE_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinF_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinH_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinD_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinH_spinH_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinE_spinF_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinF_spinE_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinD_spinD_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinCasimir_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinD_monomial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinD_spinD_monomial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinCasimir_monomial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinH_X0_pow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinE_X0_pow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinCasimir_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
 No `sorryAx`: every declaration depends only on the three standard axioms

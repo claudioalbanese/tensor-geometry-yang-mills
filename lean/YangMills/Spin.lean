@@ -233,4 +233,171 @@ theorem spinH_comm_spinF :
   rw [MvPolynomial.smul_eq_C_mul, map_ofNat]
   ring
 
+/-! ### The quadratic Casimir and highest-weight vectors -/
+
+/-- The quadratic Casimir of the `sl₂` triple: `J² = (1/4) h² + (1/2)(ef + fe)`. -/
+noncomputable def spinCasimir : Module.End K (MvPolynomial (Fin 2) K) :=
+  (4 : K)⁻¹ • (spinH * spinH) + (2 : K)⁻¹ • (spinE * spinF + spinF * spinE)
+
+/-- The Euler (total degree) operator `d = X 0 ∂/∂X 0 + X 1 ∂/∂X 1`. -/
+noncomputable def spinD : Module.End K (MvPolynomial (Fin 2) K) :=
+  LinearMap.mulLeft K (MvPolynomial.X 0) ∘ₗ
+      (MvPolynomial.pderiv (R := K) (σ := Fin 2) 0 :
+        MvPolynomial (Fin 2) K →ₗ[K] MvPolynomial (Fin 2) K)
+    + LinearMap.mulLeft K (MvPolynomial.X 1) ∘ₗ
+      (MvPolynomial.pderiv (R := K) (σ := Fin 2) 1 :
+        MvPolynomial (Fin 2) K →ₗ[K] MvPolynomial (Fin 2) K)
+
+lemma spinE_apply (p : MvPolynomial (Fin 2) K) :
+    spinE p = MvPolynomial.X 0 * MvPolynomial.pderiv 1 p := by
+  simp [spinE]
+
+lemma spinF_apply (p : MvPolynomial (Fin 2) K) :
+    spinF p = MvPolynomial.X 1 * MvPolynomial.pderiv 0 p := by
+  simp [spinF]
+
+lemma spinH_apply (p : MvPolynomial (Fin 2) K) :
+    spinH p = MvPolynomial.X 0 * MvPolynomial.pderiv 0 p
+      - MvPolynomial.X 1 * MvPolynomial.pderiv 1 p := by
+  simp [spinH]
+
+lemma spinD_apply (p : MvPolynomial (Fin 2) K) :
+    spinD p = MvPolynomial.X 0 * MvPolynomial.pderiv 0 p
+      + MvPolynomial.X 1 * MvPolynomial.pderiv 1 p := by
+  simp [spinD]
+
+lemma spinH_spinH_apply (p : MvPolynomial (Fin 2) K) :
+    spinH (spinH p) =
+      MvPolynomial.X 0 * MvPolynomial.pderiv 0 p
+      + MvPolynomial.X 1 * MvPolynomial.pderiv 1 p
+      + MvPolynomial.X 0 ^ 2 * MvPolynomial.pderiv 0 (MvPolynomial.pderiv 0 p)
+      + MvPolynomial.X 1 ^ 2 * MvPolynomial.pderiv 1 (MvPolynomial.pderiv 1 p)
+      - 2 * MvPolynomial.X 0 * MvPolynomial.X 1 *
+          MvPolynomial.pderiv 0 (MvPolynomial.pderiv 1 p) := by
+  have hcomm := pderiv_comm_poly (R := K) 1 0 p
+  simp only [spinH_apply, map_sub, MvPolynomial.pderiv_mul, MvPolynomial.pderiv_X_self,
+    MvPolynomial.pderiv_X_of_ne (by decide : (1 : Fin 2) ≠ 0),
+    MvPolynomial.pderiv_X_of_ne (by decide : (0 : Fin 2) ≠ 1), hcomm]
+  ring
+
+lemma spinE_spinF_apply (p : MvPolynomial (Fin 2) K) :
+    spinE (spinF p) = MvPolynomial.X 0 * MvPolynomial.pderiv 0 p
+      + MvPolynomial.X 0 * MvPolynomial.X 1 *
+          MvPolynomial.pderiv 0 (MvPolynomial.pderiv 1 p) := by
+  rw [spinF_apply, spinE_apply, MvPolynomial.pderiv_mul, MvPolynomial.pderiv_X_self,
+    one_mul, pderiv_comm_poly 1 0 p]
+  ring
+
+lemma spinF_spinE_apply (p : MvPolynomial (Fin 2) K) :
+    spinF (spinE p) = MvPolynomial.X 1 * MvPolynomial.pderiv 1 p
+      + MvPolynomial.X 0 * MvPolynomial.X 1 *
+          MvPolynomial.pderiv 0 (MvPolynomial.pderiv 1 p) := by
+  rw [spinE_apply, spinF_apply, MvPolynomial.pderiv_mul, MvPolynomial.pderiv_X_self,
+    one_mul]
+  ring
+
+lemma spinD_spinD_apply (p : MvPolynomial (Fin 2) K) :
+    spinD (spinD p) =
+      MvPolynomial.X 0 * MvPolynomial.pderiv 0 p
+      + MvPolynomial.X 1 * MvPolynomial.pderiv 1 p
+      + MvPolynomial.X 0 ^ 2 * MvPolynomial.pderiv 0 (MvPolynomial.pderiv 0 p)
+      + MvPolynomial.X 1 ^ 2 * MvPolynomial.pderiv 1 (MvPolynomial.pderiv 1 p)
+      + 2 * MvPolynomial.X 0 * MvPolynomial.X 1 *
+          MvPolynomial.pderiv 0 (MvPolynomial.pderiv 1 p) := by
+  have hcomm := pderiv_comm_poly (R := K) 1 0 p
+  simp only [spinD_apply, map_add, MvPolynomial.pderiv_mul, MvPolynomial.pderiv_X_self,
+    MvPolynomial.pderiv_X_of_ne (by decide : (1 : Fin 2) ≠ 0),
+    MvPolynomial.pderiv_X_of_ne (by decide : (0 : Fin 2) ≠ 1), hcomm]
+  ring
+
+lemma spinCasimir_eq [CharZero K] (p : MvPolynomial (Fin 2) K) :
+    spinCasimir p = (4 : K)⁻¹ • spinD (spinD p) + (2 : K)⁻¹ • spinD p := by
+  have h2 : (2 : K)⁻¹ = 2 * (4 : K)⁻¹ := by
+    have h4 : (4 : K) ≠ 0 := by norm_num
+    field_simp
+    ring
+  have hC2 : (MvPolynomial.C (2 : K) : MvPolynomial (Fin 2) K) = 2 := by
+    simpa using MvPolynomial.C_eq_coe_nat (σ := Fin 2) (R := K) 2
+  have hC2inv : (MvPolynomial.C ((2 : K)⁻¹) : MvPolynomial (Fin 2) K)
+      = 2 * MvPolynomial.C ((4 : K)⁻¹) := by
+    rw [h2, MvPolynomial.C_mul, hC2]
+  simp only [spinCasimir, Module.End.mul_apply, LinearMap.add_apply,
+    LinearMap.smul_apply]
+  rw [spinH_spinH_apply, spinE_spinF_apply, spinF_spinE_apply, spinD_spinD_apply,
+    spinD_apply]
+  simp only [MvPolynomial.smul_eq_C_mul]
+  rw [hC2inv]
+  ring
+
+lemma spinD_monomial (d : Fin 2 →₀ ℕ) (c : K) :
+    spinD (MvPolynomial.monomial d c) = (d.degree : K) • MvPolynomial.monomial d c := by
+  rw [spinD_apply, MvPolynomial.X_mul_pderiv_monomial, MvPolynomial.X_mul_pderiv_monomial]
+  simp only [← Nat.cast_smul_eq_nsmul (R := K)]
+  rw [degree_finsupp_fin2, Nat.cast_add, add_smul]
+
+lemma spinD_spinD_monomial (d : Fin 2 →₀ ℕ) (c : K) :
+    spinD (spinD (MvPolynomial.monomial d c)) =
+      ((d.degree : K) * (d.degree : K)) • MvPolynomial.monomial d c := by
+  rw [spinD_monomial, map_smul, spinD_monomial, smul_smul]
+
+lemma spinCasimir_monomial [CharZero K] (d : Fin 2 →₀ ℕ) (c : K) :
+    spinCasimir (MvPolynomial.monomial d c) =
+      (((d.degree : K) * ((d.degree : K) + 2)) / 4) • MvPolynomial.monomial d c := by
+  rw [spinCasimir_eq, spinD_spinD_monomial, spinD_monomial]
+  rw [smul_smul, smul_smul, ← add_smul]
+  congr 1
+  field_simp
+  ring
+
+/-- The highest-weight vector `X 0 ^ j` has `h`-eigenvalue `j`. -/
+theorem spinH_X0_pow (j : ℕ) :
+    spinH (MvPolynomial.X (R := K) 0 ^ j) = (j : K) • MvPolynomial.X (R := K) 0 ^ j := by
+  rw [spinH_apply]
+  have h1 : MvPolynomial.pderiv (R := K) (σ := Fin 2) 1
+      (MvPolynomial.X (R := K) 0 ^ j) = 0 := by
+    rw [MvPolynomial.X_pow_eq_monomial, MvPolynomial.pderiv_monomial]
+    simp
+  have h0 : MvPolynomial.X (R := K) 0 *
+      MvPolynomial.pderiv (R := K) (σ := Fin 2) 0
+        (MvPolynomial.X (R := K) 0 ^ j) =
+        (j : K) • MvPolynomial.X (R := K) 0 ^ j := by
+    rw [MvPolynomial.X_pow_eq_monomial]
+    rw [MvPolynomial.X_mul_pderiv_monomial]
+    simp only [Finsupp.single_eq_same]
+    rw [← Nat.cast_smul_eq_nsmul (R := K)]
+  rw [h1, mul_zero, sub_zero, h0]
+
+/-- The highest-weight vector `X 0 ^ j` is annihilated by `e`. -/
+theorem spinE_X0_pow (j : ℕ) : spinE (MvPolynomial.X (R := K) 0 ^ j) = 0 := by
+  rw [spinE_apply]
+  have h1 : MvPolynomial.pderiv (R := K) (σ := Fin 2) 1
+      (MvPolynomial.X (R := K) 0 ^ j) = 0 := by
+    rw [MvPolynomial.X_pow_eq_monomial, MvPolynomial.pderiv_monomial]
+    simp
+  rw [h1, mul_zero]
+
+/-- **The Casimir eigenvalue on the spin-`j` space**: `J² = j(j+2)/4` (which is `d(d+2)/4`
+with the level `d = 2j`). -/
+theorem spinCasimir_apply [CharZero K] (j : ℕ) {p : MvPolynomial (Fin 2) K}
+    (hp : p ∈ spinSpace K j) :
+    spinCasimir p = (((j : K) * ((j : K) + 2)) / 4) • p := by
+  rw [mem_spinSpace] at hp
+  conv_lhs => rw [MvPolynomial.as_sum p]
+  rw [map_sum]
+  have hterm : ∀ d ∈ p.support,
+      spinCasimir (MvPolynomial.monomial d (p.coeff d)) =
+        (((j : K) * ((j : K) + 2)) / 4) • MvPolynomial.monomial d (p.coeff d) := by
+    intro d hd
+    rw [spinCasimir_monomial]
+    have hne : p.coeff d ≠ 0 := MvPolynomial.mem_support_iff.mp hd
+    have hw := hp hne
+    have hsum : d 0 + d 1 = j := by
+      have h := hw
+      rw [Finsupp.weight_eq_sum] at h
+      simpa [Fin.sum_univ_two] using h
+    rw [degree_finsupp_fin2, hsum]
+  rw [Finset.sum_congr rfl hterm, ← Finset.smul_sum]
+  congr 1
+  exact (MvPolynomial.as_sum p).symm
+
 end YangMills

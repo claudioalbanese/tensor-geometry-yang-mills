@@ -69,6 +69,8 @@ rest can be done.
 | the spin-`j` space: homogeneous binary forms of degree `j`, `V_j := MvPolynomial.homogeneousSubmodule (Fin 2) K j`, with membership `mem_spinSpace` | `YangMills.Spin` (`spinSpace`, `mem_spinSpace`) |
 | `dim V_j = j + 1` (count of degree-`j` monomials in two variables) | `YangMills.Spin` (`spinSpace_finrank`, `degreeFin2Equiv`) |
 | the `sl₂` triple on binary forms: `e = X 0 * pderiv 1`, `f = X 1 * pderiv 0`, `h = X 0 * pderiv 0 - X 1 * pderiv 1`, preserving each `V_j`, with `⁅e,f⁆ = h`, `⁅h,e⁆ = 2e`, `⁅h,f⁆ = -2f` | `YangMills.Spin` (`spinE`, `spinF`, `spinH`, `spinE_mem`, `spinF_mem`, `spinH_mem`, `spinE_comm_spinF`, `spinH_comm_spinE`, `spinH_comm_spinF`) |
+| the highest-weight vector `X 0 ^ j` of `V_j`: `h`-eigenvalue `j`, killed by `e` | `YangMills.Spin` (`spinH_X0_pow`, `spinE_X0_pow`) |
+| the Casimir `J² = (1/4)h² + (1/2)(ef+fe)` acts on `V_j` by `j(j+2)/4 = d(d+2)/4` (`d = 2j`) | `YangMills.Spin` (`spinCasimir`, `spinCasimir_apply`) |
 
 ## The layers that remain
 
@@ -109,7 +111,11 @@ orthocomplement of `V(λ)` (via the eigenbasis expansion `quadForm_eigenbasis`).
 *Remaining:* the *geometric* cut space.  The first layer is now built in
 `YangMills.Spin`: the spin-`j` space `V_j` of binary forms of degree `j`, of
 dimension `j+1`, and the `sl₂` triple `spinE`, `spinF`, `spinH` acting on it
-(preserving every `V_j`, with the standard commutators).  What is formalised is
+(preserving every `V_j`, with the standard commutators).  The quadratic Casimir
+`J² = (1/4) h² + (1/2)(ef + fe)` acts on `V_j` by `j(j+2)/4 = d(d+2)/4`
+(`d = 2j`), so the electric term `a` of the model is the Casimir on `V_j`; the
+highest-weight vector `X 0 ^ j` is an `h`-eigenvector with eigenvalue `j` killed
+by `e`.  What is formalised is
 still a model with a combinatorial index set `Fin n` and a level function `lev`;
 what remains is the tensor-product recoupling (spin networks on the block with
 loops, with `j ≤ L/2` on every link), the operator `K^{(L)}(λ)` as a real
