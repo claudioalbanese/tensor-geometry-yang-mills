@@ -183,6 +183,13 @@ lake env lean YangMills/Audit.lean    # axiom audit
 | `YangMills.WeightSpace` | the `tensorH`-weight space `weightSpace K j k m` at weight `2m − (j+k)`, and its membership criterion `mem_weightSpace` | `weightSpace`, `mem_weightSpace` |
 | | the dimension of the weight space inside `tensorPiece j k` is the number of monomial pairs `(a,b)` with `a + b = m`, the trapezoid count `min j m + 1 − (m − k)`, and summing over the weights recovers `(j+1)(k+1)` | `finrank_weightSpace`, `card_weightPairs`, `sum_finrank_weightSpace` |
 | | the top weight `j+k` is `1`-dimensional, and the weight `j+k−2r` has multiplicity `r + 1` | `finrank_weightSpace_top`, `finrank_weightSpace_eq` |
+| `YangMills.CGKer` | each summand `range (cgMapGen j k r)` lies in the graded piece; the kernel of `tensorE` on the `r`-th summand is the line of `topVec j k r`; the highest-weight vectors of distinct summands are not proportional | `cgMapGen_mem_tensorPiece`, `ker_tensorE_range_cgMapGen`, `topVec_not_proportional` |
+| | the summands `range (cgMapGen j k r)` are **pairwise disjoint** inside `V_j ⊗ V_k` | `disjoint_range_cgMapGen` |
+| | every `tensorH`-weight of a vector in the `r`-th summand is `j+k−2r−2i` with `i ≤ j+k−2r` | `range_cgMapGen_le_weights` |
+| `YangMills.WeightProj` | the weight projection `weightProj K j k m` of the graded piece: on the monomial basis it keeps the pairs `a + b = m` | `weightProj`, `weightProj_apply_basis` |
+| | it lands in the weight space, is idempotent, and the projections sum to the identity | `tensorH_weightProj`, `weightProj_idem`, `sum_weightProj` |
+| | a vector is fixed by `weightProj` iff it is a `tensorH`-eigenvector of weight `2m − (j+k)` | `weightProj_eq_self_of_eigen`, `eigen_of_weightProj_eq_self` |
+| | the top-weight projection fixes `topVec j k r`; its rank is the monomial count; the top-weight projection of `f^i topVec r` is the identity at `i = 0` and `0` for `i > 0` | `weightProj_topVec`, `finrank_range_weightProj`, `weightProj_tensorF_pow_topVec` |
 | `YangMills.Cut` (spectral facts) | `E₀` is an eigenvalue and `E₀ ≤` every eigenvalue | `ground_mem`, `ground_le` |
 | | the gap is the excess of an excited eigenvalue, `μ ≥ 0` | `gap_eq_excess`, `gap_nonneg` |
 | | `μ = 0` iff the ground state is degenerate | `gap_eq_zero_iff` |
@@ -648,6 +655,21 @@ lake env lean YangMills/Audit.lean    # axiom audit
 'YangMills.sum_finrank_weightSpace' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.finrank_weightSpace_top' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.finrank_weightSpace_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.cgMapGen_mem_tensorPiece' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.ker_tensorE_range_cgMapGen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.topVec_not_proportional' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.disjoint_range_cgMapGen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.range_cgMapGen_le_weights' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.weightProj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.weightProj_apply_basis' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorH_weightProj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.weightProj_idem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.sum_weightProj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.weightProj_eq_self_of_eigen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.eigen_of_weightProj_eq_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.weightProj_topVec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.finrank_range_weightProj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.weightProj_tensorF_pow_topVec' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
 No `sorryAx`: every declaration depends only on the three standard axioms

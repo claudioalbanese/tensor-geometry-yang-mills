@@ -30,6 +30,8 @@ import YangMills.KerE
 import YangMills.CGStr
 import YangMills.WeightSpace
 import YangMills.PieceWeight
+import YangMills.CGKer
+import YangMills.WeightProj
 
 /-!
 # `YangMills`
@@ -68,5 +70,7 @@ Lean companion of *The mass of Yang--Mills*.
 * `YangMills.CGStr`    -- the `tensorF`-strings through `topVec j k r` and the general Clebsch-Gordan map `cgMapGen : V_{j+k-2r} → V_j ⊗ V_k` for every `r ≤ min j k`
 * `YangMills.WeightSpace` -- the `tensorH`-weight spaces of the graded piece and the weight multiplicities `r + 1` at weight `j+k-2r`
 * `YangMills.PieceWeight` -- weights on the graded piece, nilpotence of `tensorE`/`tensorF`, the highest-weight-vector theorem on `tensorPiece`
+* `YangMills.CGKer`    -- kernels of `tensorE` on the Clebsch-Gordan summands, non-proportionality of the highest-weight vectors, pairwise disjointness of the summands
+* `YangMills.WeightProj` -- the weight projections of the graded piece: monomial weight decomposition, idempotence, sum to the identity, cutting of the `tensorF`-strings
 * `YangMills.Audit`    -- `#print axioms`
 -/

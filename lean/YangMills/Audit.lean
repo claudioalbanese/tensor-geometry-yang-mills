@@ -30,6 +30,8 @@ import YangMills.KerE
 import YangMills.CGStr
 import YangMills.WeightSpace
 import YangMills.PieceWeight
+import YangMills.CGKer
+import YangMills.WeightProj
 
 /-!
 # YangMills.Audit
@@ -543,3 +545,23 @@ Axiom audit of every certified declaration of the companion article
 #print axioms YangMills.sum_finrank_weightSpace
 #print axioms YangMills.finrank_weightSpace_top
 #print axioms YangMills.finrank_weightSpace_eq
+
+/-! The kernels of `tensorE` on the general Clebsch–Gordan summands and the
+pairwise disjointness of the summands -/
+#print axioms YangMills.cgMapGen_mem_tensorPiece
+#print axioms YangMills.ker_tensorE_range_cgMapGen
+#print axioms YangMills.topVec_not_proportional
+#print axioms YangMills.disjoint_range_cgMapGen
+#print axioms YangMills.range_cgMapGen_le_weights
+
+/-! The weight projections of the graded piece -/
+#print axioms YangMills.weightProj
+#print axioms YangMills.weightProj_apply_basis
+#print axioms YangMills.tensorH_weightProj
+#print axioms YangMills.weightProj_idem
+#print axioms YangMills.sum_weightProj
+#print axioms YangMills.weightProj_eq_self_of_eigen
+#print axioms YangMills.eigen_of_weightProj_eq_self
+#print axioms YangMills.weightProj_topVec
+#print axioms YangMills.finrank_range_weightProj
+#print axioms YangMills.weightProj_tensorF_pow_topVec

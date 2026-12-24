@@ -94,6 +94,8 @@ rest can be done.
 | kernels: on the spin-`m` space `e` kills only multiples of `X 0^m`, `f` only multiples of `X 1^m`; the kernel of `tensorE` on `range (cgMap)` is the span of `X 0^j ⊗ X 0^k`, on `range (cgMap₂)` the span of `nextHigh`; `nextHigh` is not proportional to `nextHigh₂`; the kernel on the top two summands | `YangMills.KerE` (`spinE_eq_zero_iff`, `spinF_eq_zero_iff`, `ker_tensorE_range_cgMap`, `ker_tensorE_range_cgMap₂`, `nextHigh_not_proportional_nextHigh₂`, `ker_tensorE_range_cgMap_top_two`) |
 | the `tensorF`-strings through `topVec j k r` and the **general Clebsch–Gordan map** `cgMapGen : V_{j+k−2r} → V_j ⊗ V_k` for every `r ≤ min j k` (weight-string basis `f^i (topVec j k r)`, `sl₂`-equivariant in `f`, `h`, `e`, injective; `mulTensor` kills the image for `r > 0`; recovers `cgMap` and `cgMap₂` at `r = 0, 1`; range disjoint from `range (cgMap)`) | `YangMills.CGStr` (`tensorE_tensorF_pow_topVec_succ`, `tensorF_pow_topVec_eq_zero`, `tensorF_pow_topVec_ne_zero`, `linearIndependent_tensorF_topVec`, `cgMapGen`, `cgMapGen_spinWeight`, `cgMapGen_high`, `cgMapGen_spinF`, `cgMapGen_spinH`, `cgMapGen_spinE`, `cgMapGen_injective`, `mulTensor_cgMapGen`, `cgMapGen_zero`, `cgMapGen_one`, `disjoint_range_cgMap_cgMapGen`) |
 | the `tensorH`-weight spaces of the graded piece: `weightSpace K j k m`, the dimension inside `tensorPiece j k` as the number of monomial pairs `a + b = m`, the trapezoid count `min j m + 1 − (m − k)`, the sum `(j+1)(k+1)`, the top weight space of dimension `1`, and the multiplicity `r + 1` of the weight `j+k−2r` | `YangMills.WeightSpace` (`weightSpace`, `mem_weightSpace`, `finrank_weightSpace`, `card_weightPairs`, `sum_finrank_weightSpace`, `finrank_weightSpace_top`, `finrank_weightSpace_eq`) |
+| each Clebsch–Gordan summand lies in the graded piece; the kernel of `tensorE` on the `r`-th summand is the line of `topVec j k r`; highest-weight vectors of distinct summands are not proportional; the summands `range (cgMapGen j k r)` are **pairwise disjoint** inside `V_j ⊗ V_k`; every `tensorH`-weight of the `r`-th summand is `j+k−2r−2i` (`i ≤ j+k−2r`) | `YangMills.CGKer` (`cgMapGen_mem_tensorPiece`, `ker_tensorE_range_cgMapGen`, `topVec_not_proportional`, `disjoint_range_cgMapGen`, `range_cgMapGen_le_weights`) |
+| the weight projections of the graded piece: `weightProj K j k m` keeps the monomial basis pairs `a + b = m`, lands in the weight space, is idempotent, the projections sum to the identity, fixed points are the `tensorH`-eigenvectors of weight `2m − (j+k)`, the top-weight projection fixes `topVec j k r`, its rank is the monomial count, and it cuts the `tensorF`-strings (identity at `i = 0`, zero for `i > 0`) | `YangMills.WeightProj` (`weightProj`, `weightProj_apply_basis`, `tensorH_weightProj`, `weightProj_idem`, `sum_weightProj`, `weightProj_eq_self_of_eigen`, `eigen_of_weightProj_eq_self`, `weightProj_topVec`, `finrank_range_weightProj`, `weightProj_tensorF_pow_topVec`) |
 
 ## The layers that remain
 
@@ -221,16 +223,35 @@ Clebsch–Gordan map `cgMapGen : V_{j+k−2r} → V_j ⊗ V_k` for every `r ≤ 
 `min j m + 1 − (m − k)` (`card_weightPairs`), summing to `(j+1)(k+1)`
 (`sum_finrank_weightSpace`), the top weight space is `1`-dimensional
 (`finrank_weightSpace_top`), and the weight `j+k−2r` has multiplicity `r + 1`
-(`finrank_weightSpace_eq`).  What is formalised is still a model with a
-combinatorial index set `Fin n` and a level function `lev`; what remains is the
-pairwise disjointness of the summands for general `r` and the dimension count
-`∑_r (j+k−2r+1) = (j+1)(k+1)` assembling the direct sum
-`V_j ⊗ V_k = ⊕_r V_{j+k−2r}` down to `|j−k|`, the spin networks on the block
-with loops `≤ L`, the operator `K^{(L)}(λ)` as a real symmetric matrix on that
-space, and the transport of the `lev`-graded model to that space (its diagonal
-`a` and level-raising `B`).  Then `pertE_cut` reads: for `k ≤ L` the
-coefficient of `λ^k` in the ground energy of the cut equals that of the exact
-model.
+(`finrank_weightSpace_eq`).  `YangMills.CGKer` shows that the general
+summands are **pairwise disjoint**: each `range (cgMapGen j k r)` lies in
+`tensorPiece j k` (`cgMapGen_mem_tensorPiece`), the kernel of `tensorE` on the
+`r`-th summand is the line of `topVec j k r` (`ker_tensorE_range_cgMapGen`),
+the highest-weight vectors of distinct summands are not proportional
+(`topVec_not_proportional`), every `tensorH`-weight of the `r`-th summand is
+at most `j+k−2r` (`range_cgMapGen_le_weights`), and `disjoint_range_cgMapGen`
+gives `range (cgMapGen j k r) ⊓ range (cgMapGen j k s) = ⊥` for `r ≠ s`;
+since each `cgMapGen` is injective (`cgMapGen_injective`),
+`∑_r V_{j+k−2r} ⊆ V_j ⊗ V_k` is a direct sum.  `YangMills.WeightProj`
+formalises the weight projections of the graded piece: `weightProj K j k m`
+keeps the monomial basis pairs `a + b = m` (`weightProj_apply_basis`), lands
+in the weight space (`tensorH_weightProj`), is idempotent (`weightProj_idem`),
+the projections sum to the identity (`sum_weightProj`), a vector is fixed
+exactly when it is a `tensorH`-eigenvector of weight `2m − (j+k)`
+(`weightProj_eq_self_of_eigen`, `eigen_of_weightProj_eq_self`), the top-weight
+projection fixes `topVec j k r` (`weightProj_topVec`) and cuts the
+`tensorF`-strings (`weightProj_tensorF_pow_topVec`: the identity at `i = 0`
+and `0` for `i > 0`), and the rank of `weightProj` is the monomial count
+(`finrank_range_weightProj`).  What is formalised is still a model with a
+combinatorial index set `Fin n` and a level function `lev`; what remains for
+the completeness of `V_j ⊗ V_k = ⊕_r V_{j+k−2r}` is the dimension count
+`∑_r (j+k−2r+1) = (j+1)(k+1)` assembled into
+`tensorPiece j k = ⨆_r range (cgMapGen j k r)`; further remain the spin
+networks on the block with loops `≤ L`, the operator `K^{(L)}(λ)` as a real
+symmetric matrix on that space, and the transport of the `lev`-graded model
+to that space (its diagonal `a` and level-raising `B`).  Then `pertE_cut`
+reads: for `k ≤ L` the coefficient of `λ^k` in the ground energy of the cut
+equals that of the exact model.
 
 **Stage 3 — the flow (item (iii)).**
 `m(λ) = 2 μ(λ)/√λ`, the halving map, and the existence/uniqueness of `λ'`

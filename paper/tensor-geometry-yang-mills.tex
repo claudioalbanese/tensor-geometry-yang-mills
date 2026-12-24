@@ -3324,10 +3324,10 @@ which the theorem rests are formalised in Lean~4 (toolchain
 \url{d13f23b}) in the repository's \texttt{lean/} directory, in the modules
 \texttt{Grading}, \texttt{SUn}, \texttt{Simple}, \texttt{Floors},
 \texttt{Cut}, \texttt{LevelCut}, \texttt{Perturb}, \texttt{Growth},
-\texttt{Branch}, \texttt{Variational}, \texttt{Flow}, \texttt{FlowUp}, \texttt{Spin}, \texttt{CutSub}, \texttt{Tensor}, \texttt{CG}, \texttt{CGDecomp}, \texttt{CGSecond}, \texttt{CGDet}, \texttt{CGGen}, \texttt{CGThird}, \texttt{KerE}, \texttt{PieceWeight}, \texttt{CGStr} and \texttt{WeightSpace} of the namespace
+\texttt{Branch}, \texttt{Variational}, \texttt{Flow}, \texttt{FlowUp}, \texttt{Spin}, \texttt{CutSub}, \texttt{Tensor}, \texttt{CG}, \texttt{CGDecomp}, \texttt{CGSecond}, \texttt{CGDet}, \texttt{CGGen}, \texttt{CGThird}, \texttt{KerE}, \texttt{PieceWeight}, \texttt{CGStr}, \texttt{WeightSpace}, \texttt{CGKer} and \texttt{WeightProj} of the namespace
 \texttt{YangMills}.
 The finite lattice is \texttt{Basic} and the invariant-graph lemma is
-\texttt{Dressing}; \texttt{Audit} prints the axiom base of each of the $450$ audited declarations
+\texttt{Dressing}; \texttt{Audit} prints the axiom base of each of the $465$ audited declarations
 (only \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; no
 \texttt{sorry}).  Build with \texttt{lake build} and audit the axioms with
 \texttt{lake env lean} on the file \texttt{Audit.lean}.  One entry of the
@@ -3670,6 +3670,36 @@ the trapezoid count $\min(j,m)+1-(m-k)$, the sum
   \texttt{sum\_\allowbreak finrank\_\allowbreak weightSpace},
   \texttt{finrank\_\allowbreak weightSpace\_top},
   \texttt{finrank\_\allowbreak weightSpace\_eq}\\
+each Clebsch--Gordan summand lies in the graded piece; the kernel of
+  $\mathrm{tensorE}$ on the $r$-th summand is the line of
+  $\mathrm{topVec}\,j\,k\,r$; highest-weight vectors of distinct summands
+  are not proportional; and every weight of the $r$-th summand is at most
+  $j+k-2r$
+  & \texttt{cgMapGen\_\allowbreak mem\_\allowbreak tensorPiece},
+  \texttt{ker\_\allowbreak tensorE\_\allowbreak range\_\allowbreak cgMapGen},
+  \texttt{topVec\_\allowbreak not\_\allowbreak proportional},
+  \texttt{range\_\allowbreak cgMapGen\_\allowbreak le\_\allowbreak weights}\\
+the summands $\mathrm{range}(\mathrm{cgMapGen}\,j\,k\,r)$ are pairwise
+  disjoint inside $V_j\otimes V_k$
+  & \texttt{disjoint\_\allowbreak range\_\allowbreak cgMapGen}\\
+the weight projection $\mathrm{weightProj}\,K\,j\,k\,m$ of the graded
+  piece: on the monomial basis it keeps $a+b=m$; it lands in the weight
+  space, is idempotent, and the projections sum to the identity
+  & \texttt{weightProj},
+  \texttt{weightProj\_\allowbreak apply\_\allowbreak basis},
+  \texttt{tensorH\_\allowbreak weightProj},
+  \texttt{weightProj\_\allowbreak idem},
+  \texttt{sum\_\allowbreak weightProj}\\
+fixed points of $\mathrm{weightProj}$ are the $\mathrm{tensorH}$-eigenvectors
+  of weight $2m-(j+k)$; the top-weight projection fixes
+  $\mathrm{topVec}\,j\,k\,r$; its rank is the monomial count; and the
+  top-weight projection of $f^i\,\mathrm{topVec}\,j\,k\,r$ is the identity at
+  $i=0$ and $0$ for $i>0$
+  & \texttt{weightProj\_\allowbreak eq\_\allowbreak self\_\allowbreak of\_\allowbreak eigen},
+  \texttt{eigen\_\allowbreak of\_\allowbreak weightProj\_\allowbreak eq\_\allowbreak self},
+  \texttt{weightProj\_\allowbreak topVec},
+  \texttt{finrank\_\allowbreak range\_\allowbreak weightProj},
+  \texttt{weightProj\_\allowbreak tensorF\_\allowbreak pow\_\allowbreak topVec}\\
 the series is even when a sign grading exists (as at $SU(2)$): odd
   coefficients of diagonal entries and of the trace vanish, and $e_k=0$ at
   odd $k$ with $v_k$ on the sign $(-1)^ks_{i_0}$
