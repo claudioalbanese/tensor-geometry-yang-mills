@@ -1100,11 +1100,17 @@ expansion bound $\partial_\lambda^r m$ --- so \eqref{eq:gauge-flow} is solvable
 for every value that lies in the range of $m$, the step $\Delta\lambda$ is
 bounded by $|m|/\inf|\partial_\lambda m|$ on the chart, and $\lambda'$ is
 unique where $\partial_\lambda m\ne0$.  What it does not give is the range
-itself: whether $m(\lambda)\to0$ as $\lambda\to\lambda_*$ for some
-$\lambda_*\in(0,\infty]$, i.e.\ whether the flow ends at a finite coupling or
-at infinity.  That it does end --- that some such $\lambda_*$ exists --- is the
-reductio of \S\ref{sec:main}: a flow that stopped would carry a positive gap to
-$g=0$, and at $g=0$ the mass gap is trivially zero.
+itself: whether $m(\lambda)\to0$ as $\lambda\to\lambda_c$ for some
+$\lambda_c\in(0,\infty]$, i.e.\ whether the confining phase has a
+\emph{zero-gap end}, a point where the correlation length in lattice units
+diverges.  That it does is the one weak-coupling premise of \S\ref{sec:main},
+and it is a statement about the free end rather than a reductio: at $g=0$ the
+dressing transformation is available analytically and the spectrum there is
+gapless --- in $2+1$ dimensions $\mu(\lambda)\to\kappa$, so
+$m=2\mu/\sqrt\lambda\to0$.  Given it, the flow cannot stop
+(\S\ref{sec:main}).  A zero-gap end requires that the range of $m$ has no
+hole; a first-order boundary has one, and there the halving flow stops at a
+positive gap (compact QED in $3+1$).
 
 \subsection{Power counting, renormalisability, super-renormalisability}
 \label{sec:gauge-ren}
@@ -3259,15 +3265,18 @@ $\tau_\gamma=\chi_{1/2}(\operatorname{hol}_{\partial\gamma})$
 \eqref{eq:tau-circuit}, and the group-valued form of the tensor-geometry
 price \eqref{eq:cost} --- are \emph{not} premises of the theorem: the dressing
 of \S\ref{sec:gauge-anim} is built from the toggle operators, and the price
-identity is a reading of the bookkeeping, not an input to it.  What the proof
-does use is one statement about the weak-coupling end: that $m(\lambda)\to0$
-as $\lambda\to\lambda_*$ for some $\lambda_*\in(0,\infty]$, i.e.\ that the flow
-has no stopping point.  That $m$ is differentiable in $\lambda$ with bounds on
-its derivatives is a consequence of the construction: differentiating the
+identity is a reading of the bookkeeping, not an input to it.  The one premise
+concerns the \emph{weak-coupling} end: at $g=0$, that is at $\lambda=\infty$,
+the dressing transformation is available analytically and the spectrum there is
+gapless (the free theory; in $2+1$ dimensions $\mu(\lambda)\to\kappa$, so
+$m=g^2\mu=2\mu/\sqrt\lambda\to0$).  That premise --- a gapless free end reached
+analytically --- is what the next paragraph converts into the zero-gap end
+$\lambda_c$.  That $m$ is differentiable in $\lambda$ with bounds on its
+derivatives is a consequence of the construction: differentiating the
 secondary dressing transformation of \S\ref{sec:gauge-anim} --- whose expansion
 is in $\Delta\lambda$ --- produces the same class of objects, with the same
 estimates, so $\partial_\lambda m$ and its higher derivatives are bounded on
-the chart; hence, once the range of $m$ on $(\lambda_0,\lambda_*)$ is
+the chart; hence, once the range of $m$ on $(\lambda_0,\lambda_c)$ is
 $(0,m(\lambda_0)]$, the halving equation has a solution $\lambda'$, unique
 where $\partial_\lambda m\ne0$, its step obeying
 $|\Delta\lambda|\le|m(\lambda)|/\inf|\partial_\lambda m|$, and (iii) is the
@@ -3275,21 +3284,39 @@ statement that this solution lies inside the level-$n$ chart --- the hypothesis
 of the induction of \S\ref{sec:spec} on the one-step comparison
 \eqref{eq:onestep}.
 
-\paragraph{The flow cannot stop.}  The remaining statement is settled by a
-reductio.  Suppose the flow stopped: suppose that for some $\lambda_n$ there
-is no $\lambda'$ with $m(\lambda')=\tfrac12m(\lambda_n)$, i.e.\ that
-$m\ge m_*>0$ on $(\lambda_n,\infty)$.  Since $m$ is differentiable, $m$ would
-then carry a positive lower bound uniform in $\lambda$, and in particular
-$m(\lambda)\not\to0$ as $\lambda\to\infty$, that is as $g\to0$ --- the
-halving sequence of \eqref{eq:gauge-flow} would run to $g=0$ as a dressing
-transformation \emph{with a positive gap}.  That is absurd: at $g=0$ the mass
-gap is zero trivially, $m=g^2\mu$ \eqref{eq:massgap} carrying the coupling as
-a factor.  So the flow does
-not stop: there is $\lambda_*\in(0,\infty]$ with $m(\lambda)\to0$ as
-$\lambda\to\lambda_*$, the range of $m$ on $(\lambda_0,\lambda_*)$ is
-$(0,m(\lambda_0)]$, the halving equation is solvable at every level with the
-step bound above.  Nothing is therefore assumed: with (i) and (ii) as proved,
-Theorem~\ref{thm:main} stands.
+\paragraph{The flow cannot stop.}  Fix $\lambda_0$ and let $(\lambda_n)$ be any
+halving sequence from it, $m(\lambda_{n+1})=\tfrac12m(\lambda_n)$
+\eqref{eq:gauge-flow}; then $m(\lambda_n)=2^{-n}m(\lambda_0)\to0$.  Let
+$\lambda_c\in(0,\infty]$ be the supremum of the interval on which the halving
+step can be iterated from $\lambda_0$, so that $\lambda_n\in(0,\lambda_c)$ for
+every $n$.
+
+\emph{No limit point in the interior.}  A limit point $\ell\in(0,\lambda_c)$ of
+$(\lambda_n)$ would give $m(\ell)=0$ by continuity, against (ii); and $0$ is
+excluded, since $m(\lambda)\to\infty$ as $\lambda\to0^+$ ($\mu\to\mu(0)>0$
+finite and $m=2\mu/\sqrt\lambda$).  Hence $\lambda_n\to\lambda_c$: at a finite
+end, nothing stops the flow but a zero of $m$ in the limit, and
+$m(\lambda)\to0$ as $\lambda\uparrow\lambda_c$.
+
+\emph{The case $\lambda_c=\infty$.}  This is the case of a simple group in
+$2+1$, where the free end is at infinity.  Then $\lambda_n\to\infty$ and
+$m(\lambda_n)\to0$, and the halving equation is solvable at \emph{every}
+$\lambda$: given $\lambda$, choose $n$ with $\lambda_n>\lambda$ and
+$m(\lambda_n)<\tfrac12m(\lambda)$; continuity on $[\lambda,\lambda_n]$ and the
+intermediate value theorem give $\lambda'\in(\lambda,\lambda_n)$ with
+$m(\lambda')=\tfrac12m(\lambda)$.  What excludes a positive lower bound
+$m\ge m_*>0$ on $(\lambda_n,\infty)$ is the premise of the previous paragraph:
+such a bound would be a dressing transformation with a positive gap all the way
+to $g=0$, where the free spectrum is gapless.
+
+In both branches the range of $m$ on $(\lambda_0,\lambda_c)$ is
+$(0,m(\lambda_0)]$ and the halving equation is solvable at every level, with
+the step bound above.  The argument uses the intermediate value theorem and so
+needs the range of $m$ to have no hole: at a first-order boundary $m$ jumps to
+$0$ from $m_c>0$, the range misses $(0,m_c)$, and the halving equation has no
+solution there --- the flow stops at a positive gap, as it does for compact
+QED in $3+1$.  With (i) and (ii) as proved and the weak-coupling premise of
+the previous paragraph, Theorem~\ref{thm:main} follows.
 
 \paragraph{Machine verification.}  The finite and algebraic statements on
 which the theorem rests are formalised in Lean~4 (toolchain
@@ -3297,13 +3324,20 @@ which the theorem rests are formalised in Lean~4 (toolchain
 \url{d13f23b}) in the repository's \texttt{lean/} directory, in the modules
 \texttt{Grading}, \texttt{SUn}, \texttt{Simple}, \texttt{Floors},
 \texttt{Cut}, \texttt{LevelCut}, \texttt{Perturb}, \texttt{Growth},
-\texttt{Branch}, \texttt{Variational}, \texttt{Flow}, \texttt{Spin}, \texttt{CutSub}, \texttt{Tensor}, \texttt{CG} and \texttt{CGDecomp} of the namespace
+\texttt{Branch}, \texttt{Variational}, \texttt{Flow}, \texttt{Spin}, \texttt{CutSub}, \texttt{Tensor}, \texttt{CG}, \texttt{CGDecomp} and \texttt{CGSecond} of the namespace
 \texttt{YangMills}.
 The finite lattice is \texttt{Basic} and the invariant-graph lemma is
-\texttt{Dressing}; \texttt{Audit} prints the axiom base of each of the $319$ audited declarations
+\texttt{Dressing}; \texttt{Audit} prints the axiom base of each of the $340$ audited declarations
 (only \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; no
 \texttt{sorry}).  Build with \texttt{lake build} and audit the axioms with
-\texttt{lake env lean} on the file \texttt{Audit.lean}.
+\texttt{lake env lean} on the file \texttt{Audit.lean}.  One entry of the
+table below deserves a caveat: the halving lemma \texttt{exists\_halving\_point}
+of \texttt{Flow} is the intermediate value statement at the $\lambda\to0^+$
+(strong-coupling) end of $(0,\lambda_0]$, whereas the flow of (iii) moves
+$\lambda$ up and the point is sought in $(\lambda_0,\lambda_c)$; the lemma for
+that end is the same argument on $(\lambda_0,\lambda)$ with the limit at
+$\lambda\uparrow\lambda_c$ --- the weak-coupling premise above --- and is not
+formalised.  The algebraic modules are unaffected.
 {\small\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{0.95}
 \begin{longtable}{@{}p{0.56\textwidth}p{0.40\textwidth}@{}}
 \toprule
@@ -3480,6 +3514,22 @@ multiplicity-free dimension count:
   $(j+1)(k+1)=\sum_{r<\min(j,k)+1}(j+k-2r+1)$
   & \texttt{tensorPiece\_finrank\_sum},
   \texttt{tensorPiece\_finrank\_eq\_sum}\\
+the second Clebsch--Gordan summand: the $\mathfrak{sl}_2$-equivariant map
+  $V_{j+k-2}\hookrightarrow V_j\otimes V_k$ through the $\mathrm{tensorF}$-string
+  of $\mathrm{nextHigh}$ ($f$, $h$, $e$) & \texttt{cgMap\textsubscript{2}},
+  \texttt{cgMap\textsubscript{2}\_spinWeight},
+  \texttt{cgMap\textsubscript{2}\_high}, \texttt{cgMap\textsubscript{2}\_spinF},
+  \texttt{cgMap\textsubscript{2}\_spinH}, \texttt{cgMap\textsubscript{2}\_spinE}\\
+the string $\mathrm{tensorF}^m(\mathrm{nextHigh})$ is linearly independent and the
+  second map is injective
+  & \texttt{linearIndependent\_tensorF\_nextHigh},
+  \texttt{cgMap\textsubscript{2}\_injective}\\
+the second summand is disjoint from the first: $\mathrm{range}(\mathrm{cgMap}_2)$ meets
+  $\mathrm{range}(\mathrm{cgMap})$ trivially, and
+  $\dim(\mathrm{range}(\mathrm{cgMap})+\mathrm{range}(\mathrm{cgMap}_2))=(j+k+1)+(j+k-1)$
+  & \texttt{mulTensor\_cgMap\textsubscript{2}},
+  \texttt{disjoint\_range\_cgMap\_cgMap\textsubscript{2}},
+  \texttt{finrank\_range\_sup}\\
 the series is even when a sign grading exists (as at $SU(2)$): odd
   coefficients of diagonal entries and of the trace vanish, and $e_k=0$ at
   odd $k$ with $v_k$ on the sign $(-1)^ks_{i_0}$

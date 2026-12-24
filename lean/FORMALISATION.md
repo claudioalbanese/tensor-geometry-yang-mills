@@ -78,6 +78,10 @@ rest can be done.
 | the graded piece `V_j ⊗ V_k`: submodule `tensorPiece` with monomial basis `tensorMonomialBasis` and dimension `(j+1)(k+1)`, invariant under `tensorF`/`tensorE`, with `cgMap` landing in it | `YangMills.CGDecomp` (`tensorPiece`, `tensorMonomialBasis`, `tensorPiece_finrank`, `cgMap_mem_tensorPiece`) |
 | the **second highest-weight vector** `nextHigh j k` (`j, k ≥ 1`): annihilated by `tensorE`, `tensorH`-eigenvector of weight `j+k−2`, nonzero in char 0, killed by `mulTensor`, and **not in the range of `cgMap`** | `YangMills.CGDecomp` (`nextHigh`, `tensorE_nextHigh`, `tensorH_nextHigh`, `nextHigh_ne_zero`, `mulTensor_nextHigh`, `nextHigh_not_mem_range`) |
 | the multiplicity-free dimension count `(j+1)(k+1) = ∑_{r < min j k + 1} (j+k−2r+1)` and its `finrank` form | `YangMills.CGDecomp` (`tensorPiece_finrank_sum`, `tensorPiece_finrank_eq_sum`) |
+| the **second Clebsch–Gordan summand**: the `tensorF`-string through `nextHigh` is an `sl₂`-submodule isomorphic to `V_{j+k−2}`; the `h`/`e`-action and nonzero string, plus the auxiliary `spinF`/`tensorF` facts (`spinF_pow_X0_pow_mul_X1_pow`, `spinF_pow_X0_pow_mul_X1_pow_eq_zero`, `spinF_pow_X0_pow_mul_X1`, `spinF_pow_X0_pow_mul_X1_eq_zero`, `tensorF_pow_tmul`, `tensorF_pow_nextHigh_eq_zero`) | `YangMills.CGSecond` (`tensorH_tensorF_pow_nextHigh`, `tensorE_tensorF_pow_nextHigh_succ`, `tensorF_pow_nextHigh_ne_zero`) |
+| the second Clebsch–Gordan map `cgMap₂ : V_{j+k−2} → V_j ⊗ V_k` on the weight-string basis and highest-weight vector, `sl₂`-equivariant (`f`, `h`, `e`) | `YangMills.CGSecond` (`cgMap₂`, `cgMap₂_spinWeight`, `cgMap₂_high`, `cgMap₂_spinF`, `cgMap₂_spinH`, `cgMap₂_spinE`) |
+| the string is linearly independent and `cgMap₂` is injective | `YangMills.CGSecond` (`linearIndependent_tensorF_nextHigh`, `cgMap₂_injective`) |
+| `range (cgMap₂)` is disjoint from `range (cgMap)`; `mulTensor` on the string; `finrank = (j+k+1) + (j+k−1)` | `YangMills.CGSecond` (`mulTensor_tensorF_pow`, `mulTensor_cgMap₂`, `disjoint_range_cgMap_cgMap₂`, `finrank_range_sup`) |
 
 ## The layers that remain
 
@@ -149,15 +153,22 @@ killed by `mulTensor` (`mulTensor_nextHigh`), and is **not** in the range of
 `cgMap` (`nextHigh_not_mem_range`), so `range (cgMap j k)` is a proper subspace
 of the graded piece; and the multiplicity-free dimension count
 `tensorPiece_finrank_sum` / `tensorPiece_finrank_eq_sum` reads
-`(j+1)(k+1) = ∑_{r < min j k + 1} (j+k−2r+1)`.  What is formalised is
-still a model with a combinatorial index set `Fin n` and a level function `lev`;
-what remains is the full multiplicity-free decomposition
-`V_j ⊗ V_k = ⊕_r V_{j+k−2r}`, the spin networks on the block with loops `≤ L`,
-the operator `K^{(L)}(λ)` as a real
-symmetric matrix on that space, and the transport of the `lev`-graded model to
-that space (its diagonal `a` and level-raising `B`).  Then `pertE_cut` reads:
-for `k ≤ L` the coefficient of `λ^k` in the ground energy of the cut equals
-that of the exact model.
+`(j+1)(k+1) = ∑_{r < min j k + 1} (j+k−2r+1)`.  `YangMills.CGSecond` adds
+the second summand: the `tensorF`-string through `nextHigh` is an `sl₂`-submodule
+isomorphic to `V_{j+k−2}` — `cgMap₂ : V_{j+k−2} → V_j ⊗ V_k` is `sl₂`-equivariant
+(`cgMap₂_spinF`, `cgMap₂_spinH`, `cgMap₂_spinE`), the string is linearly
+independent (`linearIndependent_tensorF_nextHigh`), so `cgMap₂` is injective
+(`cgMap₂_injective`), and `range (cgMap₂)` is disjoint from `range (cgMap)`
+(`disjoint_range_cgMap_cgMap₂`), with `finrank_range_sup` giving dimension
+`(j+k+1) + (j+k−1)`.  Two summands `V_{j+k} ⊕ V_{j+k−2}` of the tensor square
+are therefore formalised.  What is formalised is still a model with a
+combinatorial index set `Fin n` and a level function `lev`; what remains is the
+full multiplicity-free decomposition `V_j ⊗ V_k = ⊕_r V_{j+k−2r}` down to
+`|j−k|`, the spin networks on the block with loops `≤ L`, the operator
+`K^{(L)}(λ)` as a real symmetric matrix on that space, and the transport of the
+`lev`-graded model to that space (its diagonal `a` and level-raising `B`).
+Then `pertE_cut` reads: for `k ≤ L` the coefficient of `λ^k` in the ground
+energy of the cut equals that of the exact model.
 
 **Stage 3 — the flow (item (iii)).**
 `m(λ) = 2 μ(λ)/√λ`, the halving map, and the existence/uniqueness of `λ'`

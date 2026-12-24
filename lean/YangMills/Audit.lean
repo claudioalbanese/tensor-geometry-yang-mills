@@ -21,6 +21,7 @@ import YangMills.CutSub
 import YangMills.Tensor
 import YangMills.CG
 import YangMills.CGDecomp
+import YangMills.CGSecond
 
 /-!
 # YangMills.Audit
@@ -385,3 +386,26 @@ Axiom audit of every certified declaration of the companion article
 #print axioms YangMills.finrank_sum_aux
 #print axioms YangMills.tensorPiece_finrank_sum
 #print axioms YangMills.tensorPiece_finrank_eq_sum
+
+/-! The second Clebsch-Gordan summand `V_{j+k-2}`: the `tensorF`-string through `nextHigh` -/
+#print axioms YangMills.tensorH_tensorF_pow_nextHigh
+#print axioms YangMills.tensorE_tensorF_pow_nextHigh_succ
+#print axioms YangMills.tensorF_pow_nextHigh_ne_zero
+#print axioms YangMills.spinF_pow_X0_pow_mul_X1_pow
+#print axioms YangMills.spinF_pow_X0_pow_mul_X1_pow_eq_zero
+#print axioms YangMills.spinF_pow_X0_pow_mul_X1
+#print axioms YangMills.spinF_pow_X0_pow_mul_X1_eq_zero
+#print axioms YangMills.tensorF_pow_tmul
+#print axioms YangMills.tensorF_pow_nextHigh_eq_zero
+#print axioms YangMills.cgMap₂
+#print axioms YangMills.cgMap₂_spinWeight
+#print axioms YangMills.cgMap₂_high
+#print axioms YangMills.cgMap₂_spinF
+#print axioms YangMills.cgMap₂_spinH
+#print axioms YangMills.cgMap₂_spinE
+#print axioms YangMills.linearIndependent_tensorF_nextHigh
+#print axioms YangMills.cgMap₂_injective
+#print axioms YangMills.mulTensor_tensorF_pow
+#print axioms YangMills.mulTensor_cgMap₂
+#print axioms YangMills.disjoint_range_cgMap_cgMap₂
+#print axioms YangMills.finrank_range_sup

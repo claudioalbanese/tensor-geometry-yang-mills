@@ -21,6 +21,7 @@ import YangMills.CutSub
 import YangMills.Tensor
 import YangMills.CG
 import YangMills.CGDecomp
+import YangMills.CGSecond
 
 /-!
 # `YangMills`
@@ -50,5 +51,6 @@ Lean companion of *The mass of Yang--Mills*.
 * `YangMills.Tensor`  -- diagonal sl2 on a tensor square; highest weight j+k
 * `YangMills.CG`     -- Clebsch-Gordan: V_{j+k} injects into V_j tensor V_k
 * `YangMills.CGDecomp` -- the graded piece `V_j ⊗ V_k`: monomial basis, dimension, the second highest weight not in the range of `cgMap`, the multiplicity-free dimension count
+* `YangMills.CGSecond` -- the second Clebsch-Gordan summand: the `tensorF`-string through `nextHigh` is an `sl₂`-submodule isomorphic to `V_{j+k-2}`, disjoint from `range (cgMap)`
 * `YangMills.Audit`    -- `#print axioms`
 -/

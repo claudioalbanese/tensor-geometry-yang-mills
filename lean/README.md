@@ -154,6 +154,11 @@ lake env lean YangMills/Audit.lean    # axiom audit
 | | `cgMap` lands in the graded piece, and the top vector `X 0 ^ j ⊗ X 0 ^ k` lies in it | `cgMap_spinWeightBasis`, `cgMap_mem_tensorPiece`, `high_mem_tensorPiece` |
 | | the **second highest-weight vector** `nextHigh j k` (`j, k ≥ 1`): annihilated by `tensorE`, weight `j+k−2`, nonzero in char 0, killed by `mulTensor`, and **not in the range of `cgMap`** | `nextHigh`, `tensorE_nextHigh`, `tensorH_nextHigh`, `nextHigh_mem_tensorPiece`, `nextHigh_ne_zero`, `mulTensor_nextHigh`, `nextHigh_not_mem_range` |
 | | the multiplicity-free dimension count `(j+1)(k+1) = ∑_{r < min j k + 1} (j+k−2r+1)` and its `finrank` form | `finrank_sum_aux`, `tensorPiece_finrank_sum`, `tensorPiece_finrank_eq_sum` |
+| `YangMills.CGSecond` | the `tensorF`-string through `nextHigh` (`j, k ≥ 1`): `tensorH`-weights `j+k−2−2m`, the `tensorE`-action `e f^{n+1} v = (n+1)(j+k−2−n) f^n v`, and nonzero vectors up to `m ≤ j+k−2` | `tensorH_tensorF_pow_nextHigh`, `tensorE_tensorF_pow_nextHigh_succ`, `tensorF_pow_nextHigh_ne_zero` |
+| | auxiliary facts on the string and on `tensorF^m` of a simple tensor, and vanishing past the top index | `spinF_pow_X0_pow_mul_X1_pow`, `spinF_pow_X0_pow_mul_X1_pow_eq_zero`, `spinF_pow_X0_pow_mul_X1`, `spinF_pow_X0_pow_mul_X1_eq_zero`, `tensorF_pow_tmul`, `tensorF_pow_nextHigh_eq_zero` |
+| | the **second Clebsch–Gordan map** `cgMap₂ : V_{j+k−2} → V_j ⊗ V_k`, sending `f^i (X 0 ^ (j+k−2))` to `f^i (nextHigh)`; its values on the weight-string basis and the highest-weight vector; `sl₂`-equivariant (`f`, `h`, `e`) | `cgMap₂`, `cgMap₂_spinWeight`, `cgMap₂_high`, `cgMap₂_spinF`, `cgMap₂_spinH`, `cgMap₂_spinE` |
+| | the string is linearly independent and the second map is **injective** | `linearIndependent_tensorF_nextHigh`, `cgMap₂_injective` |
+| | `mulTensor` on the string; the image of `cgMap₂` is **disjoint from `range (cgMap)`**, and `finrank = (j+k+1) + (j+k−1)` | `mulTensor_tensorF_pow`, `mulTensor_cgMap₂`, `disjoint_range_cgMap_cgMap₂`, `finrank_range_sup` |
 | `YangMills.Cut` (spectral facts) | `E₀` is an eigenvalue and `E₀ ≤` every eigenvalue | `ground_mem`, `ground_le` |
 | | the gap is the excess of an excited eigenvalue, `μ ≥ 0` | `gap_eq_excess`, `gap_nonneg` |
 | | `μ = 0` iff the ground state is degenerate | `gap_eq_zero_iff` |
@@ -488,6 +493,27 @@ lake env lean YangMills/Audit.lean    # axiom audit
 'YangMills.finrank_sum_aux' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.tensorPiece_finrank_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.tensorPiece_finrank_eq_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorH_tensorF_pow_nextHigh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorE_tensorF_pow_nextHigh_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorF_pow_nextHigh_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinF_pow_X0_pow_mul_X1_pow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinF_pow_X0_pow_mul_X1_pow_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinF_pow_X0_pow_mul_X1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinF_pow_X0_pow_mul_X1_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorF_pow_tmul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorF_pow_nextHigh_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.cgMap₂' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.cgMap₂_spinWeight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.cgMap₂_high' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.cgMap₂_spinF' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.cgMap₂_spinH' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.cgMap₂_spinE' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.linearIndependent_tensorF_nextHigh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.cgMap₂_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.mulTensor_tensorF_pow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.mulTensor_cgMap₂' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.disjoint_range_cgMap_cgMap₂' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.finrank_range_sup' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
 No `sorryAx`: every declaration depends only on the three standard axioms
