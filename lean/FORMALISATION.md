@@ -38,6 +38,9 @@ rest can be done.
 | the low orders `e₁ = B_{i₀i₀}`, `e₂ = -∑_{x≠i₀}B_{i₀x}B_{x i₀}/(a_x - e₀)`; `(A+λB)v = ev` at every order `k ≥ 1` | `YangMills.Perturb` (`pertE_one`, `pertV_one`, `pertE_two`, `pert_order`) |
 | the perturbative series is even when a sign grading exists: `e k = 0` at odd `k`, `v k` on the sign `(-1)^k s i₀` | `YangMills.Perturb` (`pert_sign_grading`) |
 | the coefficients are homogeneous in `B`: `B ↦ cB` scales `e k`, `v k` by `c^k` (so `B = 0` has no higher coefficients) | `YangMills.Perturb` (`pert_scale`, `pertE_smul_zero`, `pertV_smul_zero`) |
+| the eigenvalue recurrence collapses: `e (k+1) = ∑ x, B i₀ x * v k x` | `YangMills.Growth` (`pertE_step`) |
+| the Catalan majorant: if `δ ≤ |a i - e₀|` (`i ≠ i₀`) and `∑ x, |B i x| ≤ β`, then `|v k i| ≤ Cat k (β/δ)^k` and `|e k| ≤ β Cat (k-1) (β/δ)^{k-1}` | `YangMills.Growth` (`pert_bound`) |
+| the geometric form `|e k| ≤ β (4β/δ)^{k-1}` and absolute convergence of both series for `4β|λ| < δ` | `YangMills.Growth` (`pertE_bound_geom`, `pertV_bound_geom`, `summable_pertE`, `summable_pertV`) |
 | evenness of the series when a sign grading exists: odd coefficients of diagonal entries vanish | `YangMills.LevelCut` (`coefMat_parity`, `coefMat_diag_odd_zero`) |
 | the Casimir floors at `k = 1,2,3,4` and `C₂(adj) = h∨` for `Sp(2)`, `Sp(3)`, `SO(7)`, `F₄` | `YangMills.Floors` |
 
@@ -55,14 +58,21 @@ perturbative form: for a formal solution of the eigenvalue equation
 positive levels, `supp_vk` shows `v k` is supported on the levels `≤ k`, and
 `series_agree` shows that two solutions whose `B`'s differ only off the cut
 agree in `e k` and in `v k` on the levels `≤ L` for `k ≤ L`.
-*Remaining:* the cut space has to be built as an honest finite-dimensional
-Hilbert space
+*Remaining:* the formal series of `YangMills.Perturb` / `YangMills.Growth` is now
+known to converge: `pert_bound` gives the Catalan majorant
+`|v k i| ≤ Cat k (β/δ)^k`, `|e k| ≤ β Cat (k-1) (β/δ)^{k-1}` when the levels are
+separated by `δ` and the rows of `B` are bounded by `β` in `ℓ¹`, hence
+`|e k| ≤ β (4β/δ)^{k-1}` and `summable_pertE`, `summable_pertV` give absolute
+convergence for `4β|λ| < δ`.  What is still missing is the analytic transfer
+itself: the limit of the series must be shown to be the ground eigenvalue (and
+eigenvector) branch of the finite cut `K(λ)`, i.e. a Rellich-type analytic
+perturbation theorem, and then the cut space has to be built as an honest
+finite-dimensional Hilbert space
 (spin networks on the block with `j ≤ L/2` on every link), `K^{(L)}` as a real
 symmetric matrix on it, and the statement proved: for `k ≤ L` the coefficient
 of `λ^k` in the ground energy of the cut equals that of the exact model.
-Needs: finite-dimensional analytic perturbation theory (coefficients of the
-characteristic polynomial in `λ`; Mathlib has `Matrix.charpoly` but not the
-perturbative expansion), and the comparison of the two spaces.
+Mathlib has `Matrix.charpoly` but not the perturbative expansion of the roots,
+nor the Rellich theorem; so the comparison of the two spaces is still open.
 
 **Stage 3 — the flow (item (iii)).**
 `m(λ) = 2 μ(λ)/√λ`, the halving map, and the existence/uniqueness of `λ'`

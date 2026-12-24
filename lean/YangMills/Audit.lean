@@ -12,6 +12,7 @@ import YangMills.Cut
 import YangMills.LevelCut
 import YangMills.Floors
 import YangMills.Perturb
+import YangMills.Growth
 
 /-!
 # YangMills.Audit
@@ -146,3 +147,16 @@ Axiom audit of every certified declaration of the companion article
 #print axioms YangMills.pert_scale
 #print axioms YangMills.pertE_smul_zero
 #print axioms YangMills.pertV_smul_zero
+
+/-! The Catalan majorant and the convergence radius -/
+#print axioms YangMills.pertE_step
+#print axioms YangMills.catalan_split
+#print axioms YangMills.sum_Icc_one_eq_sum_range
+#print axioms YangMills.catalan_Icc
+#print axioms YangMills.catalan_le_four_pow
+#print axioms YangMills.pert_bound
+#print axioms YangMills.pertE_bound_geom
+#print axioms YangMills.pertV_bound_geom
+#print axioms YangMills.ne_of_gap
+#print axioms YangMills.summable_pertE
+#print axioms YangMills.summable_pertV

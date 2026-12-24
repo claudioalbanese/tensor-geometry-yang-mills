@@ -92,6 +92,12 @@ lake env lean YangMills/Audit.lean    # axiom audit
 | | the coefficients are homogeneous in `B`: `B ↦ cB` scales `e k`, `v k` by `c^k` | `pert_scale`, `pertE_smul_zero`, `pertV_smul_zero` |
 | | the equation `(A + λB)v = ev` holds at every order `k ≥ 1` | `pert_order` |
 | | with a sign grading (`B` flips the sign) `v k` sits on the sign `(-1)^k s i₀` and `e k = 0` at odd `k` | `pert_sign_grading` |
+| `YangMills.Growth` | the eigenvalue recurrence collapses: `e (k+1) = ∑ x, B i₀ x * v k x` | `pertE_step` |
+| | the Catalan recursion, split at its ends and reindexed | `catalan_split`, `catalan_Icc`, `sum_Icc_one_eq_sum_range` |
+| | the Catalan majorant: `|v k i| ≤ Cat k · (β/δ)^k`, `|e k| ≤ β · Cat (k-1) · (β/δ)^{k-1}` | `pert_bound` |
+| | `Cat k ≤ 4^k` | `catalan_le_four_pow` |
+| | geometric form: `|e k| ≤ β (4β/δ)^{k-1}`, `|v k i| ≤ (4β/δ)^k` | `pertE_bound_geom`, `pertV_bound_geom` |
+| | both series `∑ e k λ^k`, `∑ v k i λ^k` converge for `4 β |λ| < δ` | `summable_pertE`, `summable_pertV` |
 | `YangMills.Cut` (spectral facts) | `E₀` is an eigenvalue and `E₀ ≤` every eigenvalue | `ground_mem`, `ground_le` |
 | | the gap is the excess of an excited eigenvalue, `μ ≥ 0` | `gap_eq_excess`, `gap_nonneg` |
 | | `μ = 0` iff the ground state is degenerate | `gap_eq_zero_iff` |
@@ -214,6 +220,17 @@ lake env lean YangMills/Audit.lean    # axiom audit
 'YangMills.pert_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.pertE_smul_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.pertV_smul_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.pertE_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.catalan_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.sum_Icc_one_eq_sum_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.catalan_Icc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.catalan_le_four_pow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.pert_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.pertE_bound_geom' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.pertV_bound_geom' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.ne_of_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.summable_pertE' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.summable_pertV' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
 No `sorryAx`: every declaration depends only on the three standard axioms
