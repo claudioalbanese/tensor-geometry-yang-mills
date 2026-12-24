@@ -1,120 +1,49 @@
-# `YangMills`: Lean companion of *The mass of Yang–Mills*
+# `YangMills`: Lean 4 companion of *The Tensor Geometry of Yang–Mills*
 
-Formalisation of every Definition, Lemma, Theorem and Corollary of the
-article `mass-of-yang-mills.tex`, and of the finite and algebraic statements
-of the main theorem of `tensor-geometry-yang-mills.tex`
-(§“The main theorem”, Theorem 11.1).  Toolchain `leanprover/lean4:v4.34.1`,
-Mathlib pinned at `d13f23b723b8a846827a245b89c10fc7d3f11612` (the revision of
-`archive/lean`).
+The finite and algebraic statements on which Theorem 11.1 of the paper rests.
+Toolchain `leanprover/lean4:v4.34.1`, Mathlib pinned at
+`d13f23b723b8a846827a245b89c10fc7d3f11612`.
 
 Build:
 
 ```
-lake exe cache get      # once
-lake build              # library YangMills
-lake env lean YangMills/Audit.lean    # axiom audit
+lake exe cache get                 # once
+lake build
+lake env lean YangMills/Audit.lean # axiom audit
 ```
+
+See `FORMALISATION.md` for what is formalised and what remains.
 
 ## Module map
 
-| module | article item | declaration |
+| module | statement of the paper | declaration |
 |---|---|---|
-| `YangMills.Basic` | Def. 2.1 (torus, links, plaquettes) | `Torus`, `Link`, `Plaquette`, `linkTarget`, `linkEnds`, `plaqLinks` |
-| | Def. 2.2 (incidence, mask) | `incident`, `incidence`, `IsMask` |
-| | Def. 2.3 (toggle) | `toggle` |
-| | Lemma 2.4 (`∂P` is a mask) | `plaqLinks_isMask` |
-| | Lemma 2.5 (masks closed under `△`) | `even_incidence_symmDiff` |
-| | Cor. 2.6 (toggle preserves masks) | `isMask_toggle` |
-| `YangMills.Sectors` | Def. 2.7 (cuts, parity characters) | `cutX`, `cutY`, `parity` |
-| | Lemma 2.8 (toggle invariance) | `parity_cutX_toggle`, `parity_cutY_toggle` |
-| `YangMills.Toggle` | Def. 2.9 (toggle sign) | `toggleSign` |
-| | Def. 2.10 (sign gauge) | `signGauge` |
-| | Thm. 2.11 (sign gauge identity) | `signGauge_plaq_toggle`, `signGauge_plaq_toggleSign` |
-| | Lemma (four links) | `plaqLinks_card` |
-| `YangMills.Dressing` | Def. 2.12 (block data, Riccati map, graph) | `blockH`, `riccati`, `graphVec` |
-| | Thm. 2.13 (invariant graph) | `invariant_graph` |
-| `YangMills.Clock` | Def. 2.14 (clock operator) | `clockOp` |
-| | Def. 2.15 (clock angles, vectors) | `clockAngle`, `clockVec` |
-| | Thm. 2.16 (clock eigenvectors) | `clock_eigenvector` |
-| | Thm. 2.17 (distinct eigenvalues) | `clock_eigenvalues_distinct` |
-| | Def. 2.18 (clock gap) | `clockGap` |
-| | Thm. 2.19 (clock gap positive) | `clockGap_pos` |
-| `YangMills.CombesThomas` | Lemma (Combes--Thomas), Sec. 3.11 | `combes_thomas` |
-| | finite-dimensional helpers | `matCLM`, `diagCLM`, `resolvent_perturb`, `delta_norm_bound` |
-| `YangMills.Audit` | axiom audit | `#print axioms` |
-
-## `tensor-geometry-yang-mills.tex`: the grading and the `SU(n)` Casimir
-
-| module | statement of the note | declaration |
-|---|---|---|
-| `YangMills.Grading` | one step of `B'` moves a link by one column (eq. 47, 53) | `Step` |
+| `YangMills.Basic` | the finite lattice: torus, links, plaquettes | `Torus`, `Link`, `Plaquette`, `plaqLinks` |
+| | masks (even link sets mod 2) | `IsMask` |
+| | the plaquette toggle | `toggle` |
+| | `∂P` is a mask | `plaqLinks_isMask` |
+| | masks are closed under `△` | `even_incidence_symmDiff` |
+| | the toggle preserves masks | `isMask_toggle` |
+| `YangMills.Dressing` | the block splitting `P ⊕ Q`, Riccati map | `blockH`, `riccati`, `graphVec` |
+| | the invariant-graph lemma | `invariant_graph` |
+| `YangMills.Grading` | one step of `B'` moves a link by one level | `Step` |
 | | `N`-fold reachability | `Reach`, `reach_trans` |
-| | reachability bound: `b ≤ a + N` | `reach_le` |
-| | from the vacuum: `N` steps reach level `≤ N` | `reach_zero_le`, `reach_zero_le_of_le` |
-| `YangMills.SUn` | row lengths from the Dynkin labels | `rowLen` |
-| | the level `d(λ) = ∑ pᵢ` (eq. 53) | `level`, `boxes`, `casimir2` |
-| | `d(λ) = ℓ₁` (the number of columns) | `level_eq_firstRow` |
+| | reachability bound `b ≤ a + N` | `reach_le` |
+| | from the vacuum, `N` steps reach level `≤ N` | `reach_zero_le` |
+| `YangMills.SUn` | the level `d(λ) = ∑ pᵢ` is the first row length | `level_eq_firstRow` |
 | | `SU(2)`: `C₂ = d(d+2)/4` | `casimir2_sl2` |
-| | the arithmetic price `(2k+1)/8` (eq. 49) | `Aelec`, `su2_ramp`, `su2_ramp_sum` |
-| | `SU(3)`: `C₂ = (p²+q²+pq)/3 + p + q` | `casimir2_su3` |
-| | `C₂(3) = C₂(3̄) = 4/3`, `C₂(8) = 3`, `C₂(6) = 10/3` | `su3_casimir_values` |
-| | not monotone: `C₂(3) = C₂(3̄)`, `C₂(6) > C₂(8)` | `su3_not_monotone` |
-| | `SU(3)` floor at level `2t`: `t² + 2t` | `su3_floor_even` |
-| | `SU(3)` floor at level `2t+1`: `(3k²+1)/12 + k` | `su3_floor_odd` |
-| | `SU(4)` closed form | `casimir2_su4_form` |
-| | `SU(4)` floor at `k = 1,2,3,4`: `15/8, 4, 55/8, 10` (eq. 55) | `su4_floor_one` … `su4_floor_four` |
-| `YangMills.Simple` | the step lemma for a compact simple group: `d(λ') ≤ d(λ) + d(μ)` (eq. 56) | `step_le` |
-| | `G₂`: `C₂(p,q) = p² + pq + q²/3 + 3p + 5q/3` | `c2G2` |
-| | `C₂(14) = 4 = h∨`, `C₂(7) = 2` | `g2_casimir` |
-| | `G₂` floor at `k = 1,2,3,4`: `2, 14/3, 8, 12` (eq. 58) | `g2_floor_one` … `g2_floor_four` |
-| `YangMills.Circuits` | Cayley–Hamilton for `2 × 2`: `A (tr A · 1 − A) = det A • 1` | `mul_trace_sub_self` |
-| | closure: `tr(AB) + tr(A(tr B · 1 − B)) = tr A · tr B` | `trace_mul_add_trace_mul_inv` |
+| | the arithmetic price `(2k+1)/8` | `su2_ramp`, `su2_ramp_sum` |
+| | `SU(3)`: closed form, values, non-monotonicity | `casimir2_su3`, `su3_casimir_values`, `su3_not_monotone` |
+| | `SU(3)` floor at level `k` | `su3_floor_even`, `su3_floor_odd` |
+| | `SU(4)` floor at `k = 1,2,3,4` | `casimir2_su4_form`, `su4_floor_one` … `su4_floor_four` |
+| `YangMills.Simple` | the step lemma for a compact simple group | `step_le` |
+| | `G₂`: Casimir and floor | `c2G2`, `g2_casimir`, `g2_floor_one` … `g2_floor_four` |
+| `YangMills.Cut` | the level cut as a finite matrix: `K(λ) = A + λ B'` | `Cut`, `K` |
+| | its spectrum, ground energy, gap | `eigs`, `ground`, `gap` |
+| `YangMills.Audit` | axiom audit | `#print axioms` |
 
 ## Audit
 
-`out` of `lake env lean YangMills/Audit.lean`:
-
-```
-'YangMills.plaqLinks_isMask' depends on axioms: [propext, Classical.choice, Quot.sound]
-'YangMills.even_incidence_symmDiff' depends on axioms: [propext, Classical.choice, Quot.sound]
-'YangMills.isMask_toggle' depends on axioms: [propext, Classical.choice, Quot.sound]
-'YangMills.parity_cutX_toggle' depends on axioms: [propext, Classical.choice, Quot.sound]
-'YangMills.parity_cutY_toggle' depends on axioms: [propext, Classical.choice, Quot.sound]
-'YangMills.plaqLinks_card' depends on axioms: [propext, Classical.choice, Quot.sound]
-'YangMills.signGauge_plaq_toggle' depends on axioms: [propext, Classical.choice, Quot.sound]
-'YangMills.signGauge_plaq_toggleSign' depends on axioms: [propext, Classical.choice, Quot.sound]
-'YangMills.invariant_graph' depends on axioms: [propext, Classical.choice, Quot.sound]
-'YangMills.clock_eigenvector' depends on axioms: [propext, Classical.choice, Quot.sound]
-'YangMills.clock_eigenvalues_distinct' depends on axioms: [propext, Classical.choice, Quot.sound]
-'YangMills.clockGap_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
-'YangMills.resolvent_perturb' depends on axioms: [propext, Classical.choice, Quot.sound]
-'YangMills.delta_norm_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
-'YangMills.combes_thomas' depends on axioms: [propext, Classical.choice, Quot.sound]
-```
-
-No `sorryAx`: every declaration depends only on the three standard axioms.
-'YangMills.reach_le' depends on axioms: [propext, Quot.sound]
-'YangMills.reach_zero_le' depends on axioms: [propext, Quot.sound]
-'YangMills.reach_trans' depends on axioms: [propext]
-'YangMills.level_eq_firstRow' depends on axioms: [propext, Classical.choice, Quot.sound]
-'YangMills.casimir2_sl2' depends on axioms: [propext, Classical.choice, Quot.sound]
-'YangMills.su2_ramp' depends on axioms: [propext, Classical.choice, Quot.sound]
-'YangMills.casimir2_su3' depends on axioms: [propext, Classical.choice, Quot.sound]
-'YangMills.su3_casimir_values' depends on axioms: [propext, Classical.choice, Quot.sound]
-'YangMills.su3_not_monotone' depends on axioms: [propext, Classical.choice, Quot.sound]
-'YangMills.su3_floor_even' depends on axioms: [propext, Classical.choice, Quot.sound]
-'YangMills.su3_floor_odd' depends on axioms: [propext, Classical.choice, Quot.sound]
-'YangMills.casimir2_su4_form' depends on axioms: [propext, Classical.choice, Quot.sound]
-'YangMills.su4_floor_one' depends on axioms: [propext, Classical.choice, Quot.sound]
-'YangMills.su4_floor_two' depends on axioms: [propext, Classical.choice, Quot.sound]
-'YangMills.su4_floor_three' depends on axioms: [propext, Classical.choice, Quot.sound]
-'YangMills.su4_floor_four' depends on axioms: [propext, Classical.choice, Quot.sound]
-'YangMills.step_le' depends on axioms: [propext, Classical.choice, Quot.sound]
-'YangMills.g2_casimir' depends on axioms: [propext, Classical.choice, Quot.sound]
-'YangMills.g2_floor_one' depends on axioms: [propext, Classical.choice, Quot.sound]
-'YangMills.g2_floor_two' depends on axioms: [propext, Classical.choice, Quot.sound]
-'YangMills.g2_floor_three' depends on axioms: [propext, Classical.choice, Quot.sound]
-'YangMills.g2_floor_four' depends on axioms: [propext, Classical.choice, Quot.sound]
-'YangMills.mul_trace_sub_self' depends on axioms: [propext, Classical.choice, Quot.sound]
-'YangMills.trace_mul_add_trace_mul_inv' depends on axioms: [propext, Classical.choice, Quot.sound]
-```
+Every certified declaration depends only on `propext`, `Classical.choice`,
+`Quot.sound` — no `sorry`, no extra axioms.  The output of
+`lake env lean YangMills/Audit.lean` is in `FORMALISATION.md`.

@@ -3209,8 +3209,8 @@ for the mass gap in lattice units \eqref{eq:massgap}.
 confinement, mass gap]\label{thm:main}
 Let $G$ be a compact simple Lie group of rank $r$, $R$ an irrep of $G$ with
 highest weight $\mu$, and $d$ the level \eqref{eq:main-level}.  Then there is
-$\lambda_c>0$, independent of $h$ and of $L$, such that for all
-$0<\lambda<\lambda_c$ and all $h>0$ the following hold.
+$\lambda_c\in\R_+\cup\{\infty\}$, independent of $h$ and of $L$, such that
+for all $0<\lambda<\lambda_c$ and all $h>0$ the following hold.
 \begin{enumerate}[label=(\roman*),itemsep=2pt]
 \item (\emph{Grading: the cut is an order, not an approximation}.)  For every
 $L$ and every $k\le L$, the coefficient of $\lambda^k$ in the ground energy
@@ -3295,7 +3295,9 @@ which the theorem rests are formalised in Lean~4 (toolchain
 \url{leanprover/lean4:v4.34.1}, Mathlib pinned at the revision
 \url{d13f23b}) in the repository's \texttt{lean/} directory; the companion modules
 are \texttt{YangMills.Grading}, \texttt{YangMills.SUn},
-\texttt{YangMills.Simple} and \texttt{YangMills.Circuits}, and
+\texttt{YangMills.Simple} and \texttt{YangMills.Cut}, with
+\texttt{YangMills.Basic} (the finite lattice) and \texttt{YangMills.Dressing}
+(the invariant-graph lemma), and
 \texttt{YangMills.Audit} prints the axiom base of each declaration (only
 \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; no
 \texttt{sorry}).  Build with \texttt{lake build}, audit with
@@ -3327,10 +3329,6 @@ the step lemma for any compact simple $G$ \eqref{eq:gen-step}
 $G_2$: $C_2(14)=4=h^\vee$, $C_2(7)=2$ & \texttt{c2G2}, \texttt{g2\_casimir}\\
 $G_2$ floor at $k=1,2,3,4$: $2,\frac{14}{3},8,12$
   \eqref{eq:gen-floor} & \texttt{g2\_floor\_one} \dots\ \texttt{\_four}\\
-$2\times2$ Cayley--Hamilton: $A(\operatorname{tr}A\,\id-A)=\det A\,\id$
-  & \texttt{mul\_trace\_sub\_self}\\
-the circuit algebra closes \eqref{eq:circuit-closed}
-  & \texttt{trace\_mul\_add\_trace\_mul\_inv}\\
 \bottomrule
 \end{tabular}
 \end{center}

@@ -1,0 +1,65 @@
+# Roadmap: formalising Theorem 11.1
+
+Theorem 11.1 of `paper/tensor-geometry-yang-mills.tex` has four items:
+(i) the grading (the level-`L` cut is exact order by order),
+(ii) the mass gap (the doubly graded dressing expansion converges),
+(iii) the flow (the halving map `m(λ') = m(λ)/2`),
+(iv) the continuum limit.
+
+This file records what is formalised, what is not, and the order in which the
+rest can be done.
+
+## Done
+
+| layer | where |
+|---|---|
+| finite lattice: torus, links, plaquettes, masks, toggles | `YangMills.Basic` |
+| cut characters and their toggle invariance | `YangMills.Sectors` |
+| sign gauge of a plaquette toggle | `YangMills.Toggle` |
+| the Riccati / invariant-graph lemma | `YangMills.Dressing` |
+| one-plaquette clock spectrum and its gap | `YangMills.Clock` |
+| finite-dimensional Combes–Thomas estimate | `YangMills.CombesThomas` |
+| the one-column step, reachability `b ≤ a + N` | `YangMills.Grading` |
+| level `d = ℓ₁`, Casimir `d(d+2)/4`, ramp `(2k+1)/8`, SU(3)/SU(4) Casimir values and floors | `YangMills.SUn` |
+| the step lemma for a compact simple group, G₂ Casimir and floors | `YangMills.Simple` |
+| closure of the circuit algebra for SU(2) | `YangMills.Circuits` |
+| level cut as a finite matrix: `Cut`, `K(λ)`, spectrum, ground energy, gap | `YangMills.Cut` |
+
+## The layers that remain
+
+**Stage 2 — the cut is an order (item (i)).**
+The cut space has to be built as an honest finite-dimensional Hilbert space
+(spin networks on the block with `j ≤ L/2` on every link), `K^{(L)}` as a real
+symmetric matrix on it, and the statement proved: for `k ≤ L` the coefficient
+of `λ^k` in the ground energy of the cut equals that of the exact model.
+Needs: finite-dimensional analytic perturbation theory (coefficients of the
+characteristic polynomial in `λ`; Mathlib has `Matrix.charpoly` but not the
+perturbative expansion), and the comparison of the two spaces.
+
+**Stage 3 — the flow (item (iii)).**
+`m(λ) = 2 μ(λ)/√λ`, the halving map, and the existence/uniqueness of `λ'`
+given the derivative bounds. The derivative bounds themselves come from the
+secondary dressing transformation and are analytic inputs (Stage 4).
+
+**Stage 4 — the dressing expansion and its convergence criterion (item (ii)).**
+Needs a formal theory of animals, decorated contours and the sum over them,
+the bound `2 γ₀ η < 1`, and the identification of the sum with the resolvent
+of `K`. Nothing of this is formalised.
+
+**Stage 5 — the continuum limit (item (iv)).**
+Needs infinite-volume limits of lattice models and a notion of the continuum
+`2+1`-dimensional gauge theory. There is no such definition in Mathlib.
+
+## Status
+
+Stages 0–1 are in the repository. Stages 2–5 are not: the formal statement of
+Theorem 11.1 as a whole is not yet written, and the analytic content of the
+paper is at present carried by the text alone. The Lean code covers the finite
+statements listed in the table of §11 ("Machine verification") of the paper.
+
+## Audit
+
+`lake env lean YangMills/Audit.lean` prints, for every declaration listed
+there, `depends on axioms: [propext, Classical.choice, Quot.sound]` (for the
+three `reach_*` lemmas the list is shorter: `[propext]` / `[propext, Quot.sound]`).
+No `sorry`, no extra axioms.
