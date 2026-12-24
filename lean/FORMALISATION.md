@@ -53,6 +53,7 @@ rest can be done.
 | the cut and the branch: compression lowers the row `ℓ¹` norms and preserves symmetry; the branch of the cut `A + λ P_L B P_L` is the least eigenvalue of the cut matrix; the cut's `k`-th coefficient equals the model's, with the bound `β(4β/δ)^{k-1}` uniform in `L` | `YangMills.Branch` (`compress_row_le`, `compress_symm`, `cut_branch_is_least`, `cut_bound_uniform`) |
 | the ground energy of the branch is simple: any two nonzero eigenvectors with the series eigenvalue are proportional; an eigenpair with `|e' - e₀| ≤ δ/2` has `v' i₀ ≠ 0` | `YangMills.Branch` (`eigen_branch_simple`, `eigen_vacuum_ne`) |
 | quantitative gap at the branch: a nonzero eigenvector not proportional to the branch has energy `≥ E(λ) + 7δ/16`; the same for the cut matrix | `YangMills.Branch` (`eigen_branch_gap`, `cut_branch_gap`, `cut_branch_simple`) |
+| the cut ground energies converge to the branch: `|E_L(λ) - E(λ)| ≤ 2β|λ| r^L / (1 - r)`, `r = 4β|λ|/δ` | `YangMills.Branch` (`cut_ground_converges`) |
 | evenness of the series when a sign grading exists: odd coefficients of diagonal entries vanish | `YangMills.LevelCut` (`coefMat_parity`, `coefMat_diag_odd_zero`) |
 | the Casimir floors at `k = 1,2,3,4` and `C₂(adj) = h∨` for `Sp(2)`, `Sp(3)`, `SO(7)`, `F₄` | `YangMills.Floors` |
 

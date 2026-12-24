@@ -746,4 +746,113 @@ theorem cut_branch_simple (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ)
   eigen_branch_simple a (levProj lev L * B * levProj lev L) i0 e0 δ β ha0 hδ hgap
     hβ0 (fun i => le_trans (compress_row_le B lev L i) (hβ i)) lam hlam v w hv hw hev hew
 
+/-! ### The cut ground energies converge to the branch -/
+
+/-- **The cut ground energy converges to the branch.**  For `16 β |λ| ≤ δ` the
+cut's series eigenvalue `E_L(λ)` agrees with the branch through order `L` and
+both obey the bound `β(4β/δ)^{k-1}`, so
+`|E_L(λ) - E(λ)| ≤ 2β|λ| r^L / (1 - r)` with `r = 4β|λ|/δ ≤ 1/4`: the cut
+ground energies converge to `E(λ)`. -/
+theorem cut_ground_converges (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ)
+    (lev : Fin n → ℕ) (i0 : Fin n) (δ β : ℝ) (h0 : lev i0 = 0)
+    (hlev0 : ∀ i, lev i = 0 → i = i0) (hsep : ∀ i, 0 < lev i → a i ≠ a i0)
+    (hB : ∀ i j, B i j ≠ 0 → lev i ≤ lev j + 1) (hδ : 0 < δ)
+    (hgap : ∀ i, i ≠ i0 → δ ≤ |a i - a i0|) (hβ0 : 0 ≤ β)
+    (hβ : ∀ i, ∑ x, |B i x| ≤ β) (lam : ℝ) (hlam : 16 * β * |lam| ≤ δ) (L : ℕ) :
+    |(∑' k, pertE a (levProj lev L * B * levProj lev L) i0 (a i0) k * lam ^ k)
+        - (∑' k, pertE a B i0 (a i0) k * lam ^ k)|
+      ≤ 2 * β * |lam| * (4 * β * |lam| / δ) ^ L / (1 - 4 * β * |lam| / δ) := by
+  have hne := ne_of_gap a i0 (a i0) δ hδ hgap
+  have h0' : 0 ≤ β * |lam| := mul_nonneg hβ0 (abs_nonneg lam)
+  have h4 : 4 * β * |lam| < δ := by nlinarith
+  have hβ' : ∀ i, ∑ x, |(levProj lev L * B * levProj lev L) i x| ≤ β :=
+    fun i => le_trans (compress_row_le B lev L i) (hβ i)
+  have hE := summable_pertE a B i0 (a i0) δ β hδ hgap hβ0 hβ lam h4
+  have hEc := summable_pertE a (levProj lev L * B * levProj lev L) i0 (a i0) δ β
+    hδ hgap hβ0 hβ' lam h4
+  have hΔ : Summable (fun k => (pertE a (levProj lev L * B * levProj lev L) i0 (a i0) k
+      - pertE a B i0 (a i0) k) * lam ^ k) := by
+    refine (hEc.sub hE).congr (fun k => ?_)
+    ring
+  have hdiff : (∑' k, pertE a (levProj lev L * B * levProj lev L) i0 (a i0) k * lam ^ k)
+      - (∑' k, pertE a B i0 (a i0) k * lam ^ k)
+      = ∑' k, (pertE a (levProj lev L * B * levProj lev L) i0 (a i0) k
+          - pertE a B i0 (a i0) k) * lam ^ k := by
+    rw [← Summable.tsum_sub hEc hE]
+    exact tsum_congr (fun k => by ring)
+  rw [hdiff]
+  -- split off the first `N = L + 1` terms
+  have hsplit := hΔ.sum_add_tsum_nat_add (L + 1)
+  have hzero : (∑ k ∈ Finset.range (L + 1),
+      (pertE a (levProj lev L * B * levProj lev L) i0 (a i0) k
+        - pertE a B i0 (a i0) k) * lam ^ k) = 0 := by
+    refine Finset.sum_eq_zero (fun k hk => ?_)
+    have hkL : k ≤ L := by
+      have := Finset.mem_range.mp hk
+      omega
+    rw [pertE_cut a B lev L i0 h0 hlev0 hsep hB k hkL, sub_self, zero_mul]
+  rw [hzero, zero_add] at hsplit
+  rw [← hsplit]
+  -- the geometric majorant
+  set r := 4 * β * |lam| / δ with hr
+  have hr0 : 0 ≤ r := by rw [hr]; positivity
+  have hrle : r ≤ 1 / 4 := by rw [hr, div_le_iff₀ hδ]; nlinarith
+  have hr1 : r < 1 := by linarith
+  have hΔabs : Summable (fun k : ℕ =>
+      |(pertE a (levProj lev L * B * levProj lev L) i0 (a i0) k
+        - pertE a B i0 (a i0) k) * lam ^ k|) := hΔ.abs
+  have hgabs : Summable (fun k : ℕ =>
+      |(pertE a (levProj lev L * B * levProj lev L) i0 (a i0) (k + (L + 1))
+        - pertE a B i0 (a i0) (k + (L + 1))) * lam ^ (k + (L + 1))|) :=
+    (summable_nat_add_iff (f := fun k : ℕ =>
+      |(pertE a (levProj lev L * B * levProj lev L) i0 (a i0) k
+        - pertE a B i0 (a i0) k) * lam ^ k|) (L + 1)).mpr hΔabs
+  have hbound : ∀ k : ℕ,
+      |(pertE a (levProj lev L * B * levProj lev L) i0 (a i0) (k + (L + 1))
+        - pertE a B i0 (a i0) (k + (L + 1))) * lam ^ (k + (L + 1))|
+      ≤ 2 * β * |lam| * r ^ L * r ^ k := by
+    intro k
+    rw [abs_mul, abs_pow]
+    have h1 : |pertE a (levProj lev L * B * levProj lev L) i0 (a i0) (k + (L + 1))
+          - pertE a B i0 (a i0) (k + (L + 1))|
+        ≤ |pertE a (levProj lev L * B * levProj lev L) i0 (a i0) (k + (L + 1))|
+          + |pertE a B i0 (a i0) (k + (L + 1))| := abs_sub _ _
+    have hb1 := pertE_bound_geom a (levProj lev L * B * levProj lev L) i0 (a i0) δ β
+      hne hδ hgap hβ0 hβ' (k + (L + 1)) (by omega)
+    have hb2 := pertE_bound_geom a B i0 (a i0) δ β hne hδ hgap hβ0 hβ
+      (k + (L + 1)) (by omega)
+    have hkN : (k + (L + 1)) - 1 = k + L := by omega
+    rw [hkN] at hb1 hb2
+    have hA : |pertE a (levProj lev L * B * levProj lev L) i0 (a i0) (k + (L + 1))
+          - pertE a B i0 (a i0) (k + (L + 1))| * |lam| ^ (k + (L + 1))
+        ≤ 2 * β * (4 * β / δ) ^ (k + L) * |lam| ^ (k + (L + 1)) := by
+      calc |pertE a (levProj lev L * B * levProj lev L) i0 (a i0) (k + (L + 1))
+            - pertE a B i0 (a i0) (k + (L + 1))| * |lam| ^ (k + (L + 1))
+          ≤ (|pertE a (levProj lev L * B * levProj lev L) i0 (a i0) (k + (L + 1))|
+              + |pertE a B i0 (a i0) (k + (L + 1))|) * |lam| ^ (k + (L + 1)) :=
+            mul_le_mul_of_nonneg_right h1 (by positivity)
+        _ ≤ (β * (4 * β / δ) ^ (k + L) + β * (4 * β / δ) ^ (k + L))
+              * |lam| ^ (k + (L + 1)) := by
+            refine mul_le_mul_of_nonneg_right ?_ (by positivity)
+            linarith [hb1, hb2]
+        _ = 2 * β * (4 * β / δ) ^ (k + L) * |lam| ^ (k + (L + 1)) := by ring
+    refine le_trans hA ?_
+    have hR : 2 * β * |lam| * r ^ L * r ^ k
+        = 2 * β * (4 * β / δ) ^ (k + L) * |lam| ^ (k + (L + 1)) := by
+      have hrr : r = (4 * β / δ) * |lam| := by rw [hr]; ring
+      rw [hrr, mul_pow, mul_pow]
+      have h1 : |lam| ^ (k + (L + 1)) = |lam| * (|lam| ^ L * |lam| ^ k) := by
+        rw [show k + (L + 1) = 1 + (L + k) by omega, pow_add, pow_add, pow_one]
+      have h2 : (4 * β / δ) ^ (k + L) = (4 * β / δ) ^ L * (4 * β / δ) ^ k := by
+        rw [show k + L = L + k by omega, pow_add]
+      rw [h1, h2]
+      ring
+    rw [hR]
+  have hmain := tsum_abs_le_geom (fun k : ℕ =>
+      (pertE a (levProj lev L * B * levProj lev L) i0 (a i0) (k + (L + 1))
+        - pertE a B i0 (a i0) (k + (L + 1))) * lam ^ (k + (L + 1)))
+    (2 * β * |lam| * r ^ L) r hr0 hr1 hgabs hbound
+  refine le_trans hmain ?_
+  rw [← div_eq_mul_inv]
+
 end YangMills

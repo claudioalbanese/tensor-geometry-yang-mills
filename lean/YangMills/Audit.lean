@@ -195,3 +195,4 @@ Axiom audit of every certified declaration of the companion article
 #print axioms YangMills.eigen_branch_gap
 #print axioms YangMills.cut_branch_gap
 #print axioms YangMills.cut_branch_simple
+#print axioms YangMills.cut_ground_converges
