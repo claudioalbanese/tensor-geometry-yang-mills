@@ -145,6 +145,9 @@ lake env lean YangMills/Audit.lean    # axiom audit
 | `YangMills.Tensor` | the diagonal `sl₂` action on a tensor square of binary forms: `e ⊗ 1 + 1 ⊗ e` etc. | `tensorE`, `tensorF`, `tensorH` |
 | | it is again an `sl₂` triple: `⁅E,F⁆ = H`, `⁅H,E⁆ = 2E`, `⁅H,F⁆ = -2F` | `tensorE_comm_tensorF`, `tensorH_comm_tensorE`, `tensorH_comm_tensorF` |
 | | the highest-weight vector of the tensor square: `X 0 ^ j ⊗ X 0 ^ k` is killed by `E` and has `H`-eigenvalue `j + k` | `tensorE_high`, `tensorH_high` |
+| `YangMills.CG` | the Clebsch–Gordan map `V_{j+k} → V_j ⊗ V_k`: on the weight-string basis `f^i (X 0 ^ (j+k)) ↦ f^i (X 0 ^ j ⊗ X 0 ^ k)` | `cgMap`, `cgMap_spinWeight`, `cgMap_high` |
+| | it is `sl₂`-equivariant (`f`, `h` and `e`) | `cgMap_spinF`, `cgMap_spinH`, `cgMap_spinE` |
+| | it is **injective**: `V_{j+k}` sits inside `V_j ⊗ V_k` as an irreducible (left inverse: multiplication of polynomials) | `cgMap_injective`, `mulTensor_cgMap` |
 | `YangMills.Cut` (spectral facts) | `E₀` is an eigenvalue and `E₀ ≤` every eigenvalue | `ground_mem`, `ground_le` |
 | | the gap is the excess of an excited eigenvalue, `μ ≥ 0` | `gap_eq_excess`, `gap_nonneg` |
 | | `μ = 0` iff the ground state is degenerate | `gap_eq_zero_iff` |
@@ -400,6 +403,45 @@ lake env lean YangMills/Audit.lean    # axiom audit
 'YangMills.tensorH_comm_tensorF' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.tensorE_high' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.tensorH_high' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinF_spinWeight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinWeight_eq_zero_of_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tFL' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tFR' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorF_eq_tFL_add_tFR' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.commute_tFL_tFR' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tFL_pow_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tFR_pow_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorF_pow_X0_tmul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorF_pow_X0_tmul_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.mulTensor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.mulTensor_tmul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinF_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.mulTensor_tensorF_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.mulTensor_tensorF_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.mulTensor_tensorF_pow_X0' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinH_spinWeight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinE_spinWeight_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorH_comm_tensorF_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorE_comm_tensorF_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorH_tensorF_pow_X0' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorE_tensorF_pow_X0_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.cgMap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.cgMap_spinWeight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.cgMap_high' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinFSub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinFSub_apply_coe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinFSub_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinHSub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinHSub_apply_coe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinHSub_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinESub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinESub_apply_coe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinESub_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.cgMap_spinF' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.mulTensor_cgMap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.cgMap_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.cgMap_spinH' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.cgMap_spinE' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
 No `sorryAx`: every declaration depends only on the three standard axioms

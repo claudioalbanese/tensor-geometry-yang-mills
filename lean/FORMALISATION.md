@@ -74,6 +74,7 @@ rest can be done.
 | the weight string `f^i (X 0 ^ j) = (j.descFactorial i) • X 0 ^ (j-i) * X 1 ^ i` is a basis of `V_j` (irreducibility of the spin-`j` space with highest weight `j`) | `YangMills.Spin` (`spinWeight`, `spinWeight_eq`, `spinWeight_linearIndependent`, `spinWeight_span`, `spinWeightBasis`) |
 | the cut as an honest subspace of `Fin n → ℝ`: `v ∈ cutSub lev L ↔ ∀ i, L < lev i → v i = 0`, invariant under the compressed matrix, and the existence of an eigenvector supported in the cut | `YangMills.CutSub` (`cutSub`, `mem_cutSub`, `cutSub_invariant`, `cutSub_exists_eigenvector`) |
 | the diagonal `sl₂` action on a tensor square of binary forms (`e ⊗ 1 + 1 ⊗ e`, etc.) is again an `sl₂` triple; the highest-weight vector `X 0 ^ j ⊗ X 0 ^ k` has weight `j + k` and is killed by `E` | `YangMills.Tensor` (`tensorE`, `tensorF`, `tensorH`, `tensorE_comm_tensorF`, `tensorH_comm_tensorE`, `tensorH_comm_tensorF`, `tensorE_high`, `tensorH_high`) |
+| Clebsch–Gordan, first step: the `sl₂`-equivariant injective map `V_{j+k} → V_j ⊗ V_k` sending `f^i (X 0 ^ (j+k))` to `f^i (X 0 ^ j ⊗ X 0 ^ k)` (left inverse: the multiplication map) | `YangMills.CG` (`cgMap`, `cgMap_spinWeight`, `cgMap_spinF`, `cgMap_spinH`, `cgMap_spinE`, `cgMap_injective`, `mulTensor_cgMap`) |
 
 ## The layers that remain
 
@@ -129,10 +130,15 @@ independent and span `V_j`, so `V_j` is irreducible with highest weight `j`
 (`spinWeight`, `spinWeight_linearIndependent`, `spinWeight_span`,
 `spinWeightBasis`).  `YangMills.Tensor` builds the diagonal `sl₂` action on a tensor square
 (`e ⊗ 1 + 1 ⊗ e`, etc.), again an `sl₂` triple, with highest-weight vector
-`X 0 ^ j ⊗ X 0 ^ k` of weight `j + k`.  What is formalised is
+`X 0 ^ j ⊗ X 0 ^ k` of weight `j + k`.  `YangMills.CG` builds the top
+irreducible of the tensor square: the Clebsch–Gordan map `cgMap` sending
+`f^i (X 0 ^ (j+k))` to `f^i (X 0 ^ j ⊗ X 0 ^ k)` is `sl₂`-equivariant (`f`, `h`
+and `e`: `cgMap_spinF`, `cgMap_spinH`, `cgMap_spinE`) and injective
+(`cgMap_injective`), with the multiplication of polynomials `mulTensor` as left
+inverse (`mulTensor_cgMap`).  What is formalised is
 still a model with a combinatorial index set `Fin n` and a level function `lev`;
-what remains is the tensor-product recoupling (spin networks on the block with
-loops, with `j ≤ L/2` on every link), the operator `K^{(L)}(λ)` as a real
+what remains is the full decomposition (`V_j ⊗ V_k = ⊕_l V_l`), the spin
+networks on the block with loops `≤ L`, the operator `K^{(L)}(λ)` as a real
 symmetric matrix on that space, and the transport of the `lev`-graded model to
 that space (its diagonal `a` and level-raising `B`).  Then `pertE_cut` reads:
 for `k ≤ L` the coefficient of `λ^k` in the ground energy of the cut equals

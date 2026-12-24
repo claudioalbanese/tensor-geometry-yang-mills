@@ -19,6 +19,7 @@ import YangMills.Flow
 import YangMills.Spin
 import YangMills.CutSub
 import YangMills.Tensor
+import YangMills.CG
 
 /-!
 # YangMills.Audit
@@ -300,3 +301,44 @@ Axiom audit of every certified declaration of the companion article
 #print axioms YangMills.tensorH_comm_tensorF
 #print axioms YangMills.tensorE_high
 #print axioms YangMills.tensorH_high
+
+/-! The Clebsch-Gordan step: `V_{j+k}` injects into `V_j ⊗ V_k` -/
+#print axioms YangMills.spinF_spinWeight
+#print axioms YangMills.spinWeight_eq_zero_of_lt
+#print axioms YangMills.tFL
+#print axioms YangMills.tFR
+#print axioms YangMills.tensorF_eq_tFL_add_tFR
+#print axioms YangMills.commute_tFL_tFR
+#print axioms YangMills.tFL_pow_apply
+#print axioms YangMills.tFR_pow_apply
+#print axioms YangMills.tensorF_pow_X0_tmul
+#print axioms YangMills.tensorF_pow_X0_tmul_eq_zero
+#print axioms YangMills.mulTensor
+#print axioms YangMills.mulTensor_tmul
+#print axioms YangMills.spinF_mul
+#print axioms YangMills.mulTensor_tensorF_comp
+#print axioms YangMills.mulTensor_tensorF_apply
+#print axioms YangMills.mulTensor_tensorF_pow_X0
+#print axioms YangMills.spinH_spinWeight
+#print axioms YangMills.spinE_spinWeight_succ
+#print axioms YangMills.tensorH_comm_tensorF_apply
+#print axioms YangMills.tensorE_comm_tensorF_apply
+#print axioms YangMills.tensorH_tensorF_pow_X0
+#print axioms YangMills.tensorE_tensorF_pow_X0_succ
+#print axioms YangMills.cgMap
+#print axioms YangMills.cgMap_spinWeight
+#print axioms YangMills.cgMap_high
+#print axioms YangMills.spinFSub
+#print axioms YangMills.spinFSub_apply_coe
+#print axioms YangMills.spinFSub_eq
+#print axioms YangMills.spinHSub
+#print axioms YangMills.spinHSub_apply_coe
+#print axioms YangMills.spinHSub_eq
+#print axioms YangMills.spinESub
+#print axioms YangMills.spinESub_apply_coe
+#print axioms YangMills.spinESub_eq
+#print axioms YangMills.cgMap_spinF
+#print axioms YangMills.mulTensor_cgMap
+#print axioms YangMills.cgMap_injective
+#print axioms YangMills.cgMap_spinH
+#print axioms YangMills.cgMap_spinE
