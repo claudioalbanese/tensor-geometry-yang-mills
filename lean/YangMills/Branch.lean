@@ -540,4 +540,50 @@ theorem eigen_branch_is_least (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) �
       · have haj : e0 + δ ≤ a j := hgap j hji
         linarith [hjeq'.2, hblam]
 
+/-! ### The cut and the branch -/
+
+/-- Compression to the cut can only lower the `ℓ¹` norms of the rows. -/
+theorem compress_row_le (B : Matrix (Fin n) (Fin n) ℝ) (lev : Fin n → ℕ) (L : ℕ)
+    (i : Fin n) :
+    ∑ x, |(levProj lev L * B * levProj lev L) i x| ≤ ∑ x, |B i x| := by
+  refine Finset.sum_le_sum (fun x _ => ?_)
+  rw [cutEntry]
+  split_ifs <;> simp
+
+/-- Compression to the cut preserves symmetry. -/
+theorem compress_symm (B : Matrix (Fin n) (Fin n) ℝ) (lev : Fin n → ℕ) (L : ℕ)
+    (hsym : ∀ i j, B i j = B j i) (i j : Fin n) :
+    (levProj lev L * B * levProj lev L) i j = (levProj lev L * B * levProj lev L) j i := by
+  rw [cutEntry, cutEntry, hsym i j]
+  ring
+
+/-- **The branch of the cut is the least eigenvalue of the cut matrix.**  The
+compression `P B P` inherits both the symmetry and the row bound, so
+`eigen_branch_is_least` applies to the cut matrix `A + λ P B P`. -/
+theorem cut_branch_is_least (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ)
+    (lev : Fin n → ℕ) (L : ℕ) (i0 : Fin n) (e0 δ β : ℝ) (ha0 : a i0 = e0)
+    (hδ : 0 < δ) (hgap : ∀ i, i ≠ i0 → e0 + δ ≤ a i) (hβ0 : 0 ≤ β)
+    (hβ : ∀ i, ∑ x, |B i x| ≤ β) (lam : ℝ)
+    (hlam : 16 * β * |lam| ≤ δ) (e' : ℝ) (v' : Fin n → ℝ) (hv' : v' ≠ 0)
+    (heq' : ∀ i, a i * v' i
+        + lam * ∑ x, (levProj lev L * B * levProj lev L) i x * v' x = e' * v' i) :
+    (∑' k, pertE a (levProj lev L * B * levProj lev L) i0 e0 k * lam ^ k) ≤ e' :=
+  eigen_branch_is_least a (levProj lev L * B * levProj lev L) i0 e0 δ β ha0 hδ hgap
+    hβ0 (fun i => le_trans (compress_row_le B lev L i) (hβ i)) lam hlam e' v' hv' heq'
+
+/-- **Uniformity of the coefficient bound in the cut level.**  For `k ≤ L` the
+cut's `k`-th eigenvalue coefficient equals the model's and satisfies the same
+bound `β (4β/δ)^{k-1}`, the same constant `β` serving for every `L`. -/
+theorem cut_bound_uniform (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ)
+    (lev : Fin n → ℕ) (L : ℕ) (i0 : Fin n) (δ β : ℝ) (h0 : lev i0 = 0)
+    (hlev0 : ∀ i, lev i = 0 → i = i0) (hsep : ∀ i, 0 < lev i → a i ≠ a i0)
+    (hB : ∀ i j, B i j ≠ 0 → lev i ≤ lev j + 1) (hδ : 0 < δ)
+    (hgap : ∀ i, i ≠ i0 → δ ≤ |a i - a i0|) (hβ0 : 0 ≤ β)
+    (hβ : ∀ i, ∑ x, |B i x| ≤ β) (k : ℕ) (hk : k ≤ L) (hk1 : 1 ≤ k) :
+    |pertE a (levProj lev L * B * levProj lev L) i0 (a i0) k|
+      ≤ β * (4 * β / δ) ^ (k - 1) := by
+  rw [← pertE_cut a B lev L i0 h0 hlev0 hsep hB k hk]
+  exact pertE_bound_geom a B i0 (a i0) δ β
+    (ne_of_gap a i0 (a i0) δ hδ hgap) hδ hgap hβ0 hβ k hk1
+
 end YangMills

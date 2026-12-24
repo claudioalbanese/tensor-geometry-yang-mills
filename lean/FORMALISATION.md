@@ -50,6 +50,7 @@ rest can be done.
 | the energy of a normalised eigenpair: `|e - e₀| ≤ |λ| β t` when `|v i| ≤ t`; normalisation `|v i| ≤ 1` for `|e - e₀| ≤ δ/2`, `4β|λ| < δ`; uniqueness of the normalised eigenpair with `|e - e₀| ≤ δ/2` for `8β|λ| < δ` | `YangMills.Branch` (`eigen_energy_le`, `eigen_vec_le`, `eigen_unique`) |
 | the series eigenpair is the branch: `|E(λ) - e₀| ≤ δ/2` for `16β|λ| ≤ δ`, and the normalised series eigenpair is the only normalised eigenpair of `A + λB` with `|e' - e₀| ≤ δ/2` | `YangMills.Branch` (`pertE_near`, `eigen_unique_series`); `YangMills.Growth` (`tsum_abs_le_geom`) |
 | `|E(λ) - e₀| ≤ |λ|β`; the branch is the **lowest** eigenvalue when `e₀ = a i₀` is the bottom of the diagonal: `E(λ) ≤` the energy of every nonzero eigenvector of `A + λB` | `YangMills.Branch` (`pertE_close`, `eigen_branch_is_least`, `eigen_at_max`, `normalise_eigen`) |
+| the cut and the branch: compression lowers the row `ℓ¹` norms and preserves symmetry; the branch of the cut `A + λ P_L B P_L` is the least eigenvalue of the cut matrix; the cut's `k`-th coefficient equals the model's, with the bound `β(4β/δ)^{k-1}` uniform in `L` | `YangMills.Branch` (`compress_row_le`, `compress_symm`, `cut_branch_is_least`, `cut_bound_uniform`) |
 | evenness of the series when a sign grading exists: odd coefficients of diagonal entries vanish | `YangMills.LevelCut` (`coefMat_parity`, `coefMat_diag_odd_zero`) |
 | the Casimir floors at `k = 1,2,3,4` and `C₂(adj) = h∨` for `Sp(2)`, `Sp(3)`, `SO(7)`, `F₄` | `YangMills.Floors` |
 

@@ -111,6 +111,7 @@ lake env lean YangMills/Audit.lean    # axiom audit
 | | `|E(λ) - e₀| ≤ |λ|β` (the normalised series eigenvector has `|W i| ≤ 1`) | `pertE_close` |
 | | the branch is the lowest eigenvalue: if `e₀ = a i₀` is the bottom of the diagonal then `E(λ)` is `≤` the energy of every nonzero eigenvector of `A + λB` | `eigen_branch_is_least` |
 | | at a maximiser of `|v|` the energy is within `|λ|β` of the diagonal value; normalising an eigenvector at `i₀` | `eigen_at_max`, `normalise_eigen` |
+| | compression lowers the row `ℓ¹` norms and preserves symmetry; the branch of the cut `A + λ P_L B P_L` is the least eigenvalue of the cut matrix; the cut's `k`-th coefficient equals the model's with the bound `β (4β/δ)^{k-1}`, uniformly in `L` | `compress_row_le`, `compress_symm`, `cut_branch_is_least`, `cut_bound_uniform` |
 | | geometric comparison: `|g k| ≤ c r^k` (`r < 1`) gives `|∑' g| ≤ c (1 - r)⁻¹` | `tsum_abs_le_geom` |
 | `YangMills.Cut` (spectral facts) | `E₀` is an eigenvalue and `E₀ ≤` every eigenvalue | `ground_mem`, `ground_le` |
 | | the gap is the excess of an excited eigenvalue, `μ ≥ 0` | `gap_eq_excess`, `gap_nonneg` |
@@ -268,6 +269,10 @@ lake env lean YangMills/Audit.lean    # axiom audit
 'YangMills.normalise_eigen' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.pertE_close' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.eigen_branch_is_least' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.compress_row_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.compress_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.cut_branch_is_least' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.cut_bound_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
 No `sorryAx`: every declaration depends only on the three standard axioms
