@@ -550,4 +550,137 @@ theorem pert_order (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ) (i0 : Fi
   rw [hsplit, show j + 1 - (j + 1) = 0 by omega, pertE_zero]
   linarith
 
+/-! ### The evenness of the series when a sign grading exists -/
+
+/-- **Sign grading for the perturbative series.**  If the states carry signs
+`s` with `s i0 ≠ 0` and `B` flips the sign on its nonzero entries, then the
+constructed coefficients respect the grading: `v k` is supported on the sign
+`(-1)^k s i0`, and the eigenvalue coefficients vanish at odd order.  This is
+the `SU(2)` toggle parity (`coefMat_parity`) at the level of the formal
+eigenvalue branch. -/
+theorem pert_sign_grading (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ)
+    (i0 : Fin n) (e0 : ℝ) (hne : ∀ i, i ≠ i0 → a i ≠ e0)
+    (s : Fin n → ℝ) (hs : s i0 ≠ 0) (hB : ∀ i j, B i j ≠ 0 → s i = - s j) :
+    (∀ k i, pertV a B i0 e0 k i ≠ 0 → s i = s i0 * (-1) ^ k) ∧
+      (∀ k, Odd k → pertE a B i0 e0 k = 0) := by
+  have key : ∀ k, (∀ i, pertV a B i0 e0 k i ≠ 0 → s i = s i0 * (-1) ^ k) ∧
+      (Odd k → pertE a B i0 e0 k = 0) := by
+    intro k
+    induction k using Nat.strong_induction_on with
+    | h k ih =>
+      have hP1 : ∀ m < k, ∀ i, pertV a B i0 e0 m i ≠ 0 → s i = s i0 * (-1) ^ m :=
+        fun m hm i hi => (ih m hm).1 i hi
+      have hP2 : ∀ m < k, Odd m → pertE a B i0 e0 m = 0 :=
+        fun m hm hodd => (ih m hm).2 hodd
+      constructor
+      · -- the support of `v k`
+        intro i hvi
+        rcases Nat.eq_zero_or_pos k with hk0 | hkpos
+        · subst hk0
+          have hv0 : pertV a B i0 e0 0 i = if i = i0 then (1 : ℝ) else 0 :=
+            congrFun (pertV_zero a B i0 e0) i
+          rw [hv0] at hvi
+          have hii : i = i0 := by
+            by_contra h
+            simp [h] at hvi
+          rw [hii]
+          simp
+        · obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
+          by_cases hii : i = i0
+          · refine absurd ?_ hvi
+            rw [hii]
+            exact pertV_succ_i0 a B i0 e0 j
+          have hb : a i - e0 ≠ 0 := sub_ne_zero.mpr (hne i hii)
+          have hv0i : pertV a B i0 e0 0 i = 0 := by
+            rw [pertV_zero]
+            simp [hii]
+          have hr := pert_rec a B i0 e0 hne j i
+          set A := ∑ m ∈ Icc 1 j, pertE a B i0 e0 m * pertV a B i0 e0 (j + 1 - m) i with hA
+          set Bs := ∑ x, B i x * pertV a B i0 e0 j x with hBs
+          have hTne : A - Bs ≠ 0 := by
+            intro h0
+            have hzero : (a i - e0) * pertV a B i0 e0 (j + 1) i = 0 := by
+              rw [hr, hv0i, mul_zero, zero_add]
+              exact h0
+            rcases mul_eq_zero.mp hzero with h | h
+            · exact hb h
+            · exact hvi h
+          rcases eq_or_ne A 0 with hA0 | hA0
+          · rcases eq_or_ne Bs 0 with hB0 | hB0
+            · exact absurd (by rw [hA0, hB0, sub_zero]) hTne
+            · obtain ⟨x, -, hx⟩ := Finset.exists_ne_zero_of_sum_ne_zero hB0
+              have hBi : B i x ≠ 0 := left_ne_zero_of_mul hx
+              have hvj : pertV a B i0 e0 j x ≠ 0 := right_ne_zero_of_mul hx
+              have h1 : s x = s i0 * (-1) ^ j := hP1 j (by omega) x hvj
+              have h2 : s i = - s x := hB i x hBi
+              rw [h2, h1, pow_succ]
+              ring
+          · obtain ⟨m, hm, hmnz⟩ := Finset.exists_ne_zero_of_sum_ne_zero hA0
+            have hEm : pertE a B i0 e0 m ≠ 0 := left_ne_zero_of_mul hmnz
+            have hVm : pertV a B i0 e0 (j + 1 - m) i ≠ 0 := right_ne_zero_of_mul hmnz
+            have hm1 : 1 ≤ m := (Finset.mem_Icc.mp hm).1
+            have hm2 : m ≤ j := (Finset.mem_Icc.mp hm).2
+            have h1 : s i = s i0 * (-1) ^ (j + 1 - m) := hP1 (j + 1 - m) (by omega) i hVm
+            have hmev : Even m :=
+              Nat.not_odd_iff_even.mp (fun hodd => hEm (hP2 m (by omega) hodd))
+            have hsplit : (-1 : ℝ) ^ (j + 1) = (-1) ^ (j + 1 - m) * (-1) ^ m := by
+              rw [← pow_add]
+              congr 1
+              omega
+            rw [h1, hsplit, hmev.neg_one_pow, mul_one]
+      · -- `e k = 0` at odd `k`
+        intro hodd
+        rcases Nat.eq_zero_or_pos k with hk0 | hkpos
+        · subst hk0
+          exact absurd hodd (by simp)
+        · obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
+          have hoddj : Odd (j + 1) := hodd
+          have hsum1 : (∑ x, B i0 x * pertV a B i0 e0 j x) = 0 := by
+            refine Finset.sum_eq_zero (fun x _ => ?_)
+            by_cases hBx : B i0 x = 0
+            · rw [hBx, zero_mul]
+            · by_cases hvx : pertV a B i0 e0 j x = 0
+              · rw [hvx, mul_zero]
+              · exfalso
+                have h1 : s x = s i0 * (-1) ^ j := hP1 j (by omega) x hvx
+                have h2 : s i0 = - s x := hB i0 x hBx
+                have h2' : s i0 = - (s i0 * (-1) ^ j) := by
+                  rw [← h1, h2]
+                have hp : (-1 : ℝ) ^ (j + 1) = - ((-1) ^ j) := by rw [pow_succ]; ring
+                have h3 : s i0 * (-1) ^ (j + 1) = s i0 := by
+                  rw [hp, mul_neg, ← h2']
+                rw [hoddj.neg_one_pow] at h3
+                have h3' : s i0 * (-1) = s i0 * 1 := by rw [mul_one]; exact h3
+                have hcontra := mul_left_cancel₀ hs h3'
+                norm_num at hcontra
+          have hsum2 :
+              (∑ m ∈ Icc 1 j, pertE a B i0 e0 m * pertV a B i0 e0 (j + 1 - m) i0) = 0 := by
+            refine Finset.sum_eq_zero (fun m hm => ?_)
+            have hm1 : 1 ≤ m := (Finset.mem_Icc.mp hm).1
+            have hm2 : m ≤ j := (Finset.mem_Icc.mp hm).2
+            by_cases hEm : pertE a B i0 e0 m = 0
+            · rw [hEm, zero_mul]
+            · by_cases hVm : pertV a B i0 e0 (j + 1 - m) i0 = 0
+              · rw [hVm, mul_zero]
+              · exfalso
+                have hmev : Even m :=
+                  Nat.not_odd_iff_even.mp (fun hodd' => hEm (hP2 m (by omega) hodd'))
+                have hVp : s i0 = s i0 * (-1) ^ (j + 1 - m) :=
+                  hP1 (j + 1 - m) (by omega) i0 hVm
+                have hp1 : (-1 : ℝ) ^ (j + 1 - m) = 1 := by
+                  have h2 : s i0 * 1 = s i0 * (-1) ^ (j + 1 - m) := by
+                    rw [mul_one]
+                    exact hVp
+                  exact (mul_left_cancel₀ hs h2).symm
+                have hp2 : (-1 : ℝ) ^ m = 1 := hmev.neg_one_pow
+                have hp3 : (-1 : ℝ) ^ (j + 1) = -1 := hoddj.neg_one_pow
+                have hcomb : (-1 : ℝ) ^ (j + 1) = (-1) ^ (j + 1 - m) * (-1) ^ m := by
+                  rw [← pow_add]
+                  congr 1
+                  omega
+                rw [hcomb, hp1, hp2, one_mul] at hp3
+                norm_num at hp3
+          rw [pertE_succ, hsum1, hsum2, sub_zero]
+  exact ⟨fun k => (key k).1, fun k => (key k).2⟩
+
 end YangMills

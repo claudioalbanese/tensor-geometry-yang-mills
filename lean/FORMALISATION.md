@@ -36,6 +36,7 @@ rest can be done.
 | the formal solution exists (`pertState`, `pertV`, `pertE`) and solves the recursion (`pert_rec`) | `YangMills.Perturb` |
 | the cut computes the eigenvalue coefficients `e k` through `λ^L` | `YangMills.Perturb` (`pertE_cut`) |
 | the low orders `e₁ = B_{i₀i₀}`, `e₂ = -∑_{x≠i₀}B_{i₀x}B_{x i₀}/(a_x - e₀)`; `(A+λB)v = ev` at every order `k ≥ 1` | `YangMills.Perturb` (`pertE_one`, `pertV_one`, `pertE_two`, `pert_order`) |
+| the perturbative series is even when a sign grading exists: `e k = 0` at odd `k`, `v k` on the sign `(-1)^k s i₀` | `YangMills.Perturb` (`pert_sign_grading`) |
 | evenness of the series when a sign grading exists: odd coefficients of diagonal entries vanish | `YangMills.LevelCut` (`coefMat_parity`, `coefMat_diag_odd_zero`) |
 | the Casimir floors at `k = 1,2,3,4` and `C₂(adj) = h∨` for `Sp(2)`, `Sp(3)`, `SO(7)`, `F₄` | `YangMills.Floors` |
 

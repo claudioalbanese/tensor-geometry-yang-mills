@@ -90,6 +90,7 @@ lake env lean YangMills/Audit.lean    # axiom audit
 | | `e₁ = B_{i₀i₀}`, `v₁(i) = -B_{i i₀}/(a_i - e₀)` | `pertE_one`, `pertV_one` |
 | | `e₂ = -∑_{x≠i₀} B_{i₀x}B_{x i₀}/(a_x - e₀)` | `pertE_two` |
 | | the equation `(A + λB)v = ev` holds at every order `k ≥ 1` | `pert_order` |
+| | with a sign grading (`B` flips the sign) `v k` sits on the sign `(-1)^k s i₀` and `e k = 0` at odd `k` | `pert_sign_grading` |
 | `YangMills.Cut` (spectral facts) | `E₀` is an eigenvalue and `E₀ ≤` every eigenvalue | `ground_mem`, `ground_le` |
 | | the gap is the excess of an excited eigenvalue, `μ ≥ 0` | `gap_eq_excess`, `gap_nonneg` |
 | | `μ = 0` iff the ground state is degenerate | `gap_eq_zero_iff` |

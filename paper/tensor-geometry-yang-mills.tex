@@ -3328,9 +3328,10 @@ the first two orders: $e_1=B'_{i_0i_0}$,
   $e_2=-\sum_{x\ne i_0}B'_{i_0x}B'_{xi_0}/(a_x-e_0)$
   & \texttt{pertE\_one}, \texttt{pertV\_one}, \texttt{pertE\_two}\\
 the series is even when a sign grading exists (as at $SU(2)$): odd
-  coefficients of diagonal entries and of the trace vanish
+  coefficients of diagonal entries and of the trace vanish, and $e_k=0$ at
+  odd $k$ with $v_k$ on the sign $(-1)^ks_{i_0}$
   & \texttt{coefMat\_parity}, \texttt{coefMat\_diag\_odd\_zero},
-  \texttt{trace\_coefMat\_odd\_zero}\\
+  \texttt{trace\_coefMat\_odd\_zero}, \texttt{pert\_sign\_grading}\\
 $E_0$ is an eigenvalue, $\mu\ge0$, and $\mu=0$ exactly when the ground
   state is degenerate & \texttt{ground\_mem}, \texttt{gap\_nonneg},
   \texttt{gap\_eq\_zero\_iff}\\

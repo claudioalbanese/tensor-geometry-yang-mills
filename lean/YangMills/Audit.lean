@@ -91,6 +91,7 @@ Axiom audit of every certified declaration of the companion article
 #print axioms YangMills.pertV_one
 #print axioms YangMills.pertE_two
 #print axioms YangMills.pert_order
+#print axioms YangMills.pert_sign_grading
 
 /-! The ground energy and the gap are spectral points -/
 #print axioms YangMills.Cut.ground_le
