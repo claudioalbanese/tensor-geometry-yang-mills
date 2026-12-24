@@ -104,6 +104,9 @@ lake env lean YangMills/Audit.lean    # axiom audit
 | | quadratic-form bound: symmetric `B` with row `ℓ¹` norms `≤ β` gives `|Vᵀ B V| ≤ β ‖V‖²` | `quad_form_bound` |
 | | spectral location: `α ≤ a i ≤ α'` and `4 β |λ| < δ` give `E ∈ [α - |λ|β, α' + |λ|β]` | `tsum_eigen_mem` |
 | | the limiting eigenvector is nonzero: `|V i₀| ≥ 1/2` for `16 β |λ| ≤ δ`, hence `∑ V i² ≠ 0`; the location estimate without further hypotheses | `pertV_vacuum_ge`, `pertV_norm_ne`, `tsum_eigen_mem'` |
+| `YangMills.Branch` | the energy of a normalised eigenpair: `|e - e₀| ≤ |λ| β t` when `|v i| ≤ t` | `eigen_energy_le` |
+| | normalisation: `|e - e₀| ≤ δ/2` and `4β|λ| < δ` give `|v i| ≤ 1` | `eigen_vec_le` |
+| | uniqueness of the normalised eigenpair with `|e - e₀| ≤ δ/2` for `8β|λ| < δ` | `eigen_unique` |
 | `YangMills.Cut` (spectral facts) | `E₀` is an eigenvalue and `E₀ ≤` every eigenvalue | `ground_mem`, `ground_le` |
 | | the gap is the excess of an excited eigenvalue, `μ ≥ 0` | `gap_eq_excess`, `gap_nonneg` |
 | | `μ = 0` iff the ground state is degenerate | `gap_eq_zero_iff` |
@@ -250,6 +253,9 @@ lake env lean YangMills/Audit.lean    # axiom audit
 'YangMills.pertV_vacuum_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.pertV_norm_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.tsum_eigen_mem'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.eigen_energy_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.eigen_vec_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.eigen_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
 No `sorryAx`: every declaration depends only on the three standard axioms

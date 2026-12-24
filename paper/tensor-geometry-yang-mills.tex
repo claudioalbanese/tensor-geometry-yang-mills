@@ -3296,10 +3296,10 @@ which the theorem rests are formalised in Lean~4 (toolchain
 \url{leanprover/lean4:v4.34.1}, Mathlib pinned at the revision
 \url{d13f23b}) in the repository's \texttt{lean/} directory, in the modules
 \texttt{Grading}, \texttt{SUn}, \texttt{Simple}, \texttt{Floors},
-\texttt{Cut}, \texttt{LevelCut}, \texttt{Perturb} and \texttt{Growth} of the
-namespace \texttt{YangMills}.
+\texttt{Cut}, \texttt{LevelCut}, \texttt{Perturb}, \texttt{Growth} and
+\texttt{Branch} of the namespace \texttt{YangMills}.
 The finite lattice is \texttt{Basic} and the invariant-graph lemma is
-\texttt{Dressing}; \texttt{Audit} prints the axiom base of each of the $131$ audited declarations
+\texttt{Dressing}; \texttt{Audit} prints the axiom base of each of the $134$ audited declarations
 (only \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; no
 \texttt{sorry}).  Build with \texttt{lake build} and audit the axioms with
 \texttt{lake env lean} on the file \texttt{Audit.lean}.
@@ -3363,6 +3363,11 @@ the limiting eigenvector is nonzero: $|V_{i_0}(\lambda)|\ge\frac12$ and
   $\sum_iV_i^2\ne0$ for $16\beta|\lambda|\le\delta$, so the location estimate
   needs no further hypothesis & \texttt{pertV\_vacuum\_ge},
   \texttt{pertV\_norm\_ne}, \texttt{tsum\_eigen\_mem'}\\
+the eigenpair branch: for a normalised eigenpair ($v_{i_0}=1$),
+  $|e-e_0|\le|\lambda|\beta\,t$ where $|v_i|\le t$; if $|e-e_0|\le\delta/2$
+  and $4\beta|\lambda|<\delta$ then $|v_i|\le1$; and the normalised eigenpair
+  with $|e-e_0|\le\delta/2$ is unique for $8\beta|\lambda|<\delta$
+  & \texttt{eigen\_energy\_le}, \texttt{eigen\_vec\_le}, \texttt{eigen\_unique}\\
 the series is even when a sign grading exists (as at $SU(2)$): odd
   coefficients of diagonal entries and of the trace vanish, and $e_k=0$ at
   odd $k$ with $v_k$ on the sign $(-1)^ks_{i_0}$

@@ -47,6 +47,7 @@ rest can be done.
 | quadratic-form bound `|Vᵀ B V| ≤ β ‖V‖²` for symmetric `B` with row `ℓ¹` norms `≤ β` | `YangMills.Growth` (`quad_form_bound`) |
 | spectral location: `α ≤ a i ≤ α'` forces `E(λ) ∈ [α - |λ|β, α' + |λ|β]` for `4β|λ| < δ` | `YangMills.Growth` (`tsum_eigen_mem`) |
 | the limiting eigenvector is nonzero (`|V i₀| ≥ 1/2`, `∑ V i² ≠ 0`) for `16β|λ| ≤ δ`, and the location estimate without extra hypotheses | `YangMills.Growth` (`pertV_vacuum_ge`, `pertV_norm_ne`, `tsum_eigen_mem'`) |
+| the energy of a normalised eigenpair: `|e - e₀| ≤ |λ| β t` when `|v i| ≤ t`; normalisation `|v i| ≤ 1` for `|e - e₀| ≤ δ/2`, `4β|λ| < δ`; uniqueness of the normalised eigenpair with `|e - e₀| ≤ δ/2` for `8β|λ| < δ` | `YangMills.Branch` (`eigen_energy_le`, `eigen_vec_le`, `eigen_unique`) |
 | evenness of the series when a sign grading exists: odd coefficients of diagonal entries vanish | `YangMills.LevelCut` (`coefMat_parity`, `coefMat_diag_odd_zero`) |
 | the Casimir floors at `k = 1,2,3,4` and `C₂(adj) = h∨` for `Sp(2)`, `Sp(3)`, `SO(7)`, `F₄` | `YangMills.Floors` |
 

@@ -13,6 +13,7 @@ import YangMills.LevelCut
 import YangMills.Floors
 import YangMills.Perturb
 import YangMills.Growth
+import YangMills.Branch
 
 /-!
 # `YangMills`
@@ -34,5 +35,6 @@ Lean companion of *The mass of Yang--Mills*.
 * `YangMills.Floors`   -- the `C₂` floors of `Sp(2)`, `Sp(3)`, `SO(7)`, `F₄`
 * `YangMills.Perturb`  -- the perturbative level bound and the cut for `e_k`, `v_k`
 * `YangMills.Growth`   -- the Catalan majorant and the convergence radius
+* `YangMills.Branch`   -- bounds and uniqueness of the eigenpair in the window
 * `YangMills.Audit`    -- `#print axioms`
 -/

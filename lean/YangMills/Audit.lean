@@ -13,6 +13,7 @@ import YangMills.LevelCut
 import YangMills.Floors
 import YangMills.Perturb
 import YangMills.Growth
+import YangMills.Branch
 
 /-!
 # YangMills.Audit
@@ -173,3 +174,8 @@ Axiom audit of every certified declaration of the companion article
 #print axioms YangMills.pertV_vacuum_ge
 #print axioms YangMills.pertV_norm_ne
 #print axioms YangMills.tsum_eigen_mem'
+
+/-! The eigenpair branch: bounds and uniqueness -/
+#print axioms YangMills.eigen_energy_le
+#print axioms YangMills.eigen_vec_le
+#print axioms YangMills.eigen_unique
