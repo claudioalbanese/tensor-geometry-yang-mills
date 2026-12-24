@@ -182,3 +182,7 @@ Axiom audit of every certified declaration of the companion article
 #print axioms YangMills.eigen_unique
 #print axioms YangMills.pertE_near
 #print axioms YangMills.eigen_unique_series
+#print axioms YangMills.eigen_at_max
+#print axioms YangMills.normalise_eigen
+#print axioms YangMills.pertE_close
+#print axioms YangMills.eigen_branch_is_least

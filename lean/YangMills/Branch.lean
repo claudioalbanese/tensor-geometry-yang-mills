@@ -339,4 +339,205 @@ theorem eigen_unique_series (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ)
     hWnorm hnorm' hWeq heq' hnear he' h8
   exact ⟨huniq.1.symm, huniq.2.symm⟩
 
+/-! ### The branch is the lowest eigenvalue -/
+
+/-- At a maximiser of `|v|` the energy is within `|λ|β` of the diagonal value. -/
+theorem eigen_at_max (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ)
+    (β lam e : ℝ) (hβ : ∀ i, ∑ x, |B i x| ≤ β) (v : Fin n → ℝ) (hv : v ≠ 0)
+    (heq : ∀ i, a i * v i + lam * ∑ x, B i x * v x = e * v i)
+    (j : Fin n) (hj : ∀ i, |v i| ≤ |v j|) :
+    |a j - e| ≤ |lam| * β := by
+  have hpos : 0 < |v j| := by
+    rcases lt_or_ge 0 |v j| with h | h
+    · exact h
+    · exfalso
+      apply hv
+      funext i
+      have h1 : |v i| ≤ |v j| := hj i
+      have h2 : |v j| = 0 := le_antisymm h (abs_nonneg _)
+      rw [h2] at h1
+      exact abs_eq_zero.mp (le_antisymm h1 (abs_nonneg _))
+  have h1 : (a j - e) * v j = - (lam * ∑ x, B j x * v x) := by
+    have := heq j
+    linarith
+  have habs : |a j - e| * |v j| ≤ |lam| * β * |v j| := by
+    rw [← abs_mul, h1, abs_neg, abs_mul, mul_assoc]
+    refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg lam)
+    calc |∑ x, B j x * v x| ≤ ∑ x, |B j x * v x| := Finset.abs_sum_le_sum_abs _ _
+      _ = ∑ x, |B j x| * |v x| := Finset.sum_congr rfl (fun x _ => abs_mul _ _)
+      _ ≤ ∑ x, |B j x| * |v j| :=
+          Finset.sum_le_sum (fun x _ => mul_le_mul_of_nonneg_left (hj x) (abs_nonneg _))
+      _ = (∑ x, |B j x|) * |v j| := by rw [Finset.sum_mul]
+      _ ≤ β * |v j| := mul_le_mul_of_nonneg_right (hβ j) (abs_nonneg _)
+  exact le_of_mul_le_mul_right habs hpos
+
+/-- Normalising an eigenvector at the vacuum keeps it an eigenvector. -/
+theorem normalise_eigen (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ) (i0 : Fin n)
+    (lam e : ℝ) (v : Fin n → ℝ) (hv0 : v i0 ≠ 0)
+    (heq : ∀ i, a i * v i + lam * ∑ x, B i x * v x = e * v i) :
+    (fun i => v i / v i0) i0 = 1 ∧
+      ∀ i, a i * (v i / v i0) + lam * ∑ x, B i x * (v x / v i0) = e * (v i / v i0) := by
+  constructor
+  · simp only
+    exact div_self hv0
+  · intro i
+    have h := heq i
+    have hsumdiv : (∑ x, B i x * (v x / v i0)) = (∑ x, B i x * v x) / v i0 := by
+      rw [Finset.sum_div]
+      exact Finset.sum_congr rfl (fun x _ => by ring)
+    rw [hsumdiv]
+    field_simp
+    linarith
+
+/-- **The energy of the series is within `|λ|β` of `e₀`.**  The normalised series
+eigenvector has `|W i| ≤ 1` (`eigen_vec_le`), so `eigen_energy_le` gives
+`|E(λ) - e₀| ≤ |λ| β`. -/
+theorem pertE_close (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ) (i0 : Fin n)
+    (e0 δ β : ℝ) (ha0 : a i0 = e0) (hδ : 0 < δ) (hgap : ∀ i, i ≠ i0 → δ ≤ |a i - e0|)
+    (hβ0 : 0 ≤ β) (hβ : ∀ i, ∑ x, |B i x| ≤ β) (lam : ℝ)
+    (hlam : 16 * β * |lam| ≤ δ) :
+    |(∑' k, pertE a B i0 e0 k * lam ^ k) - e0| ≤ |lam| * β := by
+  have h0 : 0 ≤ β * |lam| := mul_nonneg hβ0 (abs_nonneg lam)
+  have h4 : 4 * β * |lam| < δ := by nlinarith
+  have hEeq : ∀ i, (∑' k, pertE a B i0 e0 k * lam ^ k)
+      * (∑' k, pertV a B i0 e0 k i * lam ^ k)
+      = a i * (∑' k, pertV a B i0 e0 k i * lam ^ k)
+        + lam * ∑ x, B i x * (∑' k, pertV a B i0 e0 k x * lam ^ k) :=
+    fun i => tsum_eigen_equation a B i0 e0 δ β ha0 hδ hgap hβ0 hβ lam h4 i
+  have hvac := pertV_vacuum_ge a B i0 e0 δ β hδ hgap hβ0 hβ lam hlam
+  have hc : (∑' k, pertV a B i0 e0 k i0 * lam ^ k) ≠ 0 := by
+    intro hz
+    rw [hz, abs_zero] at hvac
+    linarith
+  have hnear := pertE_near a B i0 e0 δ β hδ hgap hβ0 hβ lam hlam
+  have hWnorm : (fun i => (∑' k, pertV a B i0 e0 k i * lam ^ k)
+      / (∑' k, pertV a B i0 e0 k i0 * lam ^ k)) i0 = 1 := by
+    simp only
+    exact div_self hc
+  have hWeq : ∀ i, a i * ((∑' k, pertV a B i0 e0 k i * lam ^ k)
+        / (∑' k, pertV a B i0 e0 k i0 * lam ^ k))
+      + lam * ∑ x, B i x * ((∑' k, pertV a B i0 e0 k x * lam ^ k)
+        / (∑' k, pertV a B i0 e0 k i0 * lam ^ k))
+      = (∑' k, pertE a B i0 e0 k * lam ^ k)
+        * ((∑' k, pertV a B i0 e0 k i * lam ^ k)
+          / (∑' k, pertV a B i0 e0 k i0 * lam ^ k)) := by
+    intro i
+    have h := hEeq i
+    have hsumdiv : (∑ x, B i x * ((∑' k, pertV a B i0 e0 k x * lam ^ k)
+        / (∑' k, pertV a B i0 e0 k i0 * lam ^ k)))
+        = (∑ x, B i x * (∑' k, pertV a B i0 e0 k x * lam ^ k))
+          / (∑' k, pertV a B i0 e0 k i0 * lam ^ k) := by
+      rw [Finset.sum_div]
+      exact Finset.sum_congr rfl (fun x _ => by ring)
+    rw [hsumdiv]
+    field_simp
+    linarith
+  have hW1 : ∀ i, |(fun i => (∑' k, pertV a B i0 e0 k i * lam ^ k)
+      / (∑' k, pertV a B i0 e0 k i0 * lam ^ k)) i| ≤ 1 :=
+    eigen_vec_le a B i0 e0 δ β lam (∑' k, pertE a B i0 e0 k * lam ^ k) ha0 hδ hgap hβ
+      (fun i => (∑' k, pertV a B i0 e0 k i * lam ^ k)
+        / (∑' k, pertV a B i0 e0 k i0 * lam ^ k)) hWnorm hWeq hnear (by nlinarith)
+  have := eigen_energy_le a B i0 e0 β lam (∑' k, pertE a B i0 e0 k * lam ^ k) 1 ha0 hβ
+    _ hWnorm hWeq hW1 le_rfl
+  simpa using this
+
+/-- **The branch is the lowest eigenvalue.**  If the vacuum level `e₀ = a i₀` is
+the bottom of the diagonal (`e₀ + δ ≤ a i` for `i ≠ i₀`) and `B` is symmetric
+with row `ℓ¹` norms at most `β`, then for `16 β |λ| ≤ δ` the series eigenvalue
+`E(λ)` is at most the energy of every nonzero eigenvector of `A + λ B`. -/
+theorem eigen_branch_is_least (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ) (i0 : Fin n)
+    (e0 δ β : ℝ) (ha0 : a i0 = e0) (hδ : 0 < δ)
+    (hgap : ∀ i, i ≠ i0 → e0 + δ ≤ a i) (hβ0 : 0 ≤ β)
+    (hβ : ∀ i, ∑ x, |B i x| ≤ β) (lam : ℝ) (hlam : 16 * β * |lam| ≤ δ)
+    (e' : ℝ) (v' : Fin n → ℝ) (hv' : v' ≠ 0)
+    (heq' : ∀ i, a i * v' i + lam * ∑ x, B i x * v' x = e' * v' i) :
+    (∑' k, pertE a B i0 e0 k * lam ^ k) ≤ e' := by
+  have hgap' : ∀ i, i ≠ i0 → δ ≤ |a i - e0| := by
+    intro i hi
+    have h := hgap i hi
+    rw [abs_of_nonneg (by linarith : (0 : ℝ) ≤ a i - e0)]
+    linarith
+  have h0 : 0 ≤ β * |lam| := mul_nonneg hβ0 (abs_nonneg lam)
+  have hblam : |lam| * β ≤ δ / 16 := by nlinarith
+  have hnear := pertE_near a B i0 e0 δ β hδ hgap' hβ0 hβ lam hlam
+  have hclose := pertE_close a B i0 e0 δ β ha0 hδ hgap' hβ0 hβ lam hlam
+  obtain ⟨j, -, hj⟩ := Finset.exists_max_image Finset.univ (fun i => |v' i|)
+    ⟨i0, Finset.mem_univ i0⟩
+  have hmax : ∀ i, |v' i| ≤ |v' j| := fun i => hj i (Finset.mem_univ i)
+  have hjeq := eigen_at_max a B β lam e' hβ v' hv' heq' j hmax
+  by_cases hcase : |e' - e0| ≤ δ / 2
+  · -- inside the window: the uniqueness theorem applies
+    have hv'0 : v' i0 ≠ 0 := by
+      intro hz
+      have hjpos : 0 < |v' j| := by
+        rcases lt_or_ge 0 |v' j| with h | h
+        · exact h
+        · exfalso
+          apply hv'
+          funext i
+          have h1 : |v' i| ≤ |v' j| := hmax i
+          have h2 : |v' j| = 0 := le_antisymm h (abs_nonneg _)
+          rw [h2] at h1
+          exact abs_eq_zero.mp (le_antisymm h1 (abs_nonneg _))
+      have hji : j ≠ i0 := by
+        intro h
+        rw [h, hz, abs_zero] at hjpos
+        exact lt_irrefl 0 hjpos
+      have haj : e0 + δ ≤ a j := hgap j hji
+      have h1 : e' ≤ e0 + δ / 2 := by linarith [(abs_le.mp hcase).2]
+      have h2 : a j - |lam| * β ≤ e' := by linarith [(abs_le.mp hjeq).2]
+      linarith
+    have hnorm := normalise_eigen a B i0 lam e' v' hv'0 heq'
+    have hEeq : ∀ i, (∑' k, pertE a B i0 e0 k * lam ^ k)
+        * (∑' k, pertV a B i0 e0 k i * lam ^ k)
+        = a i * (∑' k, pertV a B i0 e0 k i * lam ^ k)
+          + lam * ∑ x, B i x * (∑' k, pertV a B i0 e0 k x * lam ^ k) :=
+      fun i => tsum_eigen_equation a B i0 e0 δ β ha0 hδ hgap' hβ0 hβ lam (by nlinarith) i
+    have hvac := pertV_vacuum_ge a B i0 e0 δ β hδ hgap' hβ0 hβ lam hlam
+    have hc : (∑' k, pertV a B i0 e0 k i0 * lam ^ k) ≠ 0 := by
+      intro hz
+      rw [hz, abs_zero] at hvac
+      linarith
+    have hWnorm : (fun i => (∑' k, pertV a B i0 e0 k i * lam ^ k)
+        / (∑' k, pertV a B i0 e0 k i0 * lam ^ k)) i0 = 1 := by
+      simp only
+      exact div_self hc
+    have hWeq : ∀ i, a i * ((∑' k, pertV a B i0 e0 k i * lam ^ k)
+          / (∑' k, pertV a B i0 e0 k i0 * lam ^ k))
+        + lam * ∑ x, B i x * ((∑' k, pertV a B i0 e0 k x * lam ^ k)
+          / (∑' k, pertV a B i0 e0 k i0 * lam ^ k))
+        = (∑' k, pertE a B i0 e0 k * lam ^ k)
+          * ((∑' k, pertV a B i0 e0 k i * lam ^ k)
+            / (∑' k, pertV a B i0 e0 k i0 * lam ^ k)) := by
+      intro i
+      have h := hEeq i
+      have hsumdiv : (∑ x, B i x * ((∑' k, pertV a B i0 e0 k x * lam ^ k)
+          / (∑' k, pertV a B i0 e0 k i0 * lam ^ k)))
+          = (∑ x, B i x * (∑' k, pertV a B i0 e0 k x * lam ^ k))
+            / (∑' k, pertV a B i0 e0 k i0 * lam ^ k) := by
+        rw [Finset.sum_div]
+        exact Finset.sum_congr rfl (fun x _ => by ring)
+      rw [hsumdiv]
+      field_simp
+      linarith
+    have h8 : 8 * β * |lam| < δ := by nlinarith
+    have huniq := eigen_unique a B i0 e0 δ β lam
+      (∑' k, pertE a B i0 e0 k * lam ^ k) e' ha0 hδ hgap' hβ0 hβ
+      (fun i => (∑' k, pertV a B i0 e0 k i * lam ^ k)
+        / (∑' k, pertV a B i0 e0 k i0 * lam ^ k)) (fun i => v' i / v' i0)
+      hWnorm hnorm.1 hWeq hnorm.2 hnear hcase h8
+    exact le_of_eq huniq.1
+  · -- outside the window
+    have hlt : δ / 2 < |e' - e0| := lt_of_not_ge hcase
+    rcases lt_abs.mp hlt with hpos | hneg
+    · -- e' > e₀ + δ/2 ≥ E
+      linarith [(abs_le.mp hclose).2]
+    · exfalso
+      have hjeq' := abs_le.mp hjeq
+      by_cases hji : j = i0
+      · rw [hji, ha0] at hjeq'
+        linarith [hjeq'.2, hblam]
+      · have haj : e0 + δ ≤ a j := hgap j hji
+        linarith [hjeq'.2, hblam]
+
 end YangMills

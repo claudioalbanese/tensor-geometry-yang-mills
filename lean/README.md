@@ -108,6 +108,9 @@ lake env lean YangMills/Audit.lean    # axiom audit
 | | normalisation: `|e - e₀| ≤ δ/2` and `4β|λ| < δ` give `|v i| ≤ 1` | `eigen_vec_le` |
 | | uniqueness of the normalised eigenpair with `|e - e₀| ≤ δ/2` for `8β|λ| < δ` | `eigen_unique` |
 | | the series eigenpair is the branch: `|E(λ) - e₀| ≤ δ/2` for `16β|λ| ≤ δ`, and the normalised series eigenpair is the only normalised eigenpair with `|e' - e₀| ≤ δ/2` | `pertE_near`, `eigen_unique_series` |
+| | `|E(λ) - e₀| ≤ |λ|β` (the normalised series eigenvector has `|W i| ≤ 1`) | `pertE_close` |
+| | the branch is the lowest eigenvalue: if `e₀ = a i₀` is the bottom of the diagonal then `E(λ)` is `≤` the energy of every nonzero eigenvector of `A + λB` | `eigen_branch_is_least` |
+| | at a maximiser of `|v|` the energy is within `|λ|β` of the diagonal value; normalising an eigenvector at `i₀` | `eigen_at_max`, `normalise_eigen` |
 | | geometric comparison: `|g k| ≤ c r^k` (`r < 1`) gives `|∑' g| ≤ c (1 - r)⁻¹` | `tsum_abs_le_geom` |
 | `YangMills.Cut` (spectral facts) | `E₀` is an eigenvalue and `E₀ ≤` every eigenvalue | `ground_mem`, `ground_le` |
 | | the gap is the excess of an excited eigenvalue, `μ ≥ 0` | `gap_eq_excess`, `gap_nonneg` |
@@ -261,6 +264,10 @@ lake env lean YangMills/Audit.lean    # axiom audit
 'YangMills.eigen_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.pertE_near' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.eigen_unique_series' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.eigen_at_max' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.normalise_eigen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.pertE_close' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.eigen_branch_is_least' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
 No `sorryAx`: every declaration depends only on the three standard axioms
