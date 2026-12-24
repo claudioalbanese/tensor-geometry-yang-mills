@@ -3299,7 +3299,7 @@ which the theorem rests are formalised in Lean~4 (toolchain
 \texttt{Cut}, \texttt{LevelCut}, \texttt{Perturb}, \texttt{Growth},
 \texttt{Branch} and \texttt{Variational} of the namespace \texttt{YangMills}.
 The finite lattice is \texttt{Basic} and the invariant-graph lemma is
-\texttt{Dressing}; \texttt{Audit} prints the axiom base of each of the $170$ audited declarations
+\texttt{Dressing}; \texttt{Audit} prints the axiom base of each of the $172$ audited declarations
 (only \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; no
 \texttt{sorry}).  Build with \texttt{lake build} and audit the axioms with
 \texttt{lake env lean} on the file \texttt{Audit.lean}.
@@ -3418,6 +3418,12 @@ the quantitative variational gap: on the orthocomplement of $V(\lambda)$ the
   form of $A+\lambda B'-E(\lambda)$ is at least $\tfrac{7\delta}{16}\|w\|^2$,
   and the variational inequality is strict off the branch line
   & \texttt{rayleigh\_gap\_form}, \texttt{rayleigh\_lt\_of\_not\_mem}\\
+the variational gap in quotient form: every nonzero $w\perp V(\lambda)$ has
+  Rayleigh quotient $\ge E(\lambda)+7\delta/16$
+  & \texttt{rayleigh\_gap\_div}\\
+the variational gap off the branch line: $q(v)-E(\lambda)\|v\|^2\ge
+  \tfrac{7\delta}{16}\|w\|^2$ for the orthogonal projection $w$ of $v$
+  & \texttt{rayleigh\_gap\_proj}\\
 the series is even when a sign grading exists (as at $SU(2)$): odd
   coefficients of diagonal entries and of the trace vanish, and $e_k=0$ at
   odd $k$ with $v_k$ on the sign $(-1)^ks_{i_0}$

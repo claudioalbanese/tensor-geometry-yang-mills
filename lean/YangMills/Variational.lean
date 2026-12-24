@@ -36,6 +36,11 @@ should be.
 * `rayleigh_gap_form` : the **quantitative variational gap** — on the
   orthocomplement of `V(λ)` the form of `A + λB - E(λ)` is at least
   `7δ/16 ‖w‖²`; `rayleigh_lt_of_not_mem` : strict inequality off the branch.
+* `rayleigh_gap_div` : the gap in quotient form: every nonzero vector orthogonal
+  to the branch vector has Rayleigh quotient at least `E(λ) + 7δ/16`.
+* `rayleigh_gap_proj` : the gap off the branch line: decomposing
+  `v = w + c V(λ)` with `w ⊥ V(λ)`, the quadratic form exceeds `E(λ) ‖v‖²`
+  by at least `(7δ/16) ‖w‖²`.
 -/
 
 namespace YangMills
@@ -769,5 +774,146 @@ theorem rayleigh_lt_of_not_mem (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) �
   · obtain ⟨c, hc⟩ :=
       (rayleigh_eq_iff a B i0 e0 δ β ha0 hδ hgap hβ0 hβ hsym lam hlam v).mp h
     exact absurd hc (hnot c)
+
+/-- **The variational gap, quotient form.**  Every nonzero vector orthogonal to
+the branch vector has Rayleigh quotient at least `E(λ) + 7δ/16`. -/
+theorem rayleigh_gap_div (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ) (i0 : Fin n)
+    (e0 δ β : ℝ) (ha0 : a i0 = e0) (hδ : 0 < δ)
+    (hgap : ∀ i, i ≠ i0 → e0 + δ ≤ a i) (hβ0 : 0 ≤ β)
+    (hβ : ∀ i, ∑ x, |B i x| ≤ β) (hsym : ∀ i j, B i j = B j i) (lam : ℝ)
+    (hlam : 16 * β * |lam| ≤ δ) (w : Fin n → ℝ) (hw : w ≠ 0)
+    (hwV : w ⬝ᵥ (fun i => ∑' k, pertV a B i0 e0 k i * lam ^ k) = 0) :
+    (∑' k, pertE a B i0 e0 k * lam ^ k) + 7 * δ / 16
+      ≤ (∑ i, a i * w i ^ 2 + lam * ∑ i, ∑ x, B i x * w i * w x) / (∑ i, w i ^ 2) := by
+  have hg := rayleigh_gap_form a B i0 e0 δ β ha0 hδ hgap hβ0 hβ hsym lam hlam w hwV
+  have hex : ∃ i, w i ≠ 0 := by
+    by_contra h
+    push Not at h
+    exact hw (funext h)
+  obtain ⟨i, hi⟩ := hex
+  have hpos : 0 < ∑ i, w i ^ 2 := by
+    refine Finset.sum_pos' (fun j _ => sq_nonneg (w j)) ⟨i, Finset.mem_univ i, ?_⟩
+    have := mul_self_pos.mpr hi
+    simpa [sq] using this
+  rw [le_div_iff₀ hpos]
+  nlinarith [hg]
+
+/-- **The variational gap off the branch line.**  Decomposing an arbitrary vector
+as `v = w + c V(λ)` with `w ⊥ V(λ)`, the quadratic form exceeds `E(λ) ‖v‖²` by at
+least `(7δ/16) ‖w‖²`. -/
+theorem rayleigh_gap_proj (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ) (i0 : Fin n)
+    (e0 δ β : ℝ) (ha0 : a i0 = e0) (hδ : 0 < δ)
+    (hgap : ∀ i, i ≠ i0 → e0 + δ ≤ a i) (hβ0 : 0 ≤ β)
+    (hβ : ∀ i, ∑ x, |B i x| ≤ β) (hsym : ∀ i j, B i j = B j i) (lam : ℝ)
+    (hlam : 16 * β * |lam| ≤ δ) (v : Fin n → ℝ) :
+    (7 * δ / 16) * (∑ i, (v i - ((∑ j, v j * (∑' k, pertV a B i0 e0 k j * lam ^ k))
+        / (∑ j, (∑' k, pertV a B i0 e0 k j * lam ^ k) ^ 2))
+          * (∑' k, pertV a B i0 e0 k i * lam ^ k)) ^ 2)
+      ≤ (∑ i, a i * v i ^ 2 + lam * ∑ i, ∑ x, B i x * v i * v x)
+        - (∑' k, pertE a B i0 e0 k * lam ^ k) * (∑ i, v i ^ 2) := by
+  classical
+  set V : Fin n → ℝ := fun i => ∑' k, pertV a B i0 e0 k i * lam ^ k with hV
+  set E : ℝ := ∑' k, pertE a B i0 e0 k * lam ^ k with hE
+  set M : Matrix (Fin n) (Fin n) ℝ := branchMat a B lam with hMdef
+  have hgap' : ∀ i, i ≠ i0 → δ ≤ |a i - e0| := by
+    intro i hi
+    have h := hgap i hi
+    rw [abs_of_nonneg (by linarith : (0 : ℝ) ≤ a i - e0)]
+    linarith
+  have h4 : 4 * β * |lam| < δ := by
+    have h0 : 0 ≤ β * |lam| := mul_nonneg hβ0 (abs_nonneg lam)
+    nlinarith
+  have hVeq : ∀ i, a i * V i + lam * ∑ x, B i x * V x = E * V i := by
+    intro i
+    exact (tsum_eigen_equation a B i0 e0 δ β ha0 hδ hgap' hβ0 hβ lam h4 i).symm
+  have hMV : M *ᵥ V = E • V := by
+    ext i
+    rw [hMdef, branchMat_mulVec]
+    simpa [Pi.smul_apply, smul_eq_mul] using hVeq i
+  have hray := tsum_eigen_rayleigh a B i0 e0 δ β ha0 hδ hgap' hβ0 hβ lam h4
+  have hVV : V ⬝ᵥ V = ∑ i, V i ^ 2 := by
+    rw [dotProduct]
+    exact Finset.sum_congr rfl (fun i _ => by ring)
+  -- symmetry of the matrix
+  have hmt : Mᵀ = M := by
+    rw [hMdef]
+    ext i j
+    simp only [Matrix.transpose_apply, branchMat, Matrix.add_apply,
+      Matrix.diagonal_apply, Matrix.smul_apply, smul_eq_mul]
+    rw [hsym j i]
+    by_cases h : i = j <;> simp [h, eq_comm]
+  have hMsym : ∀ u z : Fin n → ℝ, u ⬝ᵥ (M *ᵥ z) = z ⬝ᵥ (M *ᵥ u) := by
+    intro u z
+    have h := Matrix.dotProduct_transpose_mulVec M z u
+    rw [hmt] at h
+    exact h.symm
+  have hquad : ∀ u z : Fin n → ℝ,
+      (u + z) ⬝ᵥ (M *ᵥ (u + z))
+        = u ⬝ᵥ (M *ᵥ u) + 2 * (u ⬝ᵥ (M *ᵥ z)) + z ⬝ᵥ (M *ᵥ z) := by
+    intro u z
+    rw [Matrix.mulVec_add]
+    simp only [dotProduct_add, add_dotProduct]
+    rw [hMsym u z]
+    ring
+  have hquad2 : ∀ u z : Fin n → ℝ,
+      (u + z) ⬝ᵥ (u + z) = u ⬝ᵥ u + 2 * (u ⬝ᵥ z) + z ⬝ᵥ z := by
+    intro u z
+    simp only [dotProduct_add, add_dotProduct]
+    rw [dotProduct_comm z u]
+    ring
+  have hVnorm : (∑ i, V i ^ 2) ≠ 0 :=
+    pertV_norm_ne a B i0 e0 δ β hδ hgap' hβ0 hβ lam hlam
+  have hVVne : V ⬝ᵥ V ≠ 0 := by
+    rw [hVV]; exact hVnorm
+  set c : ℝ := (v ⬝ᵥ V) / (V ⬝ᵥ V) with hc
+  set w : Fin n → ℝ := v - c • V with hw
+  have hwV : w ⬝ᵥ V = 0 := by
+    rw [hw]
+    simp only [sub_dotProduct, smul_dotProduct, smul_eq_mul]
+    rw [hc]
+    field_simp
+    ring
+  have hvw : v = w + c • V := by
+    funext i
+    rw [hw]
+    simp [Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
+  have hqV : V ⬝ᵥ (M *ᵥ V) = E * (V ⬝ᵥ V) := by
+    rw [hMV, dotProduct_smul, smul_eq_mul]
+  have hwMV : w ⬝ᵥ (M *ᵥ V) = 0 := by
+    rw [hMV, dotProduct_smul, smul_eq_mul, hwV, mul_zero]
+  have hstep1 : w ⬝ᵥ (M *ᵥ (c • V)) = 0 := by
+    rw [Matrix.mulVec_smul, dotProduct_smul, smul_eq_mul, hwMV, mul_zero]
+  have hstep2 : (c • V) ⬝ᵥ (M *ᵥ (c • V)) = c ^ 2 * (E * (V ⬝ᵥ V)) := by
+    rw [Matrix.mulVec_smul, dotProduct_smul, smul_dotProduct, smul_eq_mul, smul_eq_mul,
+      hqV]
+    ring
+  have hstep3 : w ⬝ᵥ (c • V) = 0 := by
+    rw [dotProduct_smul, smul_eq_mul, hwV, mul_zero]
+  have hstep4 : (c • V) ⬝ᵥ (c • V) = c ^ 2 * (V ⬝ᵥ V) := by
+    rw [smul_dotProduct, dotProduct_smul, smul_eq_mul, smul_eq_mul]
+    ring
+  have hkey : v ⬝ᵥ (M *ᵥ v) - E * (v ⬝ᵥ v) = w ⬝ᵥ (M *ᵥ w) - E * (w ⬝ᵥ w) := by
+    conv_lhs => rw [hvw]
+    rw [hquad w (c • V), hquad2 w (c • V), hstep1, hstep2, hstep3, hstep4]
+    ring
+  have hqv : v ⬝ᵥ (M *ᵥ v) = ∑ i, a i * v i ^ 2 + lam * ∑ i, ∑ x, B i x * v i * v x := by
+    rw [hMdef]
+    exact branchMat_quad a B lam v
+  have hqw : w ⬝ᵥ (M *ᵥ w) = ∑ i, a i * w i ^ 2 + lam * ∑ i, ∑ x, B i x * w i * w x := by
+    rw [hMdef]
+    exact branchMat_quad a B lam w
+  have hvv : v ⬝ᵥ v = ∑ i, v i ^ 2 := by
+    rw [dotProduct]
+    exact Finset.sum_congr rfl (fun i _ => by ring)
+  have hww : w ⬝ᵥ w = ∑ i, w i ^ 2 := by
+    rw [dotProduct]
+    exact Finset.sum_congr rfl (fun i _ => by ring)
+  have hcval : c = (∑ j, v j * (∑' k, pertV a B i0 e0 k j * lam ^ k))
+      / (∑ j, (∑' k, pertV a B i0 e0 k j * lam ^ k) ^ 2) := by
+    rw [hc, hVV]
+    rfl
+  have hgw := rayleigh_gap_form a B i0 e0 δ β ha0 hδ hgap hβ0 hβ hsym lam hlam w hwV
+  rw [← hcval, ← hqv, ← hvv, hkey, hqw, hww]
+  exact hgw
 
 end YangMills

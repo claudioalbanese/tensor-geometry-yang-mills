@@ -219,3 +219,5 @@ Axiom audit of every certified declaration of the companion article
 #print axioms YangMills.quadForm_eigenbasis
 #print axioms YangMills.rayleigh_gap_form
 #print axioms YangMills.rayleigh_lt_of_not_mem
+#print axioms YangMills.rayleigh_gap_div
+#print axioms YangMills.rayleigh_gap_proj

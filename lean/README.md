@@ -126,6 +126,8 @@ lake env lean YangMills/Audit.lean    # axiom audit
 | | testing against the vacuum vector: `E(λ) ≤ e₀ + λ B_{i₀i₀}` | `branch_energy_le_vacuum` |
 | | the quadratic form of a Hermitian matrix in its eigenbasis: `v ⬝ᵥ (N *ᵥ v) = ∑ j, μ_j * (⟪b_j, v⟫)²` | `quadForm_eigenbasis` |
 | | the **quantitative variational gap**: on the orthocomplement of `V(λ)` the form of `A + λB - E(λ)` is at least `7δ/16 ‖w‖²`; strict inequality off the branch line | `rayleigh_gap_form`, `rayleigh_lt_of_not_mem` |
+| | the gap in quotient form: for `w ⊥ V(λ)`, `w ≠ 0`, the Rayleigh quotient of `w` is `≥ E(λ) + 7δ/16` | `rayleigh_gap_div` |
+| | the gap off the branch line: `q(v) - E(λ)‖v‖² ≥ (7δ/16)‖w‖²` for the orthogonal projection `w` of `v` | `rayleigh_gap_proj` |
 | | geometric comparison: `|g k| ≤ c r^k` (`r < 1`) gives `|∑' g| ≤ c (1 - r)⁻¹` | `tsum_abs_le_geom` |
 | `YangMills.Cut` (spectral facts) | `E₀` is an eigenvalue and `E₀ ≤` every eigenvalue | `ground_mem`, `ground_le` |
 | | the gap is the excess of an excited eigenvalue, `μ ≥ 0` | `gap_eq_excess`, `gap_nonneg` |
@@ -312,6 +314,8 @@ lake env lean YangMills/Audit.lean    # axiom audit
 'YangMills.quadForm_eigenbasis' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.rayleigh_gap_form' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.rayleigh_lt_of_not_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.rayleigh_gap_div' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.rayleigh_gap_proj' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
 No `sorryAx`: every declaration depends only on the three standard axioms

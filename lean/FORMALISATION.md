@@ -61,6 +61,8 @@ rest can be done.
 | testing the variational bound against the vacuum vector: `E(λ) ≤ e₀ + λ B_{i₀i₀}` | `YangMills.Variational` (`branch_energy_le_vacuum`) |
 | the quadratic form of a Hermitian matrix in its eigenbasis: `v ⬝ᵥ (N *ᵥ v) = ∑ j, μ_j (⟪b_j, v⟫)²` | `YangMills.Variational` (`quadForm_eigenbasis`) |
 | the **quantitative variational gap**: on the orthocomplement of `V(λ)` the form of `A + λB - E(λ)` is at least `7δ/16 ‖w‖²`; strict inequality off the branch line | `YangMills.Variational` (`rayleigh_gap_form`, `rayleigh_lt_of_not_mem`) |
+| the variational gap in quotient form: for `w ⊥ V(λ)`, `w ≠ 0`, the Rayleigh quotient is `≥ E(λ) + 7δ/16` | `YangMills.Variational` (`rayleigh_gap_div`) |
+| the variational gap off the branch line: `q(v) - E(λ)‖v‖² ≥ (7δ/16)‖w‖²` for the orthogonal projection `w` | `YangMills.Variational` (`rayleigh_gap_proj`) |
 | evenness of the series when a sign grading exists: odd coefficients of diagonal entries vanish | `YangMills.LevelCut` (`coefMat_parity`, `coefMat_diag_odd_zero`) |
 | the Casimir floors at `k = 1,2,3,4` and `C₂(adj) = h∨` for `Sp(2)`, `Sp(3)`, `SO(7)`, `F₄` | `YangMills.Floors` |
 
