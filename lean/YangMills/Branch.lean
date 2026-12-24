@@ -665,4 +665,85 @@ theorem eigen_branch_simple (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ)
   rw [div_mul_eq_mul_div, eq_div_iff hv0]
   linarith
 
+/-- **A quantitative spectral gap at the branch.**  If `e₀ = a i₀` is the
+bottom of the diagonal and `16 β |λ| ≤ δ`, then every eigenvector `v'` of
+`A + λ B` which is *not* proportional to the series eigenvector has energy at
+least `E(λ) + 7δ/16`: an eigenpair with `|e' - e₀| ≤ δ/2` is the branch itself. -/
+theorem eigen_branch_gap (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ) (i0 : Fin n)
+    (e0 δ β : ℝ) (ha0 : a i0 = e0) (hδ : 0 < δ)
+    (hgap : ∀ i, i ≠ i0 → e0 + δ ≤ a i) (hβ0 : 0 ≤ β)
+    (hβ : ∀ i, ∑ x, |B i x| ≤ β) (lam : ℝ) (hlam : 16 * β * |lam| ≤ δ)
+    (e' : ℝ) (v' : Fin n → ℝ) (hv' : v' ≠ 0)
+    (heq' : ∀ i, a i * v' i + lam * ∑ x, B i x * v' x = e' * v' i)
+    (hnp : ∀ c : ℝ, v' ≠ c • (fun i => ∑' k, pertV a B i0 e0 k i * lam ^ k)) :
+    (∑' k, pertE a B i0 e0 k * lam ^ k) + 7 * δ / 16 ≤ e' := by
+  have hgap' : ∀ i, i ≠ i0 → δ ≤ |a i - e0| := by
+    intro i hi
+    have h := hgap i hi
+    rw [abs_of_nonneg (by linarith : (0 : ℝ) ≤ a i - e0)]
+    linarith
+  have h0 : 0 ≤ β * |lam| := mul_nonneg hβ0 (abs_nonneg lam)
+  have hblam : |lam| * β ≤ δ / 16 := by nlinarith
+  have hclose := pertE_close a B i0 e0 δ β ha0 hδ hgap' hβ0 hβ lam hlam
+  have hleast :=
+    eigen_branch_is_least a B i0 e0 δ β ha0 hδ hgap hβ0 hβ lam hlam e' v' hv' heq'
+  by_contra hcon
+  have hlt : e' < (∑' k, pertE a B i0 e0 k * lam ^ k) + 7 * δ / 16 :=
+    lt_of_not_ge hcon
+  have hElow : e0 - δ / 16 ≤ (∑' k, pertE a B i0 e0 k * lam ^ k) := by
+    linarith [(abs_le.mp hclose).1]
+  have hEhi : (∑' k, pertE a B i0 e0 k * lam ^ k) ≤ e0 + δ / 16 := by
+    linarith [(abs_le.mp hclose).2]
+  have hwin : |e' - e0| ≤ δ / 2 := by
+    rw [abs_le]
+    constructor <;> linarith
+  have hv'0 : v' i0 ≠ 0 :=
+    eigen_vacuum_ne a B i0 e0 δ β hδ hgap hβ0 hβ lam hlam e' v' hv' heq' hwin
+  have hser := eigen_unique_series a B i0 e0 δ β ha0 hδ hgap' hβ0 hβ lam hlam e'
+    (fun i => v' i / v' i0) (normalise_eigen a B i0 lam e' v' hv'0 heq').1
+    (normalise_eigen a B i0 lam e' v' hv'0 heq').2 hwin
+  have hvac := pertV_vacuum_ge a B i0 e0 δ β hδ hgap' hβ0 hβ lam hlam
+  have hc : (∑' k, pertV a B i0 e0 k i0 * lam ^ k) ≠ 0 := by
+    intro hz
+    rw [hz, abs_zero] at hvac
+    linarith
+  refine hnp (v' i0 / (∑' k, pertV a B i0 e0 k i0 * lam ^ k)) ?_
+  funext i
+  have hi := congrFun hser.2 i
+  rw [Pi.smul_apply, smul_eq_mul, div_mul_eq_mul_div, eq_div_iff hc]
+  rw [div_eq_div_iff hv'0 hc] at hi
+  linarith [hi]
+
+/-- The gap statement for the cut matrix `A + λ P_L B P_L`. -/
+theorem cut_branch_gap (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ)
+    (lev : Fin n → ℕ) (L : ℕ) (i0 : Fin n) (e0 δ β : ℝ) (ha0 : a i0 = e0)
+    (hδ : 0 < δ) (hgap : ∀ i, i ≠ i0 → e0 + δ ≤ a i) (hβ0 : 0 ≤ β)
+    (hβ : ∀ i, ∑ x, |B i x| ≤ β) (lam : ℝ) (hlam : 16 * β * |lam| ≤ δ)
+    (e' : ℝ) (v' : Fin n → ℝ) (hv' : v' ≠ 0)
+    (heq' : ∀ i, a i * v' i
+        + lam * ∑ x, (levProj lev L * B * levProj lev L) i x * v' x = e' * v' i)
+    (hnp : ∀ c : ℝ, v' ≠ c • (fun i => ∑' k,
+        pertV a (levProj lev L * B * levProj lev L) i0 e0 k i * lam ^ k)) :
+    (∑' k, pertE a (levProj lev L * B * levProj lev L) i0 e0 k * lam ^ k)
+      + 7 * δ / 16 ≤ e' :=
+  eigen_branch_gap a (levProj lev L * B * levProj lev L) i0 e0 δ β ha0 hδ hgap
+    hβ0 (fun i => le_trans (compress_row_le B lev L i) (hβ i)) lam hlam e' v' hv'
+    heq' hnp
+
+/-- The simplicity statement for the cut matrix `A + λ P_L B P_L`. -/
+theorem cut_branch_simple (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ)
+    (lev : Fin n → ℕ) (L : ℕ) (i0 : Fin n) (e0 δ β : ℝ) (ha0 : a i0 = e0)
+    (hδ : 0 < δ) (hgap : ∀ i, i ≠ i0 → e0 + δ ≤ a i) (hβ0 : 0 ≤ β)
+    (hβ : ∀ i, ∑ x, |B i x| ≤ β) (lam : ℝ) (hlam : 16 * β * |lam| ≤ δ)
+    (v w : Fin n → ℝ) (hv : v ≠ 0) (hw : w ≠ 0)
+    (hev : ∀ i, a i * v i
+        + lam * ∑ x, (levProj lev L * B * levProj lev L) i x * v x
+      = (∑' k, pertE a (levProj lev L * B * levProj lev L) i0 e0 k * lam ^ k) * v i)
+    (hew : ∀ i, a i * w i
+        + lam * ∑ x, (levProj lev L * B * levProj lev L) i x * w x
+      = (∑' k, pertE a (levProj lev L * B * levProj lev L) i0 e0 k * lam ^ k) * w i) :
+    ∃ c : ℝ, w = c • v :=
+  eigen_branch_simple a (levProj lev L * B * levProj lev L) i0 e0 δ β ha0 hδ hgap
+    hβ0 (fun i => le_trans (compress_row_le B lev L i) (hβ i)) lam hlam v w hv hw hev hew
+
 end YangMills
