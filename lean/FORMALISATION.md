@@ -26,7 +26,6 @@ and audited, and it is kept, but it is *not* an input to the theorem.
 | (ii) the perturbative series exists, is unique, has the stated coefficients, and grows at most geometrically (convergence radius) | `Perturb`, `Growth` |
 | (ii) the eigenpair branch is rigid, is the least eigenvalue, is simple, with the variational gap | `Branch`, `Variational`, `Cut` |
 | (ii) the one-step dressing (Riccati / invariant graph); positivity of the toggle | `Dressing`, `Toggle` |
-| (ii) the finite-dimensional Combes–Thomas estimate | `CombesThomas` |
 | (ii) the doubly graded dressing expansion converges, `2γ₀η < 1`, `μ > 0` | **not formalised** (Stage 4) |
 | (iii) the halving map `m = 2μ/√λ`; both ends of the flow | `Flow`, `FlowUp` |
 | (iii) differentiability of `m` and the derivative bounds | **not formalised** (input from Stage 4) |
@@ -35,6 +34,11 @@ and audited, and it is kept, but it is *not* an input to the theorem.
 **Background, not needed for the theorem** (kept and audited; in the paper's
 §11 table these rows appear below a divider marking them as background):
 
+* `CombesThomas` — a finite-dimensional Combes–Thomas estimate.  **Not needed**: the
+  note contains no Combes–Thomas estimate (the words do not occur in the `.tex`), no
+  clause of Theorem 11.1 invokes one, and no module imports `CombesThomas` (only the
+  index and `Audit`).  It is a tool written in an exploratory Stage-4 round, before
+  the "name the clause" rule existed.
 * `Circuits` — the SU(2) circuit algebra: addresses the conjecture
   `eq:tau-circuit`, which the paper states is *not* a premise of the theorem;
 * `Clock` — the one-plaquette spectrum: the numbers of §4, not a proof step;
@@ -49,6 +53,16 @@ and audited, and it is kept, but it is *not* an input to the theorem.
 **Rule for the loop.**  A new card must name the obligation (clause and
 displayed formula) of this table that it serves; a card that cannot name one
 is background and is not worked on.
+
+**What this table is, and is not.**  It records *mathematical* obligations
+(a module serves a clause if its statements discharge a step of the proof of
+that clause), not Lean import edges.  For reference the import graph shows the
+modules imported by no other module (the endpoint statements of the library):
+`CGComplete`, `CGThird`, `Circuits`, `Clock`, `CombesThomas`, `Cut`,
+`CutSub`, `Dressing`, `FloorRank2`, `FloorRank3`, `FloorRank4`, `FlowUp`,
+`Grading`, `Sectors`, `Toggle`, `Variational`.  Of these the *tools with no
+consumer* are `CombesThomas` (background) and `Clock` (the numbers of §4); the
+rest are endpoint statements.
 
 ## Done
 
