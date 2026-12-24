@@ -1,21 +1,32 @@
 import YangMills.Basic
+import YangMills.Sectors
+import YangMills.Toggle
 import YangMills.Dressing
+import YangMills.Clock
+import YangMills.CombesThomas
 import YangMills.Grading
 import YangMills.SUn
 import YangMills.Simple
+import YangMills.Circuits
 import YangMills.Cut
+import YangMills.LevelCut
 
 /-!
 # `YangMills`
 
-Lean companion of *The Tensor Geometry of Yang–Mills*: the finite statements on
-which Theorem 11.1 rests (see `FORMALISATION.md` for the formalisation plan).
+Lean companion of *The mass of Yang--Mills*.
 
-* `YangMills.Basic`    -- the finite lattice: torus, links, plaquettes, masks, toggles
-* `YangMills.Dressing` -- the invariant-graph (Riccati) lemma of the block step
+* `YangMills.Basic`    -- lattices, links, plaquettes, masks, toggles
+* `YangMills.Sectors`  -- cut characters and their toggle invariance
+* `YangMills.Toggle`   -- the sign gauge for a plaquette toggle
+* `YangMills.Dressing` -- the invariant-graph (Riccati) lemma
+* `YangMills.Clock`    -- the one-plaquette clock spectrum
+* `YangMills.CombesThomas` -- finite-dimensional Combes--Thomas estimate
 * `YangMills.Grading`  -- the level grading: one step moves a link by one column
 * `YangMills.SUn`      -- `SU(n)`: the level `d = ℓ₁`, the Casimir, its floor
 * `YangMills.Simple`   -- general compact simple `G`: the step lemma, the `G₂` floor
+* `YangMills.Circuits` -- closure of the circuit algebra for `SU(2)`
 * `YangMills.Cut`      -- the level cut as a finite matrix: `K(λ)`, spectrum, gap
+* `YangMills.LevelCut` -- the coefficient of `λ^k` only connects level `≤ k`
 * `YangMills.Audit`    -- `#print axioms`
 -/

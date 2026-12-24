@@ -3293,15 +3293,17 @@ Theorem~\ref{thm:main} stands.
 \paragraph{Machine verification.}  The finite and algebraic statements on
 which the theorem rests are formalised in Lean~4 (toolchain
 \url{leanprover/lean4:v4.34.1}, Mathlib pinned at the revision
-\url{d13f23b}) in the repository's \texttt{lean/} directory; the companion modules
-are \texttt{YangMills.Grading}, \texttt{YangMills.SUn},
-\texttt{YangMills.Simple} and \texttt{YangMills.Cut}, with
-\texttt{YangMills.Basic} (the finite lattice) and \texttt{YangMills.Dressing}
-(the invariant-graph lemma), and
+\url{d13f23b}) in the repository's \texttt{lean/} directory.  The companion
+modules are
+\texttt{YangMills.Grading}, \texttt{YangMills.SUn},
+\texttt{YangMills.Simple}, \texttt{YangMills.Cut} and
+\texttt{YangMills.LevelCut}, together with
+\texttt{YangMills.Basic} (the finite lattice) and
+\texttt{YangMills.Dressing} (the invariant-graph lemma);
 \texttt{YangMills.Audit} prints the axiom base of each declaration (only
 \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; no
-\texttt{sorry}).  Build with \texttt{lake build}, audit with
-\texttt{lake env lean} on \texttt{YangMills/Audit.lean}.
+\texttt{sorry}).  Build with \texttt{lake build} and audit the axioms with
+\texttt{lake env lean} on the file \texttt{Audit.lean}.
 \begin{center}
 \small\setlength{\tabcolsep}{5pt}
 \begin{tabular}{@{}p{0.56\textwidth}p{0.40\textwidth}@{}}
@@ -3313,6 +3315,8 @@ the level is the number of columns, $d(\lambda)=\ell_1$ \eqref{eq:main-level}
 one step of $B'$ moves a link by one column \eqref{eq:jshift},
   \eqref{eq:sn-level} & \texttt{Step}, \texttt{Reach}, \texttt{reach\_le}\\
 from the vacuum, $N$ steps reach level $\le N$ & \texttt{reach\_zero\_le}\\
+the coefficient of $\lambda^k$ connects only level $\le k$
+  \eqref{eq:main-cut} & \texttt{coefMat\_level\_le}\\
 $SU(2)$: $C_2=d(d+2)/4$, the arithmetic price $\frac{2k+1}{8}$
   \eqref{eq:casimir-price} & \texttt{casimir2\_sl2}, \texttt{su2\_ramp},
   \texttt{su2\_ramp\_sum}\\

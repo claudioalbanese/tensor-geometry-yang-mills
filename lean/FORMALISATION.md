@@ -24,11 +24,19 @@ rest can be done.
 | the step lemma for a compact simple group, G₂ Casimir and floors | `YangMills.Simple` |
 | closure of the circuit algebra for SU(2) | `YangMills.Circuits` |
 | level cut as a finite matrix: `Cut`, `K(λ)`, spectrum, ground energy, gap | `YangMills.Cut` |
+| the coefficient of `λ^k` in `(A + λB)^m` connects only level `≤ k` | `YangMills.LevelCut` |
 
 ## The layers that remain
 
 **Stage 2 — the cut is an order (item (i)).**
-The cut space has to be built as an honest finite-dimensional Hilbert space
+*Done:* `YangMills.LevelCut` proves the combinatorial core: if `A` preserves
+`lev` and `B` moves it by at most one, a nonzero coefficient of `λ^k` in
+`(A + λB)^m` at the entry `(i, j)` forces `lev j ≤ lev i + k`. Read with `i`
+the vacuum this says the `λ^k` coefficient only reaches level `≤ k`, so
+restricting to `{lev ≤ L}` leaves every coefficient of order `k ≤ L`
+unchanged.
+*Remaining:* the cut space has to be built as an honest finite-dimensional
+Hilbert space
 (spin networks on the block with `j ≤ L/2` on every link), `K^{(L)}` as a real
 symmetric matrix on it, and the statement proved: for `k ≤ L` the coefficient
 of `λ^k` in the ground energy of the cut equals that of the exact model.
@@ -56,10 +64,3 @@ Stages 0–1 are in the repository. Stages 2–5 are not: the formal statement o
 Theorem 11.1 as a whole is not yet written, and the analytic content of the
 paper is at present carried by the text alone. The Lean code covers the finite
 statements listed in the table of §11 ("Machine verification") of the paper.
-
-## Audit
-
-`lake env lean YangMills/Audit.lean` prints, for every declaration listed
-there, `depends on axioms: [propext, Classical.choice, Quot.sound]` (for the
-three `reach_*` lemmas the list is shorter: `[propext]` / `[propext, Quot.sound]`).
-No `sorry`, no extra axioms.

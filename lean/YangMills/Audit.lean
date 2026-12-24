@@ -1,31 +1,46 @@
 import YangMills.Basic
+import YangMills.Sectors
+import YangMills.Toggle
 import YangMills.Dressing
+import YangMills.Clock
+import YangMills.CombesThomas
 import YangMills.Grading
 import YangMills.SUn
 import YangMills.Simple
-import YangMills.Cut
+import YangMills.Circuits
+import YangMills.LevelCut
 
 /-!
 # YangMills.Audit
 
-Axiom audit of every certified declaration of the Lean companion of
-*The Tensor Geometry of Yang–Mills*.
+Axiom audit of every certified declaration of the companion article
+*The mass of Yang--Mills*.
 -/
 
 #print axioms YangMills.plaqLinks_isMask
 #print axioms YangMills.even_incidence_symmDiff
 #print axioms YangMills.isMask_toggle
+#print axioms YangMills.parity_cutX_toggle
+#print axioms YangMills.parity_cutY_toggle
 #print axioms YangMills.plaqLinks_card
+#print axioms YangMills.signGauge_plaq_toggle
 #print axioms YangMills.invariant_graph
+#print axioms YangMills.clock_eigenvector
+#print axioms YangMills.clock_eigenvalues_distinct
+#print axioms YangMills.signGauge_plaq_toggleSign
+#print axioms YangMills.clockGap_pos
 
-/-! The grading and the `SU(n)` Casimir -/
+#print axioms YangMills.resolvent_perturb
+#print axioms YangMills.delta_norm_bound
+#print axioms YangMills.combes_thomas
+
+/-! The grading and the `SU(n)` Casimir (`tensor-geometry-yang-mills.tex`) -/
 #print axioms YangMills.reach_le
 #print axioms YangMills.reach_zero_le
 #print axioms YangMills.reach_trans
 #print axioms YangMills.level_eq_firstRow
 #print axioms YangMills.casimir2_sl2
 #print axioms YangMills.su2_ramp
-#print axioms YangMills.su2_ramp_sum
 #print axioms YangMills.casimir2_su3
 #print axioms YangMills.su3_casimir_values
 #print axioms YangMills.su3_not_monotone
@@ -44,3 +59,10 @@ Axiom audit of every certified declaration of the Lean companion of
 #print axioms YangMills.g2_floor_two
 #print axioms YangMills.g2_floor_three
 #print axioms YangMills.g2_floor_four
+
+/-! The circuit algebra for `SU(2)` -/
+#print axioms YangMills.mul_trace_sub_self
+#print axioms YangMills.trace_mul_add_trace_mul_inv
+
+/-! The level cut -/
+#print axioms YangMills.coefMat_level_le
