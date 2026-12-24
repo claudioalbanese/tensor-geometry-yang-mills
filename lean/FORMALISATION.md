@@ -75,6 +75,9 @@ rest can be done.
 | the cut as an honest subspace of `Fin n → ℝ`: `v ∈ cutSub lev L ↔ ∀ i, L < lev i → v i = 0`, invariant under the compressed matrix, and the existence of an eigenvector supported in the cut | `YangMills.CutSub` (`cutSub`, `mem_cutSub`, `cutSub_invariant`, `cutSub_exists_eigenvector`) |
 | the diagonal `sl₂` action on a tensor square of binary forms (`e ⊗ 1 + 1 ⊗ e`, etc.) is again an `sl₂` triple; the highest-weight vector `X 0 ^ j ⊗ X 0 ^ k` has weight `j + k` and is killed by `E` | `YangMills.Tensor` (`tensorE`, `tensorF`, `tensorH`, `tensorE_comm_tensorF`, `tensorH_comm_tensorE`, `tensorH_comm_tensorF`, `tensorE_high`, `tensorH_high`) |
 | Clebsch–Gordan, first step: the `sl₂`-equivariant injective map `V_{j+k} → V_j ⊗ V_k` sending `f^i (X 0 ^ (j+k))` to `f^i (X 0 ^ j ⊗ X 0 ^ k)` (left inverse: the multiplication map) | `YangMills.CG` (`cgMap`, `cgMap_spinWeight`, `cgMap_spinF`, `cgMap_spinH`, `cgMap_spinE`, `cgMap_injective`, `mulTensor_cgMap`) |
+| the graded piece `V_j ⊗ V_k`: submodule `tensorPiece` with monomial basis `tensorMonomialBasis` and dimension `(j+1)(k+1)`, invariant under `tensorF`/`tensorE`, with `cgMap` landing in it | `YangMills.CGDecomp` (`tensorPiece`, `tensorMonomialBasis`, `tensorPiece_finrank`, `cgMap_mem_tensorPiece`) |
+| the **second highest-weight vector** `nextHigh j k` (`j, k ≥ 1`): annihilated by `tensorE`, `tensorH`-eigenvector of weight `j+k−2`, nonzero in char 0, killed by `mulTensor`, and **not in the range of `cgMap`** | `YangMills.CGDecomp` (`nextHigh`, `tensorE_nextHigh`, `tensorH_nextHigh`, `nextHigh_ne_zero`, `mulTensor_nextHigh`, `nextHigh_not_mem_range`) |
+| the multiplicity-free dimension count `(j+1)(k+1) = ∑_{r < min j k + 1} (j+k−2r+1)` and its `finrank` form | `YangMills.CGDecomp` (`tensorPiece_finrank_sum`, `tensorPiece_finrank_eq_sum`) |
 
 ## The layers that remain
 
@@ -135,10 +138,22 @@ irreducible of the tensor square: the Clebsch–Gordan map `cgMap` sending
 `f^i (X 0 ^ (j+k))` to `f^i (X 0 ^ j ⊗ X 0 ^ k)` is `sl₂`-equivariant (`f`, `h`
 and `e`: `cgMap_spinF`, `cgMap_spinH`, `cgMap_spinE`) and injective
 (`cgMap_injective`), with the multiplication of polynomials `mulTensor` as left
-inverse (`mulTensor_cgMap`).  What is formalised is
+inverse (`mulTensor_cgMap`).  `YangMills.CGDecomp` continues this: the graded
+piece `V_j ⊗ V_k` is realised as the submodule `tensorPiece` with monomial
+basis `tensorMonomialBasis` and dimension `tensorPiece_finrank`
+(`(j+1)(k+1)`), invariant under `tensorF` and `tensorE`, with `cgMap` landing in
+it (`cgMap_mem_tensorPiece`); the second highest-weight vector `nextHigh j k` is
+annihilated by `tensorE` and has weight `j+k−2` (`tensorE_nextHigh`,
+`tensorH_nextHigh`), is nonzero in characteristic `0` (`nextHigh_ne_zero`), is
+killed by `mulTensor` (`mulTensor_nextHigh`), and is **not** in the range of
+`cgMap` (`nextHigh_not_mem_range`), so `range (cgMap j k)` is a proper subspace
+of the graded piece; and the multiplicity-free dimension count
+`tensorPiece_finrank_sum` / `tensorPiece_finrank_eq_sum` reads
+`(j+1)(k+1) = ∑_{r < min j k + 1} (j+k−2r+1)`.  What is formalised is
 still a model with a combinatorial index set `Fin n` and a level function `lev`;
-what remains is the full decomposition (`V_j ⊗ V_k = ⊕_l V_l`), the spin
-networks on the block with loops `≤ L`, the operator `K^{(L)}(λ)` as a real
+what remains is the full multiplicity-free decomposition
+`V_j ⊗ V_k = ⊕_r V_{j+k−2r}`, the spin networks on the block with loops `≤ L`,
+the operator `K^{(L)}(λ)` as a real
 symmetric matrix on that space, and the transport of the `lev`-graded model to
 that space (its diagonal `a` and level-raising `B`).  Then `pertE_cut` reads:
 for `k ≤ L` the coefficient of `λ^k` in the ground energy of the cut equals

@@ -148,6 +148,12 @@ lake env lean YangMills/Audit.lean    # axiom audit
 | `YangMills.CG` | the Clebsch–Gordan map `V_{j+k} → V_j ⊗ V_k`: on the weight-string basis `f^i (X 0 ^ (j+k)) ↦ f^i (X 0 ^ j ⊗ X 0 ^ k)` | `cgMap`, `cgMap_spinWeight`, `cgMap_high` |
 | | it is `sl₂`-equivariant (`f`, `h` and `e`) | `cgMap_spinF`, `cgMap_spinH`, `cgMap_spinE` |
 | | it is **injective**: `V_{j+k}` sits inside `V_j ⊗ V_k` as an irreducible (left inverse: multiplication of polynomials) | `cgMap_injective`, `mulTensor_cgMap` |
+| `YangMills.CGDecomp` | the graded piece `V_j ⊗ V_k` as the submodule `tensorPiece`, spanned by the monomials `monoTensor a b` | `tensorPiece`, `monoTensor`, `monoTensor_mem`, `monoTensor_mem_nat` |
+| | the weight of a monomial is `2(a+b) − (j+k)`, and `tensorPiece` is invariant under `tensorF` and `tensorE` | `spinH_monomial`, `spinH_X0_pow_mul_X1_pow`, `tensorH_monoTensor`, `tensorPiece_tensorF`, `tensorPiece_tensorE`, `tensorF_pow_mem_tensorPiece` |
+| | a monomial basis `tensorMonomialBasis` and the dimension `tensorPiece_finrank : finrank = (j+1)(k+1)` | `monoIndex`, `monoIndex_injective`, `tensorMonomialBasis`, `tensorMonomialBasis_apply`, `monoTensor_linearIndependent`, `tensorPiece_finrank` |
+| | `cgMap` lands in the graded piece, and the top vector `X 0 ^ j ⊗ X 0 ^ k` lies in it | `cgMap_spinWeightBasis`, `cgMap_mem_tensorPiece`, `high_mem_tensorPiece` |
+| | the **second highest-weight vector** `nextHigh j k` (`j, k ≥ 1`): annihilated by `tensorE`, weight `j+k−2`, nonzero in char 0, killed by `mulTensor`, and **not in the range of `cgMap`** | `nextHigh`, `tensorE_nextHigh`, `tensorH_nextHigh`, `nextHigh_mem_tensorPiece`, `nextHigh_ne_zero`, `mulTensor_nextHigh`, `nextHigh_not_mem_range` |
+| | the multiplicity-free dimension count `(j+1)(k+1) = ∑_{r < min j k + 1} (j+k−2r+1)` and its `finrank` form | `finrank_sum_aux`, `tensorPiece_finrank_sum`, `tensorPiece_finrank_eq_sum` |
 | `YangMills.Cut` (spectral facts) | `E₀` is an eigenvalue and `E₀ ≤` every eigenvalue | `ground_mem`, `ground_le` |
 | | the gap is the excess of an excited eigenvalue, `μ ≥ 0` | `gap_eq_excess`, `gap_nonneg` |
 | | `μ = 0` iff the ground state is degenerate | `gap_eq_zero_iff` |
@@ -442,6 +448,46 @@ lake env lean YangMills/Audit.lean    # axiom audit
 'YangMills.cgMap_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.cgMap_spinH' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.cgMap_spinE' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.monoTensor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorPiece' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.monoTensor_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.monoTensor_mem_nat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.pderiv_X1_pow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.pderiv_1_X0_pow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinE_X0_pow_mul_X1_pow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinH_monomial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinH_X0_pow_mul_X1_pow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorH_monoTensor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinF_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinE_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorF_monoTensor_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorPiece_tensorF' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorE_monoTensor_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorPiece_tensorE' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.monoIndex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.monoIndex_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.basisMonomials_monoIndex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorBasis_apply_monoIndex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.monoTensor_linearIndependent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorMonomialBasis' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorMonomialBasis_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorPiece_finrank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorF_pow_mem_tensorPiece' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.high_mem_tensorPiece' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.cgMap_spinWeightBasis' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.cgMap_mem_tensorPiece' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.nextHigh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinE_X0_pow_mul_X1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinH_X0_pow_mul_X1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorE_nextHigh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorH_nextHigh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.nextHigh_mem_tensorPiece' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.nextHigh_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.mulTensor_nextHigh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.nextHigh_not_mem_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.finrank_sum_aux' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorPiece_finrank_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorPiece_finrank_eq_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
 No `sorryAx`: every declaration depends only on the three standard axioms

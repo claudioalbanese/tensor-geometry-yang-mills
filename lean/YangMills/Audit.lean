@@ -20,6 +20,7 @@ import YangMills.Spin
 import YangMills.CutSub
 import YangMills.Tensor
 import YangMills.CG
+import YangMills.CGDecomp
 
 /-!
 # YangMills.Audit
@@ -342,3 +343,45 @@ Axiom audit of every certified declaration of the companion article
 #print axioms YangMills.cgMap_injective
 #print axioms YangMills.cgMap_spinH
 #print axioms YangMills.cgMap_spinE
+
+/-! The graded piece `V_j ⊗ V_k`: monomial basis, dimension, second highest weight, dimension count -/
+#print axioms YangMills.monoTensor
+#print axioms YangMills.tensorPiece
+#print axioms YangMills.monoTensor_mem
+#print axioms YangMills.monoTensor_mem_nat
+#print axioms YangMills.pderiv_X1_pow
+#print axioms YangMills.pderiv_1_X0_pow
+#print axioms YangMills.spinE_X0_pow_mul_X1_pow
+#print axioms YangMills.spinH_monomial
+#print axioms YangMills.spinH_X0_pow_mul_X1_pow
+#print axioms YangMills.tensorH_monoTensor
+#print axioms YangMills.spinF_mono
+#print axioms YangMills.spinE_mono
+#print axioms YangMills.tensorF_monoTensor_mem
+#print axioms YangMills.tensorPiece_tensorF
+#print axioms YangMills.tensorE_monoTensor_mem
+#print axioms YangMills.tensorPiece_tensorE
+#print axioms YangMills.monoIndex
+#print axioms YangMills.monoIndex_injective
+#print axioms YangMills.basisMonomials_monoIndex
+#print axioms YangMills.tensorBasis_apply_monoIndex
+#print axioms YangMills.monoTensor_linearIndependent
+#print axioms YangMills.tensorMonomialBasis
+#print axioms YangMills.tensorMonomialBasis_apply
+#print axioms YangMills.tensorPiece_finrank
+#print axioms YangMills.tensorF_pow_mem_tensorPiece
+#print axioms YangMills.high_mem_tensorPiece
+#print axioms YangMills.cgMap_spinWeightBasis
+#print axioms YangMills.cgMap_mem_tensorPiece
+#print axioms YangMills.nextHigh
+#print axioms YangMills.spinE_X0_pow_mul_X1
+#print axioms YangMills.spinH_X0_pow_mul_X1
+#print axioms YangMills.tensorE_nextHigh
+#print axioms YangMills.tensorH_nextHigh
+#print axioms YangMills.nextHigh_mem_tensorPiece
+#print axioms YangMills.nextHigh_ne_zero
+#print axioms YangMills.mulTensor_nextHigh
+#print axioms YangMills.nextHigh_not_mem_range
+#print axioms YangMills.finrank_sum_aux
+#print axioms YangMills.tensorPiece_finrank_sum
+#print axioms YangMills.tensorPiece_finrank_eq_sum

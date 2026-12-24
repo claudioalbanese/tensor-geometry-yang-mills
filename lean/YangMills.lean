@@ -20,6 +20,7 @@ import YangMills.Spin
 import YangMills.CutSub
 import YangMills.Tensor
 import YangMills.CG
+import YangMills.CGDecomp
 
 /-!
 # `YangMills`
@@ -48,5 +49,6 @@ Lean companion of *The mass of Yang--Mills*.
 * `YangMills.CutSub`  -- the cut as a subspace: invariance, eigenvector in the cut
 * `YangMills.Tensor`  -- diagonal sl2 on a tensor square; highest weight j+k
 * `YangMills.CG`     -- Clebsch-Gordan: V_{j+k} injects into V_j tensor V_k
+* `YangMills.CGDecomp` -- the graded piece `V_j ⊗ V_k`: monomial basis, dimension, the second highest weight not in the range of `cgMap`, the multiplicity-free dimension count
 * `YangMills.Audit`    -- `#print axioms`
 -/

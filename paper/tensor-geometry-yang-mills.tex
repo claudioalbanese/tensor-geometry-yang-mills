@@ -3297,10 +3297,10 @@ which the theorem rests are formalised in Lean~4 (toolchain
 \url{d13f23b}) in the repository's \texttt{lean/} directory, in the modules
 \texttt{Grading}, \texttt{SUn}, \texttt{Simple}, \texttt{Floors},
 \texttt{Cut}, \texttt{LevelCut}, \texttt{Perturb}, \texttt{Growth},
-\texttt{Branch}, \texttt{Variational}, \texttt{Flow}, \texttt{Spin}, \texttt{CutSub}, \texttt{Tensor} and \texttt{CG} of the namespace
+\texttt{Branch}, \texttt{Variational}, \texttt{Flow}, \texttt{Spin}, \texttt{CutSub}, \texttt{Tensor}, \texttt{CG} and \texttt{CGDecomp} of the namespace
 \texttt{YangMills}.
 The finite lattice is \texttt{Basic} and the invariant-graph lemma is
-\texttt{Dressing}; \texttt{Audit} prints the axiom base of each of the $279$ audited declarations
+\texttt{Dressing}; \texttt{Audit} prints the axiom base of each of the $319$ audited declarations
 (only \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; no
 \texttt{sorry}).  Build with \texttt{lake build} and audit the axioms with
 \texttt{lake env lean} on the file \texttt{Audit.lean}.
@@ -3465,6 +3465,21 @@ Clebsch--Gordan, first step: the map $V_{j+k}\to V_j\otimes V_k$ sending
   ($f$, $h$, $e$) and injective
   & \texttt{cgMap}, \texttt{cgMap\_spinWeight}, \texttt{cgMap\_spinF},
   \texttt{cgMap\_spinH}, \texttt{cgMap\_spinE}, \texttt{cgMap\_injective}\\
+the graded piece $V_j\otimes V_k$: the submodule $\mathrm{tensorPiece}$ with
+  monomial basis $\mathrm{tensorMonomialBasis}$ of dimension $(j+1)(k+1)$,
+  invariant under $e$ and $f$, and $\mathrm{cgMap}$ lands in it
+  & \texttt{tensorPiece}, \texttt{tensorMonomialBasis},
+  \texttt{tensorPiece\_finrank}, \texttt{cgMap\_mem\_tensorPiece}\\
+the second highest-weight vector $\mathrm{nextHigh}\,j\,k$ ($j,k\ge1$):
+  $e$-annihilated, weight $j+k-2$, nonzero in characteristic $0$, killed by
+  multiplication, and \emph{not} in the range of $\mathrm{cgMap}$
+  & \texttt{nextHigh}, \texttt{tensorE\_nextHigh}, \texttt{tensorH\_nextHigh},
+  \texttt{nextHigh\_ne\_zero}, \texttt{mulTensor\_nextHigh},
+  \texttt{nextHigh\_not\_mem\_range}\\
+multiplicity-free dimension count:
+  $(j+1)(k+1)=\sum_{r<\min(j,k)+1}(j+k-2r+1)$
+  & \texttt{tensorPiece\_finrank\_sum},
+  \texttt{tensorPiece\_finrank\_eq\_sum}\\
 the series is even when a sign grading exists (as at $SU(2)$): odd
   coefficients of diagonal entries and of the trace vanish, and $e_k=0$ at
   odd $k$ with $v_k$ on the sign $(-1)^ks_{i_0}$
