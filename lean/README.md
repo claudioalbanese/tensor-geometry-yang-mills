@@ -202,6 +202,15 @@ lake env lean YangMills/Audit.lean    # axiom audit
 | | `Sp(3)` floor at `k = 1,2,3,4`: `7/4, 4, 27/4, 10` | `c2Sp3`, `sp3_floor_one` … `sp3_floor_four`, `sp3_adjoint` |
 | | `SO(7)` floor at `k = 1,2,3,4`: `21/8, 6, 10, 117/8` | `c2SO7`, `so7_floor_one` … `so7_floor_four`, `so7_adjoint` |
 | | `F₄` floor at `k = 1,2,3,4`: `6, 13, 21, 30` | `c2F4`, `f4_floor_one` … `f4_floor_four`, `f4_adjoint` |
+| `YangMills.FloorRank2` | the `C₂` floor at every level for `Sp(2)`: `min_{p+q=k} C₂ = k²/4 + k`, attained at `(0,k)` | `sp2_floor_all` |
+| | `G₂`: `min_{p+q=k} C₂ = k²/3 + 5k/3`, attained at `(0,k)` | `g2_floor_all` |
+| | the same in the `½ c_G k² + c_0 k` form (`eq:gen-floor`) | `sp2_floor_growth`, `g2_floor_growth` |
+| `YangMills.FloorRank3` | the `C₂` floor at every level for `Sp(3)`: `min_{p+q+s=k} C₂ = k²/4 + 3k/2`, attained at `(k,0,0)` | `sp3_floor_all` |
+| | `SO(7)` growth: `k²/3 + 9k/4 ≤ C₂` | `so7_floor_growth` |
+| | `Sp(3)` growth: `k²/4 + 3k/2 ≤ C₂` | `sp3_floor_growth` |
+| `YangMills.FloorRank4` | the `C₂` floor at every level for `F₄`: `min_{p+q+s+t=k} C₂ = k²/2 + 11k/2`, attained at `(k,0,0,0)` | `f4_floor_all` |
+| | `SU(4)` growth (`eq:sn-floor`): `k²/8 + 3k/2 ≤ C₂` | `su4_floor_growth`, `su4_floor_sn` |
+| | `F₄` growth: `k²/2 + 11k/2 ≤ C₂` | `f4_floor_growth` |
 
 ## Audit
 
@@ -682,6 +691,17 @@ lake env lean YangMills/Audit.lean    # axiom audit
 'YangMills.cgMapSum_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.cgMapSum_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.range_cgMapSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.sp2_floor_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.g2_floor_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.sp2_floor_growth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.g2_floor_growth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.sp3_floor_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.so7_floor_growth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.sp3_floor_growth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.f4_floor_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.su4_floor_growth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.su4_floor_sn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.f4_floor_growth' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
 No `sorryAx`: every declaration depends only on the three standard axioms

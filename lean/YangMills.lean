@@ -11,6 +11,9 @@ import YangMills.Circuits
 import YangMills.Cut
 import YangMills.LevelCut
 import YangMills.Floors
+import YangMills.FloorRank2
+import YangMills.FloorRank3
+import YangMills.FloorRank4
 import YangMills.Perturb
 import YangMills.Growth
 import YangMills.Branch
@@ -52,6 +55,9 @@ Lean companion of *The mass of Yang--Mills*.
 * `YangMills.Cut`      -- the level cut as a finite matrix: `K(λ)`, spectrum, gap
 * `YangMills.LevelCut` -- the coefficient of `λ^k` only connects level `≤ k`
 * `YangMills.Floors`   -- the `C₂` floors of `Sp(2)`, `Sp(3)`, `SO(7)`, `F₄`
+* `YangMills.FloorRank2` -- the `C₂` floor at every level for `Sp(2)` and `G₂`
+* `YangMills.FloorRank3` -- the `C₂` floor at every level for `Sp(3)` and `SO(7)`
+* `YangMills.FloorRank4` -- the `C₂` floor at every level for `F₄` and `SU(4)`
 * `YangMills.Perturb`  -- the perturbative level bound and the cut for `e_k`, `v_k`
 * `YangMills.Growth`   -- the Catalan majorant and the convergence radius
 * `YangMills.Branch`   -- bounds and uniqueness of the eigenpair in the window

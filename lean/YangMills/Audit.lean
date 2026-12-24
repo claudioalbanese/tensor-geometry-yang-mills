@@ -11,6 +11,9 @@ import YangMills.Circuits
 import YangMills.Cut
 import YangMills.LevelCut
 import YangMills.Floors
+import YangMills.FloorRank2
+import YangMills.FloorRank3
+import YangMills.FloorRank4
 import YangMills.Perturb
 import YangMills.Growth
 import YangMills.Branch
@@ -577,3 +580,17 @@ pairwise disjointness of the summands -/
 #print axioms YangMills.cgMapSum_apply
 #print axioms YangMills.cgMapSum_injective
 #print axioms YangMills.range_cgMapSum
+
+/-! The Casimir floor at every level: rank 2 (`Sp(2)`, `G₂`), rank 3 (`Sp(3)`, `SO(7)`),
+and rank 4 (`F₄`, `SU(4)`) -/
+#print axioms YangMills.sp2_floor_all
+#print axioms YangMills.g2_floor_all
+#print axioms YangMills.sp2_floor_growth
+#print axioms YangMills.g2_floor_growth
+#print axioms YangMills.sp3_floor_all
+#print axioms YangMills.so7_floor_growth
+#print axioms YangMills.sp3_floor_growth
+#print axioms YangMills.f4_floor_all
+#print axioms YangMills.su4_floor_growth
+#print axioms YangMills.su4_floor_sn
+#print axioms YangMills.f4_floor_growth

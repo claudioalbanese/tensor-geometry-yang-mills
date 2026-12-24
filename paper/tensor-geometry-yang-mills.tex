@@ -3323,11 +3323,12 @@ which the theorem rests are formalised in Lean~4 (toolchain
 \url{leanprover/lean4:v4.34.1}, Mathlib pinned at the revision
 \url{d13f23b}) in the repository's \texttt{lean/} directory, in the modules
 \texttt{Grading}, \texttt{SUn}, \texttt{Simple}, \texttt{Floors},
+\texttt{FloorRank2}, \texttt{FloorRank3}, \texttt{FloorRank4},
 \texttt{Cut}, \texttt{LevelCut}, \texttt{Perturb}, \texttt{Growth},
 \texttt{Branch}, \texttt{Variational}, \texttt{Flow}, \texttt{FlowUp}, \texttt{Spin}, \texttt{CutSub}, \texttt{Tensor}, \texttt{CG}, \texttt{CGDecomp}, \texttt{CGSecond}, \texttt{CGDet}, \texttt{CGGen}, \texttt{CGThird}, \texttt{KerE}, \texttt{PieceWeight}, \texttt{CGStr}, \texttt{WeightSpace}, \texttt{CGKer}, \texttt{WeightProj} and \texttt{CGComplete} of the namespace
 \texttt{YangMills}.
 The finite lattice is \texttt{Basic} and the invariant-graph lemma is
-\texttt{Dressing}; \texttt{Audit} prints the axiom base of each of the $474$ audited declarations
+\texttt{Dressing}; \texttt{Audit} prints the axiom base of each of the $485$ audited declarations
 (only \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; no
 \texttt{sorry}).  Build with \texttt{lake build} and audit the axioms with
 \texttt{lake env lean} on the file \texttt{Audit.lean}.  One entry of the
@@ -3750,6 +3751,26 @@ $C_2$ floors at $k=1,2,3,4$ for $Sp(2)$, $Sp(3)$, $SO(7)$, $F_4$
   \texttt{f4\_floor\_four}\\
 $C_2(\mathrm{adj})=h^\vee$: $3,4,5,9$ for $Sp(2)$, $Sp(3)$, $SO(7)$, $F_4$
   & \texttt{sp2\_adjoint} \dots\ \texttt{f4\_adjoint}\\
+$Sp(2)$: $\min_{p+q=k}C_2=k^2/4+k$, attained at $(0,k)$; $G_2$:
+  $\min_{p+q=k}C_2=k^2/3+5k/3$, attained at $(0,k)$; both at every level
+  \eqref{eq:gen-floor}
+  & \texttt{sp2\_\allowbreak floor\_\allowbreak all},
+  \texttt{g2\_\allowbreak floor\_\allowbreak all},
+  \texttt{sp2\_\allowbreak floor\_\allowbreak growth},
+  \texttt{g2\_\allowbreak floor\_\allowbreak growth}\\
+$Sp(3)$: $\min_{p+q+s=k}C_2=k^2/4+3k/2$, attained at $(k,0,0)$, and
+  $C_2\ge k^2/4+3k/2$ for all $(p,q,s)$; $SO(7)$ growth
+  $C_2\ge k^2/3+9k/4$ at every level \eqref{eq:gen-floor}
+  & \texttt{sp3\_\allowbreak floor\_\allowbreak all},
+  \texttt{so7\_\allowbreak floor\_\allowbreak growth},
+  \texttt{sp3\_\allowbreak floor\_\allowbreak growth}\\
+$F_4$: $\min_{p+q+s+t=k}C_2=k^2/2+11k/2$, attained at $(k,0,0,0)$, and
+  $C_2\ge k^2/2+11k/2$ for all $(p,q,s,t)$ \eqref{eq:gen-floor};
+  $SU(4)$ growth $C_2\ge k^2/8+3k/2$ at every level \eqref{eq:sn-floor}
+  & \texttt{f4\_\allowbreak floor\_\allowbreak all},
+  \texttt{su4\_\allowbreak floor\_\allowbreak growth},
+  \texttt{su4\_\allowbreak floor\_\allowbreak sn},
+  \texttt{f4\_\allowbreak floor\_\allowbreak growth}\\
 \end{longtable}}
 
 
