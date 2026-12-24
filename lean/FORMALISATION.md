@@ -41,6 +41,7 @@ rest can be done.
 | the eigenvalue recurrence collapses: `e (k+1) = ∑ x, B i₀ x * v k x` | `YangMills.Growth` (`pertE_step`) |
 | the Catalan majorant: if `δ ≤ |a i - e₀|` (`i ≠ i₀`) and `∑ x, |B i x| ≤ β`, then `|v k i| ≤ Cat k (β/δ)^k` and `|e k| ≤ β Cat (k-1) (β/δ)^{k-1}` | `YangMills.Growth` (`pert_bound`) |
 | the geometric form `|e k| ≤ β (4β/δ)^{k-1}` and absolute convergence of both series for `4β|λ| < δ` | `YangMills.Growth` (`pertE_bound_geom`, `pertV_bound_geom`, `summable_pertE`, `summable_pertV`) |
+| the limits `E(λ) = ∑ e k λ^k`, `V i(λ) = ∑ v k i λ^k` solve the eigenvalue equation `E V i = a i V i + λ ∑ x, B i x V x` (summing `pert_order` against `λ^k`) | `YangMills.Growth` (`tsum_eigen_equation`) |
 | evenness of the series when a sign grading exists: odd coefficients of diagonal entries vanish | `YangMills.LevelCut` (`coefMat_parity`, `coefMat_diag_odd_zero`) |
 | the Casimir floors at `k = 1,2,3,4` and `C₂(adj) = h∨` for `Sp(2)`, `Sp(3)`, `SO(7)`, `F₄` | `YangMills.Floors` |
 
@@ -63,10 +64,14 @@ known to converge: `pert_bound` gives the Catalan majorant
 `|v k i| ≤ Cat k (β/δ)^k`, `|e k| ≤ β Cat (k-1) (β/δ)^{k-1}` when the levels are
 separated by `δ` and the rows of `B` are bounded by `β` in `ℓ¹`, hence
 `|e k| ≤ β (4β/δ)^{k-1}` and `summable_pertE`, `summable_pertV` give absolute
-convergence for `4β|λ| < δ`.  What is still missing is the analytic transfer
-itself: the limit of the series must be shown to be the ground eigenvalue (and
-eigenvector) branch of the finite cut `K(λ)`, i.e. a Rellich-type analytic
-perturbation theorem, and then the cut space has to be built as an honest
+convergence for `4β|λ| < δ`.  Moreover `tsum_eigen_equation` shows that the
+limits themselves solve the eigenvalue equation
+`E V i = a i V i + λ ∑ x, B i x V x` (the coefficient identity `pert_order`
+summed against `λ^k`, using the Cauchy product).  What is still missing is the
+identification with the *ground* eigenvalue of the finite cut: one has to show
+that the limiting eigenvalue branch is the one continuous from `e₀` (a
+Rellich-type analytic perturbation theorem), and then the cut space has to be
+built as an honest
 finite-dimensional Hilbert space
 (spin networks on the block with `j ≤ L/2` on every link), `K^{(L)}` as a real
 symmetric matrix on it, and the statement proved: for `k ≤ L` the coefficient

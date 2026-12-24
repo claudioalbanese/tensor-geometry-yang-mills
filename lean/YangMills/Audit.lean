@@ -160,3 +160,8 @@ Axiom audit of every certified declaration of the companion article
 #print axioms YangMills.ne_of_gap
 #print axioms YangMills.summable_pertE
 #print axioms YangMills.summable_pertV
+#print axioms YangMills.summable_pertE_abs
+#print axioms YangMills.summable_pertV_abs
+#print axioms YangMills.tsum_succ_eq
+#print axioms YangMills.sum_range_mul_lam
+#print axioms YangMills.tsum_eigen_equation

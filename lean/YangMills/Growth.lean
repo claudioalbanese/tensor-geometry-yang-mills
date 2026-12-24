@@ -305,14 +305,14 @@ theorem ne_of_gap (a : Fin n → ℝ) (i0 : Fin n) (e0 δ : ℝ) (hδ : 0 < δ)
   rw [h, sub_self, abs_zero] at h1
   linarith
 
-/-- **Convergence of the eigenvalue series.**  If the levels are separated by
-`δ` and `B` has row `ℓ¹` norm at most `β`, then `∑ k, e k λ^k` is absolutely
-convergent for `4 β |λ| < δ`. -/
-theorem summable_pertE (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ) (i0 : Fin n)
+/-- **Absolute convergence of the eigenvalue series.**  If the levels are
+separated by `δ` and `B` has row `ℓ¹` norm at most `β`, then `∑ k, |e k λ^k|`
+converges for `4 β |λ| < δ`. -/
+theorem summable_pertE_abs (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ) (i0 : Fin n)
     (e0 δ β : ℝ) (hδ : 0 < δ) (hgap : ∀ i, i ≠ i0 → δ ≤ |a i - e0|)
     (hβ0 : 0 ≤ β) (hβ : ∀ i, ∑ x, |B i x| ≤ β) (lam : ℝ)
     (hlam : 4 * β * |lam| < δ) :
-    Summable (fun k => pertE a B i0 e0 k * lam ^ k) := by
+    Summable (fun k => |pertE a B i0 e0 k * lam ^ k|) := by
   have hne := ne_of_gap a i0 e0 δ hδ hgap
   rw [← summable_nat_add_iff 1]
   have hr : 4 * β * |lam| / δ < 1 := by
@@ -320,9 +320,9 @@ theorem summable_pertE (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ) (i0 
     exact hlam
   have hgeom : Summable (fun k : ℕ => β * |lam| * (4 * β * |lam| / δ) ^ k) := by
     have h0 : Summable (fun k : ℕ => (4 * β * |lam| / δ) ^ k) :=
-      summable_geometric_of_norm_lt_one (by rwa [Real.norm_eq_abs, abs_of_nonneg (by positivity)])
+      summable_geometric_of_norm_lt_one
+        (by rwa [Real.norm_eq_abs, abs_of_nonneg (by positivity)])
     exact h0.mul_left (β * |lam|)
-  refine Summable.of_abs (f := fun k : ℕ => pertE a B i0 e0 (k + 1) * lam ^ (k + 1)) ?_
   refine Summable.of_nonneg_of_le
     (f := fun k : ℕ => β * |lam| * (4 * β * |lam| / δ) ^ k)
     (g := fun k : ℕ => |pertE a B i0 e0 (k + 1) * lam ^ (k + 1)|)
@@ -339,19 +339,29 @@ theorem summable_pertE (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ) (i0 
         rw [hr', mul_pow, pow_succ]
         ring
 
-/-- **Convergence of the eigenvector series**, componentwise, in the same disc. -/
-theorem summable_pertV (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ) (i0 : Fin n)
+/-- **Convergence of the eigenvalue series.**  If the levels are separated by
+`δ` and `B` has row `ℓ¹` norm at most `β`, then `∑ k, e k λ^k` is absolutely
+convergent for `4 β |λ| < δ`. -/
+theorem summable_pertE (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ) (i0 : Fin n)
+    (e0 δ β : ℝ) (hδ : 0 < δ) (hgap : ∀ i, i ≠ i0 → δ ≤ |a i - e0|)
+    (hβ0 : 0 ≤ β) (hβ : ∀ i, ∑ x, |B i x| ≤ β) (lam : ℝ)
+    (hlam : 4 * β * |lam| < δ) :
+    Summable (fun k => pertE a B i0 e0 k * lam ^ k) :=
+  (summable_pertE_abs a B i0 e0 δ β hδ hgap hβ0 hβ lam hlam).of_abs
+
+/-- **Absolute convergence of the eigenvector series**, componentwise. -/
+theorem summable_pertV_abs (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ) (i0 : Fin n)
     (e0 δ β : ℝ) (hδ : 0 < δ) (hgap : ∀ i, i ≠ i0 → δ ≤ |a i - e0|)
     (hβ0 : 0 ≤ β) (hβ : ∀ i, ∑ x, |B i x| ≤ β) (lam : ℝ)
     (hlam : 4 * β * |lam| < δ) (i : Fin n) :
-    Summable (fun k => pertV a B i0 e0 k i * lam ^ k) := by
+    Summable (fun k => |pertV a B i0 e0 k i * lam ^ k|) := by
   have hne := ne_of_gap a i0 e0 δ hδ hgap
   have hr : 4 * β * |lam| / δ < 1 := by
     rw [div_lt_one hδ]
     exact hlam
   have hgeom : Summable (fun k : ℕ => (4 * β * |lam| / δ) ^ k) :=
-    summable_geometric_of_norm_lt_one (by rwa [Real.norm_eq_abs, abs_of_nonneg (by positivity)])
-  refine Summable.of_abs (f := fun k : ℕ => pertV a B i0 e0 k i * lam ^ k) ?_
+    summable_geometric_of_norm_lt_one
+      (by rwa [Real.norm_eq_abs, abs_of_nonneg (by positivity)])
   refine Summable.of_nonneg_of_le
     (f := fun k : ℕ => (4 * β * |lam| / δ) ^ k)
     (g := fun k : ℕ => |pertV a B i0 e0 k i * lam ^ k|)
@@ -363,5 +373,249 @@ theorem summable_pertV (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ) (i0 
     _ = (4 * β * |lam| / δ) ^ k := by
         have hr' : 4 * β * |lam| / δ = (4 * β / δ) * |lam| := by ring
         rw [hr', mul_pow]
+
+/-- **Convergence of the eigenvector series**, componentwise, in the same disc. -/
+theorem summable_pertV (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ) (i0 : Fin n)
+    (e0 δ β : ℝ) (hδ : 0 < δ) (hgap : ∀ i, i ≠ i0 → δ ≤ |a i - e0|)
+    (hβ0 : 0 ≤ β) (hβ : ∀ i, ∑ x, |B i x| ≤ β) (lam : ℝ)
+    (hlam : 4 * β * |lam| < δ) (i : Fin n) :
+    Summable (fun k => pertV a B i0 e0 k i * lam ^ k) :=
+  (summable_pertV_abs a B i0 e0 δ β hδ hgap hβ0 hβ lam hlam i).of_abs
+
+/-! ### The limit of the series solves the eigenvalue equation -/
+
+/-- A shifted sum: `∑' k, f (k+1) = ∑' k, f k - f 0`. -/
+theorem tsum_succ_eq (f : ℕ → ℝ) (hf : Summable f) :
+    (∑' k, f (k + 1)) = (∑' k, f k) - f 0 := by
+  have h := hf.tsum_eq_zero_add
+  linarith
+
+/-- The Cauchy-product reindexing: the `n`-th coefficient of the product of the
+two series is the sum over the antidiagonal `k + l = n`, written with
+`Finset.range`. -/
+theorem sum_range_mul_lam (f g : ℕ → ℝ) (lam : ℝ) (n : ℕ) :
+    (∑ k ∈ Finset.range (n + 1), (f k * lam ^ k) * (g (n - k) * lam ^ (n - k)))
+      = (∑ k ∈ Finset.range (n + 1), f k * g (n - k)) * lam ^ n := by
+  rw [Finset.sum_mul]
+  refine Finset.sum_congr rfl (fun k hk => ?_)
+  have hkn : k ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
+  calc (f k * lam ^ k) * (g (n - k) * lam ^ (n - k))
+      = f k * g (n - k) * (lam ^ k * lam ^ (n - k)) := by ring
+    _ = f k * g (n - k) * lam ^ n := by rw [← pow_add, Nat.add_sub_of_le hkn]
+
+/-- **The limit of the formal solution is an eigenpair.**  For `4 β |λ| < δ` the
+series `∑ k, e k λ^k` and `∑ k, v k i λ^k` converge absolutely, and their
+limits `E(λ)`, `V(λ)` satisfy
+`E(λ) V_i(λ) = a_i V_i(λ) + λ ∑_x B_{ix} V_x(λ)` for every `i`: summing the
+coefficient identity `pert_order` against `λ^k` gives exactly the eigenvalue
+equation `(A + λB) v = e v`. -/
+theorem tsum_eigen_equation (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ) (i0 : Fin n)
+    (e0 δ β : ℝ) (ha0 : a i0 = e0) (hδ : 0 < δ) (hgap : ∀ i, i ≠ i0 → δ ≤ |a i - e0|)
+    (hβ0 : 0 ≤ β) (hβ : ∀ i, ∑ x, |B i x| ≤ β) (lam : ℝ)
+    (hlam : 4 * β * |lam| < δ) (i : Fin n) :
+    (∑' k, pertE a B i0 e0 k * lam ^ k) * (∑' k, pertV a B i0 e0 k i * lam ^ k)
+      = a i * (∑' k, pertV a B i0 e0 k i * lam ^ k)
+        + lam * ∑ x, B i x * (∑' k, pertV a B i0 e0 k x * lam ^ k) := by
+  have hne := ne_of_gap a i0 e0 δ hδ hgap
+  -- absolute convergence
+  have hEabs := summable_pertE_abs a B i0 e0 δ β hδ hgap hβ0 hβ lam hlam
+  have hVabs : ∀ j, Summable (fun k => |pertV a B i0 e0 k j * lam ^ k|) :=
+    fun j => summable_pertV_abs a B i0 e0 δ β hδ hgap hβ0 hβ lam hlam j
+  have hE : Summable (fun k => pertE a B i0 e0 k * lam ^ k) := hEabs.of_abs
+  have hV : ∀ j, Summable (fun k => pertV a B i0 e0 k j * lam ^ k) :=
+    fun j => (hVabs j).of_abs
+  have hEabs' : Summable (fun k => ‖pertE a B i0 e0 k * lam ^ k‖) := by
+    simpa only [Real.norm_eq_abs] using hEabs
+  have hVabs' : ∀ j, Summable (fun k => ‖pertV a B i0 e0 k j * lam ^ k‖) := by
+    intro j
+    simpa only [Real.norm_eq_abs] using hVabs j
+  -- the shifted eigenvector sum
+  have hshiftV : (∑' k : ℕ, pertV a B i0 e0 (k + 1) i * lam ^ (k + 1))
+      = (∑' k, pertV a B i0 e0 k i * lam ^ k) - pertV a B i0 e0 0 i := by
+    have h := tsum_succ_eq (fun k => pertV a B i0 e0 k i * lam ^ k) (hV i)
+    simpa using h
+  -- the coefficient identity, multiplied by `λ^{k+1}`
+  have hterm : ∀ k : ℕ,
+      a i * (pertV a B i0 e0 (k + 1) i * lam ^ (k + 1))
+          + (∑ x, B i x * pertV a B i0 e0 k x) * lam ^ (k + 1)
+        = e0 * (pertV a B i0 e0 (k + 1) i * lam ^ (k + 1))
+          + (∑ m ∈ Finset.Icc 1 (k + 1),
+                pertE a B i0 e0 m * pertV a B i0 e0 (k + 1 - m) i) * lam ^ (k + 1) := by
+    intro k
+    have ho := pert_order a B i0 e0 hne (k + 1) (by omega) i
+    have hk1 : k + 1 - 1 = k := by omega
+    rw [hk1, pertE_zero] at ho
+    calc a i * (pertV a B i0 e0 (k + 1) i * lam ^ (k + 1))
+          + (∑ x, B i x * pertV a B i0 e0 k x) * lam ^ (k + 1)
+        = (a i * pertV a B i0 e0 (k + 1) i
+            + ∑ x, B i x * pertV a B i0 e0 k x) * lam ^ (k + 1) := by ring
+      _ = (e0 * pertV a B i0 e0 (k + 1) i
+            + ∑ m ∈ Finset.Icc 1 (k + 1),
+                pertE a B i0 e0 m * pertV a B i0 e0 (k + 1 - m) i) * lam ^ (k + 1) := by
+            rw [ho]
+      _ = e0 * (pertV a B i0 e0 (k + 1) i * lam ^ (k + 1))
+            + (∑ m ∈ Finset.Icc 1 (k + 1),
+                pertE a B i0 e0 m * pertV a B i0 e0 (k + 1 - m) i) * lam ^ (k + 1) := by
+            ring
+  -- the summability of the four pieces
+  have sA : Summable (fun k : ℕ => a i * (pertV a B i0 e0 (k + 1) i * lam ^ (k + 1))) :=
+    ((summable_nat_add_iff (f := fun k => pertV a B i0 e0 k i * lam ^ k) 1).mpr
+      (hV i)).mul_left (a i)
+  have sC : Summable (fun k : ℕ => e0 * (pertV a B i0 e0 (k + 1) i * lam ^ (k + 1))) :=
+    ((summable_nat_add_iff (f := fun k => pertV a B i0 e0 k i * lam ^ k) 1).mpr
+      (hV i)).mul_left e0
+  have sB : Summable (fun k : ℕ => (∑ x, B i x * pertV a B i0 e0 k x) * lam ^ (k + 1)) := by
+    have hr : 4 * β * |lam| / δ < 1 := by
+      rw [div_lt_one hδ]
+      exact hlam
+    have hgeom : Summable (fun k : ℕ => β * |lam| * (4 * β * |lam| / δ) ^ k) := by
+      have h0 : Summable (fun k : ℕ => (4 * β * |lam| / δ) ^ k) :=
+        summable_geometric_of_norm_lt_one
+          (by rwa [Real.norm_eq_abs, abs_of_nonneg (by positivity)])
+      exact h0.mul_left (β * |lam|)
+    refine Summable.of_abs (f := fun k : ℕ =>
+      (∑ x, B i x * pertV a B i0 e0 k x) * lam ^ (k + 1)) ?_
+    refine Summable.of_nonneg_of_le
+      (f := fun k : ℕ => β * |lam| * (4 * β * |lam| / δ) ^ k)
+      (g := fun k : ℕ => |(∑ x, B i x * pertV a B i0 e0 k x) * lam ^ (k + 1)|)
+      (fun k => abs_nonneg _) (fun k => ?_) hgeom
+    rw [abs_mul, abs_pow]
+    have hsum : |∑ x, B i x * pertV a B i0 e0 k x|
+        ≤ β * (4 * β / δ) ^ k := by
+      calc |∑ x, B i x * pertV a B i0 e0 k x|
+          ≤ ∑ x, |B i x * pertV a B i0 e0 k x| := Finset.abs_sum_le_sum_abs _ _
+        _ = ∑ x, |B i x| * |pertV a B i0 e0 k x| :=
+            Finset.sum_congr rfl (fun x _ => abs_mul _ _)
+        _ ≤ ∑ x, |B i x| * (4 * β / δ) ^ k :=
+            Finset.sum_le_sum (fun x _ => mul_le_mul_of_nonneg_left
+              (pertV_bound_geom a B i0 e0 δ β hne hδ hgap hβ0 hβ k x) (abs_nonneg _))
+        _ = (∑ x, |B i x|) * (4 * β / δ) ^ k := by rw [Finset.sum_mul]
+        _ ≤ β * (4 * β / δ) ^ k :=
+            mul_le_mul_of_nonneg_right (hβ i) (by positivity)
+    calc |∑ x, B i x * pertV a B i0 e0 k x| * |lam| ^ (k + 1)
+        ≤ (β * (4 * β / δ) ^ k) * |lam| ^ (k + 1) :=
+          mul_le_mul_of_nonneg_right hsum (by positivity)
+      _ = β * |lam| * (4 * β * |lam| / δ) ^ k := by
+          have hr' : 4 * β * |lam| / δ = (4 * β / δ) * |lam| := by ring
+          rw [hr', mul_pow, pow_succ]
+          ring
+  -- the Cauchy product
+  set cc : ℕ → ℝ := fun n => ∑ m ∈ Finset.range (n + 1),
+    pertE a B i0 e0 m * pertV a B i0 e0 (n - m) i with hcc
+  have hcauchy : (∑' k, pertE a B i0 e0 k * lam ^ k)
+        * (∑' k, pertV a B i0 e0 k i * lam ^ k)
+      = ∑' n, cc n * lam ^ n := by
+    rw [tsum_mul_tsum_eq_tsum_sum_range_of_summable_norm hEabs' (hVabs' i)]
+    refine tsum_congr (fun n => ?_)
+    exact sum_range_mul_lam (fun k => pertE a B i0 e0 k)
+      (fun k => pertV a B i0 e0 k i) lam n
+  have hccabs : Summable (fun n : ℕ => cc n * lam ^ n) := by
+    have h := summable_norm_sum_mul_range_of_summable_norm
+      (f := fun k => pertE a B i0 e0 k * lam ^ k)
+      (g := fun k => pertV a B i0 e0 k i * lam ^ k) hEabs' (hVabs' i)
+    refine Summable.of_norm (f := fun n : ℕ => cc n * lam ^ n) ?_
+    refine h.congr (fun n => ?_)
+    rw [← sum_range_mul_lam (fun k => pertE a B i0 e0 k)
+      (fun k => pertV a B i0 e0 k i) lam n]
+  have hcc0 : cc 0 = e0 * pertV a B i0 e0 0 i := by
+    simp [hcc, pertE_zero]
+  -- the `Icc` form of the Cauchy coefficient
+  have hrel : ∀ k : ℕ,
+      (∑ m ∈ Finset.Icc 1 (k + 1),
+          pertE a B i0 e0 m * pertV a B i0 e0 (k + 1 - m) i) * lam ^ (k + 1)
+        = cc (k + 1) * lam ^ (k + 1)
+          - e0 * (pertV a B i0 e0 (k + 1) i * lam ^ (k + 1)) := by
+    intro k
+    have hsplit : cc (k + 1)
+        = (∑ m ∈ Finset.Icc 1 (k + 1),
+            pertE a B i0 e0 m * pertV a B i0 e0 (k + 1 - m) i)
+          + e0 * pertV a B i0 e0 (k + 1) i := by
+      have hset : Finset.range (k + 2) = insert 0 (Finset.Icc 1 (k + 1)) := by
+        ext m
+        simp only [Finset.mem_range, Finset.mem_insert, Finset.mem_Icc]
+        omega
+      rw [hcc]
+      simp only
+      rw [show Finset.range (k + 1 + 1) = insert 0 (Finset.Icc 1 (k + 1)) from hset,
+        Finset.sum_insert (by simp [Finset.mem_Icc]), pertE_zero, Nat.sub_zero]
+      ring
+    rw [hsplit]
+    ring
+  have s1 : Summable (fun k : ℕ => cc (k + 1) * lam ^ (k + 1)) :=
+    (summable_nat_add_iff (f := fun n => cc n * lam ^ n) 1).mpr hccabs
+  have sD : Summable (fun k : ℕ => (∑ m ∈ Finset.Icc 1 (k + 1),
+      pertE a B i0 e0 m * pertV a B i0 e0 (k + 1 - m) i) * lam ^ (k + 1)) := by
+    rw [show (fun k : ℕ => (∑ m ∈ Finset.Icc 1 (k + 1),
+        pertE a B i0 e0 m * pertV a B i0 e0 (k + 1 - m) i) * lam ^ (k + 1))
+      = fun k => cc (k + 1) * lam ^ (k + 1)
+          - e0 * (pertV a B i0 e0 (k + 1) i * lam ^ (k + 1)) from funext hrel]
+    exact s1.sub sC
+  -- the four pieces of the sum
+  have hA : (∑' k : ℕ, a i * (pertV a B i0 e0 (k + 1) i * lam ^ (k + 1)))
+      = a i * ((∑' k, pertV a B i0 e0 k i * lam ^ k) - pertV a B i0 e0 0 i) := by
+    rw [tsum_mul_left, hshiftV]
+  have hC : (∑' k : ℕ, e0 * (pertV a B i0 e0 (k + 1) i * lam ^ (k + 1)))
+      = e0 * ((∑' k, pertV a B i0 e0 k i * lam ^ k) - pertV a B i0 e0 0 i) := by
+    rw [tsum_mul_left, hshiftV]
+  have hB : (∑' k : ℕ, (∑ x, B i x * pertV a B i0 e0 k x) * lam ^ (k + 1))
+      = lam * ∑ x, B i x * (∑' k, pertV a B i0 e0 k x * lam ^ k) := by
+    have h1 : (fun k : ℕ => (∑ x, B i x * pertV a B i0 e0 k x) * lam ^ (k + 1))
+        = fun k => lam * ∑ x : Fin n, B i x * (pertV a B i0 e0 k x * lam ^ k) := by
+      funext k
+      rw [pow_succ, Finset.sum_mul, Finset.mul_sum]
+      exact Finset.sum_congr rfl (fun x _ => by ring)
+    rw [h1, tsum_mul_left]
+    congr 1
+    rw [Summable.tsum_finsetSum (s := Finset.univ)
+      (f := fun x k => B i x * (pertV a B i0 e0 k x * lam ^ k))
+      (fun x _ => (hV x).mul_left (B i x))]
+    exact Finset.sum_congr rfl (fun x _ => by rw [tsum_mul_left])
+  have hDsum : (∑' k : ℕ, (∑ m ∈ Finset.Icc 1 (k + 1),
+        pertE a B i0 e0 m * pertV a B i0 e0 (k + 1 - m) i) * lam ^ (k + 1))
+      = (∑' k : ℕ, cc (k + 1) * lam ^ (k + 1))
+        - e0 * (∑' k : ℕ, pertV a B i0 e0 (k + 1) i * lam ^ (k + 1)) := by
+    rw [show (fun k : ℕ => (∑ m ∈ Finset.Icc 1 (k + 1),
+        pertE a B i0 e0 m * pertV a B i0 e0 (k + 1 - m) i) * lam ^ (k + 1))
+      = fun k => cc (k + 1) * lam ^ (k + 1)
+          - e0 * (pertV a B i0 e0 (k + 1) i * lam ^ (k + 1)) from funext hrel,
+      Summable.tsum_sub s1 sC, tsum_mul_left]
+  have hD : (∑' k : ℕ, (∑ m ∈ Finset.Icc 1 (k + 1),
+        pertE a B i0 e0 m * pertV a B i0 e0 (k + 1 - m) i) * lam ^ (k + 1))
+      = (∑' k, pertE a B i0 e0 k * lam ^ k) * (∑' k, pertV a B i0 e0 k i * lam ^ k)
+        - e0 * (∑' k, pertV a B i0 e0 k i * lam ^ k) := by
+    rw [hDsum, tsum_succ_eq (fun n => cc n * lam ^ n) hccabs, hcc0, hshiftV, ← hcauchy]
+    ring
+  -- assemble
+  have hsum : (∑' k : ℕ, (a i * (pertV a B i0 e0 (k + 1) i * lam ^ (k + 1))
+        + (∑ x, B i x * pertV a B i0 e0 k x) * lam ^ (k + 1)))
+      = (∑' k : ℕ, (e0 * (pertV a B i0 e0 (k + 1) i * lam ^ (k + 1))
+        + (∑ m ∈ Finset.Icc 1 (k + 1),
+            pertE a B i0 e0 m * pertV a B i0 e0 (k + 1 - m) i) * lam ^ (k + 1))) := by
+    simp only [hterm]
+  have hLHS : (∑' k : ℕ, (a i * (pertV a B i0 e0 (k + 1) i * lam ^ (k + 1))
+          + (∑ x, B i x * pertV a B i0 e0 k x) * lam ^ (k + 1)))
+      = a i * (∑' k, pertV a B i0 e0 k i * lam ^ k)
+        + lam * ∑ x, B i x * (∑' k, pertV a B i0 e0 k x * lam ^ k)
+        - a i * pertV a B i0 e0 0 i := by
+    rw [Summable.tsum_add sA sB, hA, hB]
+    ring
+  have hRHS : (∑' k : ℕ, (e0 * (pertV a B i0 e0 (k + 1) i * lam ^ (k + 1))
+          + (∑ m ∈ Finset.Icc 1 (k + 1),
+              pertE a B i0 e0 m * pertV a B i0 e0 (k + 1 - m) i) * lam ^ (k + 1)))
+      = (∑' k, pertE a B i0 e0 k * lam ^ k) * (∑' k, pertV a B i0 e0 k i * lam ^ k)
+        - e0 * pertV a B i0 e0 0 i := by
+    rw [Summable.tsum_add sC sD, hC, hD]
+    ring
+  rw [hLHS, hRHS] at hsum
+  -- the `i = i₀` case
+  have hv0 : pertV a B i0 e0 0 i = if i = i0 then (1 : ℝ) else 0 :=
+    congrFun (pertV_zero a B i0 e0) i
+  by_cases hii : i = i0
+  · subst hii
+    simp only [hv0, ↓reduceIte, ha0, mul_one] at hsum
+    rw [ha0]
+    linarith
+  · simp only [hv0, hii, ↓reduceIte, mul_zero] at hsum
+    linarith
 
 end YangMills

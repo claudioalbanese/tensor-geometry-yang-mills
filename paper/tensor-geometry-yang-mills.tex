@@ -3298,7 +3298,7 @@ which the theorem rests are formalised in Lean~4 (toolchain
 \texttt{Cut}, \texttt{LevelCut}, \texttt{Perturb} and \texttt{Growth} of the
 namespace \texttt{YangMills}.
 The finite lattice is \texttt{Basic} and the invariant-graph lemma is
-\texttt{Dressing}; \texttt{Audit} prints the axiom base of each of the $118$ audited declarations
+\texttt{Dressing}; \texttt{Audit} prints the axiom base of each of the $123$ audited declarations
 (only \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; no
 \texttt{sorry}).  Build with \texttt{lake build} and audit the axioms with
 \texttt{lake env lean} on the file \texttt{Audit.lean}.
@@ -3339,6 +3339,9 @@ since $\mathrm{Cat}_k\le4^k$: $|e_k|\le\beta(4\beta/\delta)^{k-1}$, and both
   series $\sum_ke_k\lambda^k$, $\sum_kv_k(i)\lambda^k$ converge for
   $4\beta|\lambda|<\delta$ & \texttt{pertE\_bound\_geom}, \texttt{summable\_pertE},
   \texttt{summable\_pertV}\\
+the limits $E(\lambda)=\sum_ke_k\lambda^k$, $V_i(\lambda)=\sum_kv_k(i)\lambda^k$
+  solve the eigenvalue equation $E V_i=a_iV_i+\lambda\sum_xB'_{ix}V_x$ for
+  $4\beta|\lambda|<\delta$ & \texttt{tsum\_eigen\_equation}\\
 the series is even when a sign grading exists (as at $SU(2)$): odd
   coefficients of diagonal entries and of the trace vanish, and $e_k=0$ at
   odd $k$ with $v_k$ on the sign $(-1)^ks_{i_0}$
