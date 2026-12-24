@@ -115,6 +115,7 @@ lake env lean YangMills/Audit.lean    # axiom audit
 | | the ground energy of the branch is simple: any two nonzero eigenvectors with the series eigenvalue are proportional; an eigenpair with `|e' - e₀| ≤ δ/2` has `v' i₀ ≠ 0` | `eigen_branch_simple`, `eigen_vacuum_ne` |
 | | quantitative gap at the branch: a nonzero eigenvector not proportional to the branch has energy `≥ E(λ) + 7δ/16` (same for the cut matrix) | `eigen_branch_gap`, `cut_branch_gap`, `cut_branch_simple` |
 | | the cut ground energies converge to the branch: `|E_L(λ) - E(λ)| ≤ 2β|λ| r^L/(1 - r)`, `r = 4β|λ|/δ` | `cut_ground_converges` |
+| | item (i) at the branch in one statement: the series solve `(A + λB) V = E V`, `E` is least, the branch is simple, `E_L → E` | `branch_summary` |
 | | geometric comparison: `|g k| ≤ c r^k` (`r < 1`) gives `|∑' g| ≤ c (1 - r)⁻¹` | `tsum_abs_le_geom` |
 | `YangMills.Cut` (spectral facts) | `E₀` is an eigenvalue and `E₀ ≤` every eigenvalue | `ground_mem`, `ground_le` |
 | | the gap is the excess of an excited eigenvalue, `μ ≥ 0` | `gap_eq_excess`, `gap_nonneg` |
@@ -282,6 +283,7 @@ lake env lean YangMills/Audit.lean    # axiom audit
 'YangMills.cut_branch_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.cut_branch_simple' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.cut_ground_converges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.branch_summary' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
 No `sorryAx`: every declaration depends only on the three standard axioms

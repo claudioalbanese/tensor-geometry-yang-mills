@@ -54,6 +54,7 @@ rest can be done.
 | the ground energy of the branch is simple: any two nonzero eigenvectors with the series eigenvalue are proportional; an eigenpair with `|e' - e₀| ≤ δ/2` has `v' i₀ ≠ 0` | `YangMills.Branch` (`eigen_branch_simple`, `eigen_vacuum_ne`) |
 | quantitative gap at the branch: a nonzero eigenvector not proportional to the branch has energy `≥ E(λ) + 7δ/16`; the same for the cut matrix | `YangMills.Branch` (`eigen_branch_gap`, `cut_branch_gap`, `cut_branch_simple`) |
 | the cut ground energies converge to the branch: `|E_L(λ) - E(λ)| ≤ 2β|λ| r^L / (1 - r)`, `r = 4β|λ|/δ` | `YangMills.Branch` (`cut_ground_converges`) |
+| item (i) at the branch in **one statement**: the series solve `(A + λB) V = E V`, `E` is the least eigenvalue, the branch is simple, and `E_L → E` | `YangMills.Branch` (`branch_summary`) |
 | evenness of the series when a sign grading exists: odd coefficients of diagonal entries vanish | `YangMills.LevelCut` (`coefMat_parity`, `coefMat_diag_odd_zero`) |
 | the Casimir floors at `k = 1,2,3,4` and `C₂(adj) = h∨` for `Sp(2)`, `Sp(3)`, `SO(7)`, `F₄` | `YangMills.Floors` |
 
@@ -71,25 +72,28 @@ perturbative form: for a formal solution of the eigenvalue equation
 positive levels, `supp_vk` shows `v k` is supported on the levels `≤ k`, and
 `series_agree` shows that two solutions whose `B`'s differ only off the cut
 agree in `e k` and in `v k` on the levels `≤ L` for `k ≤ L`.
-*Remaining:* the formal series of `YangMills.Perturb` / `YangMills.Growth` is now
-known to converge: `pert_bound` gives the Catalan majorant
-`|v k i| ≤ Cat k (β/δ)^k`, `|e k| ≤ β Cat (k-1) (β/δ)^{k-1}` when the levels are
-separated by `δ` and the rows of `B` are bounded by `β` in `ℓ¹`, hence
-`|e k| ≤ β (4β/δ)^{k-1}` and `summable_pertE`, `summable_pertV` give absolute
-convergence for `4β|λ| < δ`.  Moreover `tsum_eigen_equation` shows that the
-limits themselves solve the eigenvalue equation
-`E V i = a i V i + λ ∑ x, B i x V x` (the coefficient identity `pert_order`
-summed against `λ^k`, using the Cauchy product).  What is still missing is the
-identification with the *ground* eigenvalue of the finite cut: one has to show
-that the limiting eigenvalue branch is the one continuous from `e₀` (a
-Rellich-type analytic perturbation theorem), and then the cut space has to be
-built as an honest
-finite-dimensional Hilbert space
-(spin networks on the block with `j ≤ L/2` on every link), `K^{(L)}` as a real
-symmetric matrix on it, and the statement proved: for `k ≤ L` the coefficient
+*Solved since (the perturbative branch, `YangMills.Growth` and
+`YangMills.Branch`):* the series converges — `pert_bound` gives the Catalan
+majorant `|v k i| ≤ Cat k (β/δ)^k`, `|e k| ≤ β Cat (k-1) (β/δ)^{k-1}` when the
+levels are separated by `δ` and the rows of `B` are bounded by `β` in `ℓ¹`,
+hence `|e k| ≤ β (4β/δ)^{k-1}` and `summable_pertE`, `summable_pertV` give
+absolute convergence for `4β|λ| < δ`; the limits solve the eigenvalue equation
+(`tsum_eigen_equation`), satisfy the Rayleigh identity, and are the *least*
+eigenvalue of `A + λB` when `e₀ = a i₀` is the bottom of the diagonal
+(`eigen_branch_is_least`), a *simple* one (`eigen_branch_simple`) with an
+explicit gap `7δ/16` to the rest of the spectrum (`eigen_branch_gap`); the
+cut's own branch has the same properties (`cut_branch_is_least`,
+`cut_branch_simple`, `cut_branch_gap`), its coefficients agree with the model's
+through order `L` with a bound uniform in `L` (`cut_bound_uniform`), and the
+cut ground energies converge to the branch, `|E_L - E| ≤ 2β|λ| r^L/(1-r)`
+(`cut_ground_converges`).  `branch_summary` collects these in one statement.
+*Remaining:* the *geometric* cut space.  What is formalised is a model with a
+combinatorial index set `Fin n` and a level function `lev`; still to be built is
+the honest finite-dimensional Hilbert space (spin networks on the block with
+`j ≤ L/2` on every link), the operator `K^{(L)}(λ)` as a real symmetric matrix
+on it, and the transport of the `lev`-graded model to that space (its diagonal
+`a` and level-raising `B`).  Then `pertE_cut` reads: for `k ≤ L` the coefficient
 of `λ^k` in the ground energy of the cut equals that of the exact model.
-Mathlib has `Matrix.charpoly` but not the perturbative expansion of the roots,
-nor the Rellich theorem; so the comparison of the two spaces is still open.
 
 **Stage 3 — the flow (item (iii)).**
 `m(λ) = 2 μ(λ)/√λ`, the halving map, and the existence/uniqueness of `λ'`

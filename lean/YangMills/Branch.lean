@@ -855,4 +855,58 @@ theorem cut_ground_converges (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ
   refine le_trans hmain ?_
   rw [← div_eq_mul_inv]
 
+/-! ### Summary of the branch picture -/
+
+/-- **Item (i) at the branch: one statement.**  Let `e₀ = a i₀` be the bottom of
+the diagonal with separation `δ`, let `B` be level graded (`lev i₀ = 0`, `i₀` the
+only level-`0` index, `B` raising the level by at most one) with row `ℓ¹` norms
+at most `β`.  Then for `16 β |λ| ≤ δ`:
+
+* the series solve `(A + λB) V = E V`;
+* `E(λ)` is the least eigenvalue of `A + λ B`;
+* the branch is simple: every eigenvector with eigenvalue `E(λ)` is a multiple
+  of `V`;
+* the cut energies `E_L(λ)` converge to `E(λ)` with an explicit geometric rate. -/
+theorem branch_summary (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ) (lev : Fin n → ℕ)
+    (i0 : Fin n) (e0 δ β : ℝ) (ha0 : a i0 = e0) (hδ : 0 < δ)
+    (hgap : ∀ i, i ≠ i0 → e0 + δ ≤ a i) (hlev : lev i0 = 0)
+    (hlev0 : ∀ i, lev i = 0 → i = i0) (hsep : ∀ i, 0 < lev i → a i ≠ a i0)
+    (hB : ∀ i j, B i j ≠ 0 → lev i ≤ lev j + 1) (hβ0 : 0 ≤ β)
+    (hβ : ∀ i, ∑ x, |B i x| ≤ β) (lam : ℝ) (hlam : 16 * β * |lam| ≤ δ) :
+    (∀ i, a i * (∑' k, pertV a B i0 e0 k i * lam ^ k)
+        + lam * ∑ x, B i x * (∑' k, pertV a B i0 e0 k x * lam ^ k)
+      = (∑' k, pertE a B i0 e0 k * lam ^ k)
+        * (∑' k, pertV a B i0 e0 k i * lam ^ k))
+    ∧ (∀ (e' : ℝ) (v' : Fin n → ℝ), v' ≠ 0 →
+        (∀ i, a i * v' i + lam * ∑ x, B i x * v' x = e' * v' i) →
+        (∑' k, pertE a B i0 e0 k * lam ^ k) ≤ e')
+    ∧ (∀ (v w : Fin n → ℝ), v ≠ 0 → w ≠ 0 →
+        (∀ i, a i * v i + lam * ∑ x, B i x * v x
+          = (∑' k, pertE a B i0 e0 k * lam ^ k) * v i) →
+        (∀ i, a i * w i + lam * ∑ x, B i x * w x
+          = (∑' k, pertE a B i0 e0 k * lam ^ k) * w i) →
+        ∃ c : ℝ, w = c • v)
+    ∧ (∀ L, |(∑' k, pertE a (levProj lev L * B * levProj lev L) i0 (a i0) k * lam ^ k)
+        - (∑' k, pertE a B i0 e0 k * lam ^ k)|
+      ≤ 2 * β * |lam| * (4 * β * |lam| / δ) ^ L / (1 - 4 * β * |lam| / δ)) := by
+  have hgap' : ∀ i, i ≠ i0 → δ ≤ |a i - e0| := by
+    intro i hi
+    have h := hgap i hi
+    rw [abs_of_nonneg (by linarith : (0 : ℝ) ≤ a i - e0)]
+    linarith
+  have h0 : 0 ≤ β * |lam| := mul_nonneg hβ0 (abs_nonneg lam)
+  have h4 : 4 * β * |lam| < δ := by nlinarith
+  refine ⟨fun i => (tsum_eigen_equation a B i0 e0 δ β ha0 hδ hgap' hβ0 hβ lam h4 i).symm, ?_,
+    ?_, ?_⟩
+  · intro e' v' hv' heq'
+    exact eigen_branch_is_least a B i0 e0 δ β ha0 hδ hgap hβ0 hβ lam hlam e' v' hv' heq'
+  · intro v w hv hw hev hew
+    exact eigen_branch_simple a B i0 e0 δ β ha0 hδ hgap hβ0 hβ lam hlam v w hv hw hev hew
+  · intro L
+    have hgap'' : ∀ i, i ≠ i0 → δ ≤ |a i - a i0| := by
+      intro i hi
+      simpa [ha0] using hgap' i hi
+    simpa only [ha0] using
+      cut_ground_converges a B lev i0 δ β hlev hlev0 hsep hB hδ hgap'' hβ0 hβ lam hlam L
+
 end YangMills
