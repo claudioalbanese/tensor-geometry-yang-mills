@@ -9,6 +9,47 @@ Theorem 11.1 of `paper/tensor-geometry-yang-mills.tex` has four items:
 This file records what is formalised, what is not, and the order in which the
 rest can be done.
 
+## Dependency map: what Theorem 11.1 needs, and where it is
+
+Each obligation of the proof is listed with the module that discharges it.
+**A module that does not appear in this table is background**: it is verified
+and audited, and it is kept, but it is *not* an input to the theorem.
+
+| obligation of the proof of Theorem 11.1 | Lean |
+|---|---|
+| model data: torus, links, plaquettes, masks, toggles; the state space (cut characters) | `Basic`, `Sectors` |
+| (i) the level `d = ℓ₁ = ∑ pᵢ`, the Casimir `C₂`, and the floor growth `eq:sn-floor`, `eq:gen-floor` | `SUn`, `Simple`, `Floors`, `FloorRank2`, `FloorRank3`, `FloorRank4` |
+| (i) the cut is an order: one plaquette step moves a link by at most one column (`Step`, `Reach`, `reach_le`) | `Grading`, `Simple` (`step_le`) |
+| (i) the cut is finite: finitely many weights at bounded level, with the count | `Simple` (`finite_level_set`, `card_level_set_le`, `card_level_le_choose`) |
+| (i) the coefficient of `λ^k` connects only levels `≤ k`; the level-`L` cut reproduces every coefficient through `λ^L` | `LevelCut`, `Perturb` (`coefMat_trunc`, `pertE_cut`, `series_agree`) |
+| (i) the cut is a finite matrix `K(λ) = A + λB'` with spectrum, ground energy and gap; the cut subspace | `Cut`, `CutSub` |
+| (ii) the perturbative series exists, is unique, has the stated coefficients, and grows at most geometrically (convergence radius) | `Perturb`, `Growth` |
+| (ii) the eigenpair branch is rigid, is the least eigenvalue, is simple, with the variational gap | `Branch`, `Variational`, `Cut` |
+| (ii) the one-step dressing (Riccati / invariant graph); positivity of the toggle | `Dressing`, `Toggle` |
+| (ii) the finite-dimensional Combes–Thomas estimate | `CombesThomas` |
+| (ii) the doubly graded dressing expansion converges, `2γ₀η < 1`, `μ > 0` | **not formalised** (Stage 4) |
+| (iii) the halving map `m = 2μ/√λ`; both ends of the flow | `Flow`, `FlowUp` |
+| (iii) differentiability of `m` and the derivative bounds | **not formalised** (input from Stage 4) |
+| (iv) the continuum limit | **not formalised** (Stage 5; no Mathlib infrastructure) |
+
+**Background, not needed for the theorem** (kept and audited; in the paper's
+§11 table these rows appear below a divider marking them as background):
+
+* `Circuits` — the SU(2) circuit algebra: addresses the conjecture
+  `eq:tau-circuit`, which the paper states is *not* a premise of the theorem;
+* `Clock` — the one-plaquette spectrum: the numbers of §4, not a proof step;
+* `Spin`, `Tensor`, `CG`, `CGDecomp`, `CGSecond`, `CGDet`, `CGGen`,
+  `CGThird`, `KerE`, `CGStr`, `WeightSpace`, `PieceWeight`, `CGKer`,
+  `WeightProj`, `CGComplete` — the link labels and the tensor-square
+  decomposition of `V_j ⊗ V_k`.  The text uses this only through the fusion
+  rule `eq:sn-fusion`; the full decomposition `V_j ⊗ V_k ≅ ⊕_r V_{j+k−2r}` is
+  stronger than anything the text states, and no clause of Theorem 11.1
+  invokes it.
+
+**Rule for the loop.**  A new card must name the obligation (clause and
+displayed formula) of this table that it serves; a card that cannot name one
+is background and is not worked on.
+
 ## Done
 
 | layer | where |
