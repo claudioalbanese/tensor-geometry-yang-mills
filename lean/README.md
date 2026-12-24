@@ -99,6 +99,8 @@ lake env lean YangMills/Audit.lean    # axiom audit
 | | geometric form: `|e k| ≤ β (4β/δ)^{k-1}`, `|v k i| ≤ (4β/δ)^k` | `pertE_bound_geom`, `pertV_bound_geom` |
 | | both series `∑ e k λ^k`, `∑ v k i λ^k` converge for `4 β |λ| < δ` | `summable_pertE`, `summable_pertV` |
 | | the limits `E(λ) = ∑ e k λ^k`, `V i(λ) = ∑ v k i λ^k` solve the eigenvalue equation `E V i = a i V i + λ ∑ x, B i x V x` | `tsum_eigen_equation` |
+| | the Rayleigh identity `E ∑ V i² = ∑ a i V i² + λ ∑ i ∑ x, B i x V i V x`, and the quotient form of `E` | `tsum_eigen_rayleigh`, `tsum_eigen_rayleigh_div` |
+| | level repulsion: symmetric vacuum row and `a x > e₀` give `e₂ ≤ 0`, with equality iff `B i₀ x = 0` off `i₀` | `pertE_two_nonpos` |
 | `YangMills.Cut` (spectral facts) | `E₀` is an eigenvalue and `E₀ ≤` every eigenvalue | `ground_mem`, `ground_le` |
 | | the gap is the excess of an excited eigenvalue, `μ ≥ 0` | `gap_eq_excess`, `gap_nonneg` |
 | | `μ = 0` iff the ground state is degenerate | `gap_eq_zero_iff` |
@@ -237,6 +239,9 @@ lake env lean YangMills/Audit.lean    # axiom audit
 'YangMills.tsum_succ_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.sum_range_mul_lam' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.tsum_eigen_equation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tsum_eigen_rayleigh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tsum_eigen_rayleigh_div' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.pertE_two_nonpos' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
 No `sorryAx`: every declaration depends only on the three standard axioms

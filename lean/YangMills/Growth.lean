@@ -618,4 +618,121 @@ theorem tsum_eigen_equation (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ)
   · simp only [hv0, hii, ↓reduceIte, mul_zero] at hsum
     linarith
 
+/-! ### The Rayleigh quotient of the limiting eigenvector -/
+
+/-- **The Rayleigh identity.**  Multiplying the eigenvalue equation
+`E V_i = a_i V_i + λ ∑_x B_{ix} V_x` by `V_i` and summing over `i` gives
+`E ∑_i V_i² = ∑_i a_i V_i² + λ ∑_i ∑_x B_{ix} V_i V_x`. -/
+theorem tsum_eigen_rayleigh (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ) (i0 : Fin n)
+    (e0 δ β : ℝ) (ha0 : a i0 = e0) (hδ : 0 < δ) (hgap : ∀ i, i ≠ i0 → δ ≤ |a i - e0|)
+    (hβ0 : 0 ≤ β) (hβ : ∀ i, ∑ x, |B i x| ≤ β) (lam : ℝ)
+    (hlam : 4 * β * |lam| < δ) :
+    (∑' k, pertE a B i0 e0 k * lam ^ k)
+        * (∑ i, (∑' k, pertV a B i0 e0 k i * lam ^ k) ^ 2)
+      = ∑ i, a i * (∑' k, pertV a B i0 e0 k i * lam ^ k) ^ 2
+        + lam * ∑ i, ∑ x, B i x * (∑' k, pertV a B i0 e0 k i * lam ^ k)
+            * (∑' k, pertV a B i0 e0 k x * lam ^ k) := by
+  have hrow : ∀ i : Fin n,
+      (∑' k, pertE a B i0 e0 k * lam ^ k) * (∑' k, pertV a B i0 e0 k i * lam ^ k)
+        = a i * (∑' k, pertV a B i0 e0 k i * lam ^ k)
+          + lam * ∑ x, B i x * (∑' k, pertV a B i0 e0 k x * lam ^ k) :=
+    fun i => tsum_eigen_equation a B i0 e0 δ β ha0 hδ hgap hβ0 hβ lam hlam i
+  have hterm : ∀ i : Fin n,
+      (∑' k, pertE a B i0 e0 k * lam ^ k)
+          * (∑' k, pertV a B i0 e0 k i * lam ^ k) ^ 2
+        = a i * (∑' k, pertV a B i0 e0 k i * lam ^ k) ^ 2
+          + lam * (∑ x, B i x * (∑' k, pertV a B i0 e0 k x * lam ^ k))
+              * (∑' k, pertV a B i0 e0 k i * lam ^ k) := by
+    intro i
+    calc (∑' k, pertE a B i0 e0 k * lam ^ k)
+          * (∑' k, pertV a B i0 e0 k i * lam ^ k) ^ 2
+        = ((∑' k, pertE a B i0 e0 k * lam ^ k)
+            * (∑' k, pertV a B i0 e0 k i * lam ^ k))
+            * (∑' k, pertV a B i0 e0 k i * lam ^ k) := by ring
+      _ = (a i * (∑' k, pertV a B i0 e0 k i * lam ^ k)
+            + lam * ∑ x, B i x * (∑' k, pertV a B i0 e0 k x * lam ^ k))
+            * (∑' k, pertV a B i0 e0 k i * lam ^ k) := by rw [hrow i]
+      _ = a i * (∑' k, pertV a B i0 e0 k i * lam ^ k) ^ 2
+            + lam * (∑ x, B i x * (∑' k, pertV a B i0 e0 k x * lam ^ k))
+                * (∑' k, pertV a B i0 e0 k i * lam ^ k) := by ring
+  calc (∑' k, pertE a B i0 e0 k * lam ^ k)
+        * (∑ i, (∑' k, pertV a B i0 e0 k i * lam ^ k) ^ 2)
+      = ∑ i, (∑' k, pertE a B i0 e0 k * lam ^ k)
+          * (∑' k, pertV a B i0 e0 k i * lam ^ k) ^ 2 := by
+        rw [Finset.mul_sum]
+    _ = ∑ i, (a i * (∑' k, pertV a B i0 e0 k i * lam ^ k) ^ 2
+          + lam * (∑ x, B i x * (∑' k, pertV a B i0 e0 k x * lam ^ k))
+              * (∑' k, pertV a B i0 e0 k i * lam ^ k)) :=
+        Finset.sum_congr rfl (fun i _ => hterm i)
+    _ = ∑ i, a i * (∑' k, pertV a B i0 e0 k i * lam ^ k) ^ 2
+        + lam * ∑ i, ∑ x, B i x * (∑' k, pertV a B i0 e0 k i * lam ^ k)
+            * (∑' k, pertV a B i0 e0 k x * lam ^ k) := by
+        rw [Finset.sum_add_distrib, Finset.mul_sum]
+        congr 1
+        refine Finset.sum_congr rfl (fun i _ => ?_)
+        rw [mul_assoc]
+        congr 1
+        rw [Finset.sum_mul]
+        exact Finset.sum_congr rfl (fun x _ => by ring)
+
+/-- The same, in quotient form: when the limiting eigenvector is nonzero, `E(λ)`
+is its Rayleigh quotient. -/
+theorem tsum_eigen_rayleigh_div (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ)
+    (i0 : Fin n) (e0 δ β : ℝ) (ha0 : a i0 = e0) (hδ : 0 < δ)
+    (hgap : ∀ i, i ≠ i0 → δ ≤ |a i - e0|) (hβ0 : 0 ≤ β)
+    (hβ : ∀ i, ∑ x, |B i x| ≤ β) (lam : ℝ) (hlam : 4 * β * |lam| < δ)
+    (hN : (∑ i, (∑' k, pertV a B i0 e0 k i * lam ^ k) ^ 2) ≠ 0) :
+    (∑' k, pertE a B i0 e0 k * lam ^ k)
+      = (∑ i, a i * (∑' k, pertV a B i0 e0 k i * lam ^ k) ^ 2
+          + lam * ∑ i, ∑ x, B i x * (∑' k, pertV a B i0 e0 k i * lam ^ k)
+              * (∑' k, pertV a B i0 e0 k x * lam ^ k))
+        / (∑ i, (∑' k, pertV a B i0 e0 k i * lam ^ k) ^ 2) := by
+  rw [eq_div_iff hN]
+  exact tsum_eigen_rayleigh a B i0 e0 δ β ha0 hδ hgap hβ0 hβ lam hlam
+
+/-! ### The sign of the second-order shift -/
+
+/-- **Level repulsion.**  If the vacuum row of `B` is symmetric
+(`B i₀ x = B x i₀`) and the excited levels lie above `e₀`, then the
+second-order coefficient is non-positive,
+`e₂ = -∑_{x ≠ i₀} B_{i₀x}B_{x i₀}/(a_x - e₀) ≤ 0`, and it vanishes exactly
+when the vacuum row of `B` off `i₀` vanishes. -/
+theorem pertE_two_nonpos (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ) (i0 : Fin n)
+    (e0 : ℝ) (hsym : ∀ x, B i0 x = B x i0) (hgt : ∀ x, x ≠ i0 → e0 < a x) :
+    pertE a B i0 e0 2 ≤ 0 ∧
+      (pertE a B i0 e0 2 = 0 ↔ ∀ x, x ≠ i0 → B i0 x = 0) := by
+  have hterm : ∀ x ∈ Finset.univ.erase i0,
+      (0 : ℝ) ≤ B i0 x * B x i0 / (a x - e0) := by
+    intro x hx
+    have hxne : x ≠ i0 := (Finset.mem_erase.mp hx).1
+    have hpos : 0 < a x - e0 := by linarith [hgt x hxne]
+    have hsq : B i0 x * B x i0 = B i0 x * B i0 x := by rw [hsym x]
+    rw [hsq]
+    exact div_nonneg (mul_self_nonneg _) hpos.le
+  have hsum : (0 : ℝ) ≤ ∑ x ∈ Finset.univ.erase i0, B i0 x * B x i0 / (a x - e0) :=
+    Finset.sum_nonneg hterm
+  constructor
+  · rw [pertE_two]
+    linarith
+  · constructor
+    · intro hzero x hxne
+      have hS : (∑ x ∈ Finset.univ.erase i0, B i0 x * B x i0 / (a x - e0)) = 0 := by
+        rw [pertE_two] at hzero
+        linarith
+      have hx0 := (Finset.sum_eq_zero_iff_of_nonneg hterm).mp hS x
+        (Finset.mem_erase.mpr ⟨hxne, Finset.mem_univ x⟩)
+      have hpos : a x - e0 ≠ 0 := by linarith [hgt x hxne]
+      rw [div_eq_zero_iff] at hx0
+      rcases hx0 with h | h
+      · have h2 : B i0 x * B i0 x = 0 := by rwa [← hsym x] at h
+        exact mul_self_eq_zero.mp h2
+      · exact absurd h hpos
+    · intro hB
+      rw [pertE_two]
+      have hS : (∑ x ∈ Finset.univ.erase i0, B i0 x * B x i0 / (a x - e0)) = 0 := by
+        refine Finset.sum_eq_zero (fun x hx => ?_)
+        have hxne : x ≠ i0 := (Finset.mem_erase.mp hx).1
+        rw [hB x hxne, zero_mul, zero_div]
+      rw [hS, neg_zero]
+
 end YangMills

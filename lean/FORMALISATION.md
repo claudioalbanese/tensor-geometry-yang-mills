@@ -42,6 +42,8 @@ rest can be done.
 | the Catalan majorant: if `δ ≤ |a i - e₀|` (`i ≠ i₀`) and `∑ x, |B i x| ≤ β`, then `|v k i| ≤ Cat k (β/δ)^k` and `|e k| ≤ β Cat (k-1) (β/δ)^{k-1}` | `YangMills.Growth` (`pert_bound`) |
 | the geometric form `|e k| ≤ β (4β/δ)^{k-1}` and absolute convergence of both series for `4β|λ| < δ` | `YangMills.Growth` (`pertE_bound_geom`, `pertV_bound_geom`, `summable_pertE`, `summable_pertV`) |
 | the limits `E(λ) = ∑ e k λ^k`, `V i(λ) = ∑ v k i λ^k` solve the eigenvalue equation `E V i = a i V i + λ ∑ x, B i x V x` (summing `pert_order` against `λ^k`) | `YangMills.Growth` (`tsum_eigen_equation`) |
+| the Rayleigh identity `E ∑ V i² = ∑ a i V i² + λ ∑ i ∑ x, B i x V i V x`, and `E` as the Rayleigh quotient | `YangMills.Growth` (`tsum_eigen_rayleigh`, `tsum_eigen_rayleigh_div`) |
+| level repulsion: for `B` symmetric across the vacuum row with `a x > e₀`, `e₂ ≤ 0`, vanishing iff `B i₀ x = 0` off `i₀` | `YangMills.Growth` (`pertE_two_nonpos`) |
 | evenness of the series when a sign grading exists: odd coefficients of diagonal entries vanish | `YangMills.LevelCut` (`coefMat_parity`, `coefMat_diag_odd_zero`) |
 | the Casimir floors at `k = 1,2,3,4` and `C₂(adj) = h∨` for `Sp(2)`, `Sp(3)`, `SO(7)`, `F₄` | `YangMills.Floors` |
 

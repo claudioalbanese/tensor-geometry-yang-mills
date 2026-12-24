@@ -3298,7 +3298,7 @@ which the theorem rests are formalised in Lean~4 (toolchain
 \texttt{Cut}, \texttt{LevelCut}, \texttt{Perturb} and \texttt{Growth} of the
 namespace \texttt{YangMills}.
 The finite lattice is \texttt{Basic} and the invariant-graph lemma is
-\texttt{Dressing}; \texttt{Audit} prints the axiom base of each of the $123$ audited declarations
+\texttt{Dressing}; \texttt{Audit} prints the axiom base of each of the $126$ audited declarations
 (only \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; no
 \texttt{sorry}).  Build with \texttt{lake build} and audit the axioms with
 \texttt{lake env lean} on the file \texttt{Audit.lean}.
@@ -3342,6 +3342,11 @@ since $\mathrm{Cat}_k\le4^k$: $|e_k|\le\beta(4\beta/\delta)^{k-1}$, and both
 the limits $E(\lambda)=\sum_ke_k\lambda^k$, $V_i(\lambda)=\sum_kv_k(i)\lambda^k$
   solve the eigenvalue equation $E V_i=a_iV_i+\lambda\sum_xB'_{ix}V_x$ for
   $4\beta|\lambda|<\delta$ & \texttt{tsum\_eigen\_equation}\\
+the Rayleigh identity $E\sum_iV_i^2=\sum_ia_iV_i^2+\lambda\sum_i\sum_xB'_{ix}V_iV_x$
+  and the quotient form of $E$ & \texttt{tsum\_eigen\_rayleigh}\\
+level repulsion: for $B'$ symmetric across the vacuum row and $a_x>e_0$
+  ($x\ne i_0$), $e_2\le0$, with equality iff $B'_{i_0x}=0$ for all $x\ne i_0$
+  & \texttt{pertE\_two\_nonpos}\\
 the series is even when a sign grading exists (as at $SU(2)$): odd
   coefficients of diagonal entries and of the trace vanish, and $e_k=0$ at
   odd $k$ with $v_k$ on the sign $(-1)^ks_{i_0}$

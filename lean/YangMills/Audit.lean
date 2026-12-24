@@ -165,3 +165,6 @@ Axiom audit of every certified declaration of the companion article
 #print axioms YangMills.tsum_succ_eq
 #print axioms YangMills.sum_range_mul_lam
 #print axioms YangMills.tsum_eigen_equation
+#print axioms YangMills.tsum_eigen_rayleigh
+#print axioms YangMills.tsum_eigen_rayleigh_div
+#print axioms YangMills.pertE_two_nonpos
