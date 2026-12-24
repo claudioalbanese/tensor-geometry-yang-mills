@@ -170,3 +170,6 @@ Axiom audit of every certified declaration of the companion article
 #print axioms YangMills.pertE_two_nonpos
 #print axioms YangMills.quad_form_bound
 #print axioms YangMills.tsum_eigen_mem
+#print axioms YangMills.pertV_vacuum_ge
+#print axioms YangMills.pertV_norm_ne
+#print axioms YangMills.tsum_eigen_mem'

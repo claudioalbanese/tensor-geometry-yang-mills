@@ -866,4 +866,125 @@ theorem tsum_eigen_mem (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ) (i0 
   · linarith [hle.1, hElo]
   · linarith [hle.2, hEhi]
 
+/-! ### The limiting eigenvector does not vanish -/
+
+/-- **The vacuum component of the limiting eigenvector stays away from `0`.**
+For `16 β |λ| ≤ δ` the tail of `V_{i₀}(λ) = 1 + ∑' k, v_{k+1}(i₀) λ^{k+1}` is
+bounded by the geometric majorant with `r = 4(β/δ)|λ| ≤ 1/4`, hence by `1/3`;
+so `1/2 ≤ |V_{i₀}(λ)|`. -/
+theorem pertV_vacuum_ge (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ) (i0 : Fin n)
+    (e0 δ β : ℝ) (hδ : 0 < δ) (hgap : ∀ i, i ≠ i0 → δ ≤ |a i - e0|)
+    (hβ0 : 0 ≤ β) (hβ : ∀ i, ∑ x, |B i x| ≤ β) (lam : ℝ)
+    (hlam : 16 * β * |lam| ≤ δ) :
+    (1 / 2 : ℝ) ≤ |∑' k, pertV a B i0 e0 k i0 * lam ^ k| := by
+  have hne := ne_of_gap a i0 e0 δ hδ hgap
+  have h4 : 4 * β * |lam| < δ := by
+    have h0 : 0 ≤ β * |lam| := mul_nonneg hβ0 (abs_nonneg lam)
+    nlinarith
+  have hV : Summable (fun k => pertV a B i0 e0 k i0 * lam ^ k) :=
+    summable_pertV a B i0 e0 δ β hδ hgap hβ0 hβ lam h4 i0
+  have hVabs : Summable (fun k => |pertV a B i0 e0 k i0 * lam ^ k|) :=
+    summable_pertV_abs a B i0 e0 δ β hδ hgap hβ0 hβ lam h4 i0
+  have hsplit : (∑' k, pertV a B i0 e0 k i0 * lam ^ k)
+      = 1 + ∑' k, pertV a B i0 e0 (k + 1) i0 * lam ^ (k + 1) := by
+    have h := hV.tsum_eq_zero_add
+    have h0 : pertV a B i0 e0 0 i0 * lam ^ 0 = 1 := by
+      simp [pertV_zero]
+    rw [h, h0]
+  -- the geometric majorant
+  set γ := β / δ with hγ
+  set r := 4 * γ * |lam| with hr
+  have hγ0 : 0 ≤ γ := div_nonneg hβ0 hδ.le
+  have hr0 : 0 ≤ r := by positivity
+  have hrle : r ≤ 1 / 4 := by
+    have h1 : γ * |lam| ≤ 1 / 16 := by
+      rw [hγ, div_mul_eq_mul_div, div_le_iff₀ hδ]
+      nlinarith [hlam]
+    rw [hr]
+    nlinarith
+  have hrlt1 : r < 1 := by linarith
+  have hbase : Summable (fun k : ℕ => r ^ k) :=
+    summable_geometric_of_norm_lt_one
+      (by rwa [Real.norm_eq_abs, abs_of_nonneg hr0])
+  have hgeom_sum : Summable (fun k : ℕ => r ^ (k + 1)) :=
+    (summable_nat_add_iff (f := fun k => r ^ k) 1).mpr hbase
+  have hgeom_val : (∑' k : ℕ, r ^ (k + 1)) = r * (1 - r)⁻¹ := by
+    have h1 : (∑' k : ℕ, r ^ (k + 1)) = ∑' k : ℕ, r ^ k * r := by
+      simp only [pow_succ]
+    rw [h1, tsum_mul_right, tsum_geometric_of_norm_lt_one
+      (by rwa [Real.norm_eq_abs, abs_of_nonneg hr0])]
+    ring
+  have hgeom_le : (∑' k : ℕ, r ^ (k + 1)) ≤ 1 / 3 := by
+    rw [hgeom_val, ← div_eq_mul_inv, div_le_iff₀ (by linarith : (0 : ℝ) < 1 - r)]
+    nlinarith
+  -- the termwise comparison
+  have hcmp : ∀ k : ℕ,
+      |pertV a B i0 e0 (k + 1) i0 * lam ^ (k + 1)| ≤ r ^ (k + 1) := by
+    intro k
+    rw [abs_mul, abs_pow]
+    have hb := (pert_bound a B i0 e0 δ β hne hδ hgap hβ0 hβ).1 (k + 1) i0
+    have hc : (catalan (k + 1) : ℝ) ≤ (4 : ℝ) ^ (k + 1) := catalan_le_four_pow _
+    calc |pertV a B i0 e0 (k + 1) i0| * |lam| ^ (k + 1)
+        ≤ ((catalan (k + 1) : ℝ) * (β / δ) ^ (k + 1)) * |lam| ^ (k + 1) :=
+          mul_le_mul_of_nonneg_right hb (by positivity)
+      _ ≤ ((4 : ℝ) ^ (k + 1) * (β / δ) ^ (k + 1)) * |lam| ^ (k + 1) := by
+          refine mul_le_mul_of_nonneg_right ?_ (by positivity)
+          exact mul_le_mul_of_nonneg_right hc (by positivity)
+      _ = r ^ (k + 1) := by
+          rw [← mul_pow, ← mul_pow, hr, hγ]
+  have hSabs : Summable (fun k : ℕ => |pertV a B i0 e0 (k + 1) i0 * lam ^ (k + 1)|) :=
+    (summable_nat_add_iff (f := fun k => |pertV a B i0 e0 k i0 * lam ^ k|) 1).mpr hVabs
+  have hS_le : |∑' k : ℕ, pertV a B i0 e0 (k + 1) i0 * lam ^ (k + 1)| ≤ 1 / 3 := by
+    have h1 : |∑' k : ℕ, pertV a B i0 e0 (k + 1) i0 * lam ^ (k + 1)|
+        ≤ ∑' k : ℕ, |pertV a B i0 e0 (k + 1) i0 * lam ^ (k + 1)| := by
+      have h := norm_tsum_le_tsum_norm
+        (f := fun k : ℕ => pertV a B i0 e0 (k + 1) i0 * lam ^ (k + 1))
+        (by simpa only [Real.norm_eq_abs] using hSabs)
+      simpa only [Real.norm_eq_abs] using h
+    refine le_trans h1 (le_trans ?_ hgeom_le)
+    exact Summable.tsum_le_tsum hcmp hSabs hgeom_sum
+  rw [hsplit]
+  have hb := abs_le.mp hS_le
+  have hpos : (0 : ℝ) < 1 + ∑' k : ℕ, pertV a B i0 e0 (k + 1) i0 * lam ^ (k + 1) := by
+    linarith [hb.1]
+  rw [abs_of_pos hpos]
+  linarith [hb.1]
+
+/-- **The limiting eigenvector is nonzero.**  The vacuum component is at least
+`1/2` in absolute value, so the norm `∑ i, V_i(λ)²` does not vanish for
+`16 β |λ| ≤ δ`. -/
+theorem pertV_norm_ne (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ) (i0 : Fin n)
+    (e0 δ β : ℝ) (hδ : 0 < δ) (hgap : ∀ i, i ≠ i0 → δ ≤ |a i - e0|)
+    (hβ0 : 0 ≤ β) (hβ : ∀ i, ∑ x, |B i x| ≤ β) (lam : ℝ)
+    (hlam : 16 * β * |lam| ≤ δ) :
+    (∑ i, (∑' k, pertV a B i0 e0 k i * lam ^ k) ^ 2) ≠ 0 := by
+  have hvac := pertV_vacuum_ge a B i0 e0 δ β hδ hgap hβ0 hβ lam hlam
+  intro hzero
+  have hle : (∑' k, pertV a B i0 e0 k i0 * lam ^ k) ^ 2
+      ≤ ∑ i, (∑' k, pertV a B i0 e0 k i * lam ^ k) ^ 2 :=
+    Finset.single_le_sum (f := fun i => (∑' k, pertV a B i0 e0 k i * lam ^ k) ^ 2)
+      (fun i _ => sq_nonneg _) (Finset.mem_univ i0)
+  rw [hzero] at hle
+  have hsq : (1 / 2 : ℝ) ^ 2 ≤ (∑' k, pertV a B i0 e0 k i0 * lam ^ k) ^ 2 := by
+    have h := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 1 / 2) hvac 2
+    rwa [sq_abs] at h
+  norm_num at hsq
+  linarith
+
+/-- **The spectral location, with no nondegeneracy hypothesis**: for
+`16 β |λ| ≤ δ` the limiting eigenvector is nonzero, so the estimate of
+`tsum_eigen_mem` applies without further ado. -/
+theorem tsum_eigen_mem' (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ) (i0 : Fin n)
+    (e0 δ β α α' : ℝ) (ha0 : a i0 = e0) (hδ : 0 < δ)
+    (hgap : ∀ i, i ≠ i0 → δ ≤ |a i - e0|) (hβ0 : 0 ≤ β)
+    (hβ : ∀ i, ∑ x, |B i x| ≤ β) (hsym : ∀ i x, B i x = B x i)
+    (hα : ∀ i, α ≤ a i) (hα' : ∀ i, a i ≤ α') (lam : ℝ) (hlam : 16 * β * |lam| ≤ δ) :
+    α - |lam| * β ≤ ∑' k, pertE a B i0 e0 k * lam ^ k ∧
+      ∑' k, pertE a B i0 e0 k * lam ^ k ≤ α' + |lam| * β := by
+  have h4 : 4 * β * |lam| < δ := by
+    have h0 : 0 ≤ β * |lam| := mul_nonneg hβ0 (abs_nonneg lam)
+    nlinarith
+  exact tsum_eigen_mem a B i0 e0 δ β α α' ha0 hδ hgap hβ0 hβ hsym hα hα' lam h4
+    (pertV_norm_ne a B i0 e0 δ β hδ hgap hβ0 hβ lam hlam)
+
 end YangMills

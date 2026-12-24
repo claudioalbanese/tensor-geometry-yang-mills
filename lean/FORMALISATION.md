@@ -46,6 +46,7 @@ rest can be done.
 | level repulsion: for `B` symmetric across the vacuum row with `a x > e₀`, `e₂ ≤ 0`, vanishing iff `B i₀ x = 0` off `i₀` | `YangMills.Growth` (`pertE_two_nonpos`) |
 | quadratic-form bound `|Vᵀ B V| ≤ β ‖V‖²` for symmetric `B` with row `ℓ¹` norms `≤ β` | `YangMills.Growth` (`quad_form_bound`) |
 | spectral location: `α ≤ a i ≤ α'` forces `E(λ) ∈ [α - |λ|β, α' + |λ|β]` for `4β|λ| < δ` | `YangMills.Growth` (`tsum_eigen_mem`) |
+| the limiting eigenvector is nonzero (`|V i₀| ≥ 1/2`, `∑ V i² ≠ 0`) for `16β|λ| ≤ δ`, and the location estimate without extra hypotheses | `YangMills.Growth` (`pertV_vacuum_ge`, `pertV_norm_ne`, `tsum_eigen_mem'`) |
 | evenness of the series when a sign grading exists: odd coefficients of diagonal entries vanish | `YangMills.LevelCut` (`coefMat_parity`, `coefMat_diag_odd_zero`) |
 | the Casimir floors at `k = 1,2,3,4` and `C₂(adj) = h∨` for `Sp(2)`, `Sp(3)`, `SO(7)`, `F₄` | `YangMills.Floors` |
 

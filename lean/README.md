@@ -103,6 +103,7 @@ lake env lean YangMills/Audit.lean    # axiom audit
 | | level repulsion: symmetric vacuum row and `a x > e₀` give `e₂ ≤ 0`, with equality iff `B i₀ x = 0` off `i₀` | `pertE_two_nonpos` |
 | | quadratic-form bound: symmetric `B` with row `ℓ¹` norms `≤ β` gives `|Vᵀ B V| ≤ β ‖V‖²` | `quad_form_bound` |
 | | spectral location: `α ≤ a i ≤ α'` and `4 β |λ| < δ` give `E ∈ [α - |λ|β, α' + |λ|β]` | `tsum_eigen_mem` |
+| | the limiting eigenvector is nonzero: `|V i₀| ≥ 1/2` for `16 β |λ| ≤ δ`, hence `∑ V i² ≠ 0`; the location estimate without further hypotheses | `pertV_vacuum_ge`, `pertV_norm_ne`, `tsum_eigen_mem'` |
 | `YangMills.Cut` (spectral facts) | `E₀` is an eigenvalue and `E₀ ≤` every eigenvalue | `ground_mem`, `ground_le` |
 | | the gap is the excess of an excited eigenvalue, `μ ≥ 0` | `gap_eq_excess`, `gap_nonneg` |
 | | `μ = 0` iff the ground state is degenerate | `gap_eq_zero_iff` |
@@ -246,6 +247,9 @@ lake env lean YangMills/Audit.lean    # axiom audit
 'YangMills.pertE_two_nonpos' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.quad_form_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.tsum_eigen_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.pertV_vacuum_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.pertV_norm_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tsum_eigen_mem'' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
 No `sorryAx`: every declaration depends only on the three standard axioms
