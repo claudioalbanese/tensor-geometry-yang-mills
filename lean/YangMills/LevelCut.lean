@@ -262,3 +262,88 @@ theorem coefMat_trunc {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℝ) (lev : Fin n 
               have hl' : lev l ≤ lev i + k := coefMat_level_le A B lev hA hB m k i l hcl
               omega
 
+/-! ### The series is even when a sign grading exists
+
+At `SU(2)` the toggle parity gives a sign `σ` with `σ A σ = A` and
+`σ B' σ = -B'`, and every coefficient of an odd power of `λ` vanishes
+(§"Numbers for `n ≥ 3`, and what is not done").  Abstractly: if the states
+carry signs `s` with `A` preserving the sign and `B` flipping it, then the
+coefficient of `λ^k` connects `i` to `j` only with `s j = (-1)^k s i`.
+-/
+
+/-- **Sign grading.**  If `A` preserves the sign `s` and `B` flips it on
+nonzero entries, then a nonzero coefficient of `λ^k` in `(A + λ B)^m` at
+`(i, j)` forces `s j = (-1)^k s i`. -/
+theorem coefMat_parity {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℝ) (s : Fin n → ℝ)
+    (hA : ∀ i j, A i j ≠ 0 → s i = s j)
+    (hB : ∀ i j, B i j ≠ 0 → s i = - s j) :
+    ∀ (m k : ℕ) (i j : Fin n), coefMat A B m k i j ≠ 0 → s j = s i * (-1) ^ k := by
+  intro m
+  induction m with
+  | zero =>
+      intro k i j h
+      rcases k with _ | k
+      · simp only [coefMat] at h
+        have hij : i = j := by
+          by_contra hne
+          simp [hne] at h
+        subst hij
+        simp
+      · simp [coefMat] at h
+  | succ m ih =>
+      intro k i j h
+      rcases k with _ | k
+      · -- `k = 0`: only `A` steps, the sign is preserved
+        rw [coefMat] at h
+        rw [Matrix.mul_apply] at h
+        obtain ⟨l, -, hl⟩ := Finset.exists_ne_zero_of_sum_ne_zero h
+        have h1 : coefMat A B m 0 i l ≠ 0 := left_ne_zero_of_mul hl
+        have h2 : A l j ≠ 0 := right_ne_zero_of_mul hl
+        have h3 : s l = s i * (-1) ^ 0 := ih 0 i l h1
+        have h4 : s l = s j := hA l j h2
+        rw [h4] at h3
+        simpa using h3
+      · -- `k + 1`: `A` preserves, `B` flips
+        have hrec : ((coefMat A B m (k + 1) * A) i j) + ((coefMat A B m k * B) i j) ≠ 0 := by
+          simpa [coefMat, Matrix.add_apply] using h
+        rcases eq_or_ne ((coefMat A B m (k + 1) * A) i j) 0 with hzero | hnz
+        · have hBt : ((coefMat A B m k * B) i j) ≠ 0 := by
+            intro hz
+            exact hrec (by rw [hzero, hz, add_zero])
+          rw [Matrix.mul_apply] at hBt
+          obtain ⟨l, -, hl⟩ := Finset.exists_ne_zero_of_sum_ne_zero hBt
+          have h1 : coefMat A B m k i l ≠ 0 := left_ne_zero_of_mul hl
+          have h2 : B l j ≠ 0 := right_ne_zero_of_mul hl
+          have h3 : s l = s i * (-1) ^ k := ih k i l h1
+          have h4 : s l = - s j := hB l j h2
+          have h5 : s j = - s l := by rw [h4]; ring
+          rw [h5, h3, pow_succ]
+          ring
+        · rw [Matrix.mul_apply] at hnz
+          obtain ⟨l, -, hl⟩ := Finset.exists_ne_zero_of_sum_ne_zero hnz
+          have h1 : coefMat A B m (k + 1) i l ≠ 0 := left_ne_zero_of_mul hl
+          have h2 : A l j ≠ 0 := right_ne_zero_of_mul hl
+          have h3 : s l = s i * (-1) ^ (k + 1) := ih (k + 1) i l h1
+          have h4 : s l = s j := hA l j h2
+          rw [h4] at h3
+          exact h3
+
+/-- **Odd coefficients of diagonal entries vanish** when a sign grading
+exists: every odd power of `λ` drops out of `((A + λ B)^m)_{ii}`, and so out
+of the trace. -/
+theorem coefMat_diag_odd_zero {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℝ) (s : Fin n → ℝ)
+    (hA : ∀ i j, A i j ≠ 0 → s i = s j)
+    (hB : ∀ i j, B i j ≠ 0 → s i = - s j)
+    (hs : ∀ i, s i ≠ 0) (m k : ℕ) (hk : Odd k) (i : Fin n) :
+    coefMat A B m k i i = 0 := by
+  by_contra hne
+  have h := coefMat_parity A B s hA hB m k i i hne
+  have h1 : (-1 : ℝ) ^ k = 1 := by
+    have h2 : s i * 1 = s i * (-1) ^ k := by rw [mul_one]; exact h
+    exact (mul_left_cancel₀ (hs i) h2).symm
+  obtain ⟨t, rfl⟩ := hk
+  rw [pow_succ, pow_mul] at h1
+  norm_num at h1
+
+end YangMills
+

@@ -73,6 +73,8 @@ lake env lean YangMills/Audit.lean    # axiom audit
 | | a nonzero `λ^k` coefficient connects only level `≤ k` (eq. 60) | `coefMat_level_le` |
 | | the cut at level `L` leaves every `λ^k` coefficient, `k ≤ L`, unchanged | `coefMat_trunc` |
 | | the compression `P B P` still raises the level by ≤ 1 and is `B` on the cut | `cut_spec` |
+| | with a sign grading (`A` preserves, `B` flips) only the parity-matching entries survive | `coefMat_parity` |
+| | odd coefficients of diagonal entries vanish (the series is even, as at `SU(2)`) | `coefMat_diag_odd_zero` |
 | `YangMills.Perturb` | the perturbative level bound: `v k` lives on levels `≤ k` | `supp_vk` |
 | | the cut reproduces `e k` and `v k` on the levels `≤ L` for `k ≤ L` | `series_agree` |
 | `YangMills.Cut` (spectral facts) | `E₀` is an eigenvalue and `E₀ ≤` every eigenvalue | `ground_mem`, `ground_le` |

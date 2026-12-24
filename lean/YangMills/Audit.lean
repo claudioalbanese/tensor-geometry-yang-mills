@@ -71,7 +71,9 @@ Axiom audit of every certified declaration of the companion article
 #print axioms YangMills.coefMat_level_le
 #print axioms YangMills.coefMat_trunc
 #print axioms YangMills.cut_spec
-
+/-! The evenness of the series when a sign grading exists -/
+#print axioms YangMills.coefMat_parity
+#print axioms YangMills.coefMat_diag_odd_zero
 /-! The perturbative level bound -/
 #print axioms YangMills.supp_vk
 #print axioms YangMills.series_agree
