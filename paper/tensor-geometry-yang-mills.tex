@@ -3320,9 +3320,10 @@ the coefficient of $\lambda^k$ connects only level $\le k$, and the cut at
   level $L$ leaves it unchanged for $k\le L$ \eqref{eq:main-cut}
   & \texttt{coefMat\_level\_le}, \texttt{coefMat\_trunc}\\
 the coefficient of $\lambda^k$ in the eigenvector lives on levels $\le k$,
-  the cut reproduces $e_k$ and $v_k$ through $\lambda^{L}$, and the formal
-  solution is unique
-  & \texttt{supp\_vk}, \texttt{series\_agree}, \texttt{series\_unique}\\
+  the cut reproduces $e_k$ and $v_k$ through $\lambda^{L}$, the formal
+  solution exists and is unique
+  & \texttt{supp\_vk}, \texttt{series\_agree}, \texttt{series\_unique},
+  \texttt{pertE\_cut}\\
 the series is even when a sign grading exists (as at $SU(2)$): odd
   coefficients of diagonal entries and of the trace vanish
   & \texttt{coefMat\_parity}, \texttt{coefMat\_diag\_odd\_zero},

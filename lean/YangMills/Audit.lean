@@ -83,7 +83,11 @@ Axiom audit of every certified declaration of the companion article
 
 /-! The perturbative level bound -/
 #print axioms YangMills.supp_vk
-#print axioms YangMills.series_agree#print axioms YangMills.series_unique
+#print axioms YangMills.series_agree
+#print axioms YangMills.series_unique
+#print axioms YangMills.pert_rec
+#print axioms YangMills.pertE_cut
+
 /-! The ground energy and the gap are spectral points -/
 #print axioms YangMills.Cut.ground_le
 #print axioms YangMills.Cut.ground_mem

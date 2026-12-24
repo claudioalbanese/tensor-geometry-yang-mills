@@ -1,4 +1,5 @@
 import Mathlib
+import YangMills.LevelCut
 
 /-!
 # YangMills.Perturb
@@ -232,5 +233,235 @@ theorem series_unique (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ) (lev 
           rw [hEE] at heq
           have hne : a i - e 0 ≠ 0 := sub_ne_zero.mpr (by rw [he0]; exact hsep i hpos)
           exact mul_left_cancel₀ hne heq
+
+/-! ### Existence of the formal solution -/
+
+/-- The state of the recursion: the coefficients of `λ^m` computed so far, for
+`A = diagonal a`, `B`, the vacuum `i0` and its eigenvalue `e0`.  At stage `k`
+the values at the indices `≤ k` are the coefficients `v m`, `e m`. -/
+noncomputable def pertState (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ)
+    (i0 : Fin n) (e0 : ℝ) : ℕ → (ℕ → Fin n → ℝ) × (ℕ → ℝ)
+  | 0 => (fun _ i => if i = i0 then (1 : ℝ) else 0, fun _ => e0)
+  | k + 1 =>
+      let v := (pertState a B i0 e0 k).1
+      let e := (pertState a B i0 e0 k).2
+      let ek : ℝ := (∑ x, B i0 x * v k x) - ∑ m ∈ Icc 1 k, e m * v (k + 1 - m) i0
+      let vk : Fin n → ℝ := fun i =>
+        if i = i0 then 0
+        else (ek * v 0 i + ∑ m ∈ Icc 1 k, e m * v (k + 1 - m) i
+              - ∑ x, B i x * v k x) / (a i - e0)
+      (Function.update v (k + 1) vk, Function.update e (k + 1) ek)
+
+/-- The coefficient of `λ^k` in the eigenvector. -/
+noncomputable def pertV (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ)
+    (i0 : Fin n) (e0 : ℝ) (k : ℕ) : Fin n → ℝ :=
+  (pertState a B i0 e0 k).1 k
+
+/-- The coefficient of `λ^k` in the eigenvalue. -/
+noncomputable def pertE (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ)
+    (i0 : Fin n) (e0 : ℝ) (k : ℕ) : ℝ :=
+  (pertState a B i0 e0 k).2 k
+
+theorem pertE_zero (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ)
+    (i0 : Fin n) (e0 : ℝ) : pertE a B i0 e0 0 = e0 := rfl
+
+theorem pertV_zero (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ)
+    (i0 : Fin n) (e0 : ℝ) :
+    pertV a B i0 e0 0 = fun i => if i = i0 then (1 : ℝ) else 0 := rfl
+
+/-- At stage `k` the state holds the coefficients `pertV`, `pertE` up to `k`. -/
+theorem pertState_value (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ)
+    (i0 : Fin n) (e0 : ℝ) :
+    ∀ (k m : ℕ), m ≤ k →
+      (pertState a B i0 e0 k).1 m = pertV a B i0 e0 m ∧
+        (pertState a B i0 e0 k).2 m = pertE a B i0 e0 m := by
+  intro k
+  induction k with
+  | zero =>
+      intro m hm
+      have hm0 : m = 0 := by omega
+      subst hm0
+      exact ⟨rfl, rfl⟩
+  | succ k ih =>
+      intro m hm
+      rcases Nat.eq_or_lt_of_le hm with h | h
+      · subst h
+        exact ⟨rfl, rfl⟩
+      · have hmk : m ≤ k := by omega
+        obtain ⟨h1, h2⟩ := ih m hmk
+        have hne : (k + 1) ≠ m := by omega
+        constructor
+        · have step : (pertState a B i0 e0 (k + 1)).1 m
+              = (pertState a B i0 e0 k).1 m := by
+            simp only [pertState]
+            exact Function.update_of_ne (Ne.symm hne) _ _
+          rw [step, h1]
+        · have step : (pertState a B i0 e0 (k + 1)).2 m
+              = (pertState a B i0 e0 k).2 m := by
+            simp only [pertState]
+            exact Function.update_of_ne (Ne.symm hne) _ _
+          rw [step, h2]
+
+/-- The recursion step, in the state. -/
+theorem pertV_succ (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ)
+    (i0 : Fin n) (e0 : ℝ) (k : ℕ) :
+    pertV a B i0 e0 (k + 1) = fun i =>
+      if i = i0 then 0
+      else (((∑ x, B i0 x * pertV a B i0 e0 k x)
+              - ∑ m ∈ Icc 1 k, pertE a B i0 e0 m * pertV a B i0 e0 (k + 1 - m) i0)
+            * pertV a B i0 e0 0 i
+          + ∑ m ∈ Icc 1 k, pertE a B i0 e0 m * pertV a B i0 e0 (k + 1 - m) i
+          - ∑ x, B i x * pertV a B i0 e0 k x) / (a i - e0) := by
+  have hv : ∀ (m : ℕ), m ≤ k → (pertState a B i0 e0 k).1 m = pertV a B i0 e0 m :=
+    fun m hm => (pertState_value a B i0 e0 k m hm).1
+  have he : ∀ (m : ℕ), m ≤ k → (pertState a B i0 e0 k).2 m = pertE a B i0 e0 m :=
+    fun m hm => (pertState_value a B i0 e0 k m hm).2
+  have hS1 : (∑ x, B i0 x * (pertState a B i0 e0 k).1 k x)
+      = ∑ x, B i0 x * pertV a B i0 e0 k x := by rw [hv k le_rfl]
+  have hS2 : (∑ m ∈ Icc 1 k, (pertState a B i0 e0 k).2 m
+        * (pertState a B i0 e0 k).1 (k + 1 - m) i0)
+      = ∑ m ∈ Icc 1 k, pertE a B i0 e0 m * pertV a B i0 e0 (k + 1 - m) i0 := by
+    refine Finset.sum_congr rfl (fun m hm => ?_)
+    have hm1 : 1 ≤ m := (Finset.mem_Icc.mp hm).1
+    have hm2 : m ≤ k := (Finset.mem_Icc.mp hm).2
+    rw [he m hm2, hv (k + 1 - m) (by omega)]
+  have hS3 : ∀ i, (∑ m ∈ Icc 1 k, (pertState a B i0 e0 k).2 m
+        * (pertState a B i0 e0 k).1 (k + 1 - m) i)
+      = ∑ m ∈ Icc 1 k, pertE a B i0 e0 m * pertV a B i0 e0 (k + 1 - m) i := by
+    intro i
+    refine Finset.sum_congr rfl (fun m hm => ?_)
+    have hm1 : 1 ≤ m := (Finset.mem_Icc.mp hm).1
+    have hm2 : m ≤ k := (Finset.mem_Icc.mp hm).2
+    rw [he m hm2, hv (k + 1 - m) (by omega)]
+  funext i
+  by_cases hii : i = i0
+  · simp [pertV, pertState, hii]
+  · have hL : pertV a B i0 e0 (k + 1) i
+        = (((∑ x, B i0 x * (pertState a B i0 e0 k).1 k x)
+              - ∑ m ∈ Icc 1 k, (pertState a B i0 e0 k).2 m
+                  * (pertState a B i0 e0 k).1 (k + 1 - m) i0)
+            * (pertState a B i0 e0 k).1 0 i
+          + ∑ m ∈ Icc 1 k, (pertState a B i0 e0 k).2 m
+              * (pertState a B i0 e0 k).1 (k + 1 - m) i
+          - ∑ x, B i x * (pertState a B i0 e0 k).1 k x) / (a i - e0) := by
+      simp [pertV, pertState, hii]
+    rw [hL, hS1, hS2, hS3 i, ← hv 0 (by omega), ← hv k le_rfl]
+    simp only [hii, ↓reduceIte]
+
+/-- The recursion step, for the eigenvalue coefficient. -/
+theorem pertE_succ (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ)
+    (i0 : Fin n) (e0 : ℝ) (k : ℕ) :
+    pertE a B i0 e0 (k + 1)
+      = (∑ x, B i0 x * pertV a B i0 e0 k x)
+        - ∑ m ∈ Icc 1 k, pertE a B i0 e0 m * pertV a B i0 e0 (k + 1 - m) i0 := by
+  have hv : ∀ (m : ℕ), m ≤ k → (pertState a B i0 e0 k).1 m = pertV a B i0 e0 m :=
+    fun m hm => (pertState_value a B i0 e0 k m hm).1
+  have he : ∀ (m : ℕ), m ≤ k → (pertState a B i0 e0 k).2 m = pertE a B i0 e0 m :=
+    fun m hm => (pertState_value a B i0 e0 k m hm).2
+  have hL : pertE a B i0 e0 (k + 1)
+      = (∑ x, B i0 x * (pertState a B i0 e0 k).1 k x)
+        - ∑ m ∈ Icc 1 k, (pertState a B i0 e0 k).2 m
+            * (pertState a B i0 e0 k).1 (k + 1 - m) i0 := by
+    simp [pertE, pertState]
+  have hS1 : (∑ x, B i0 x * (pertState a B i0 e0 k).1 k x)
+      = ∑ x, B i0 x * pertV a B i0 e0 k x := by rw [hv k le_rfl]
+  have hS2 : (∑ m ∈ Icc 1 k, (pertState a B i0 e0 k).2 m
+        * (pertState a B i0 e0 k).1 (k + 1 - m) i0)
+      = ∑ m ∈ Icc 1 k, pertE a B i0 e0 m * pertV a B i0 e0 (k + 1 - m) i0 := by
+    refine Finset.sum_congr rfl (fun m hm => ?_)
+    have hm1 : 1 ≤ m := (Finset.mem_Icc.mp hm).1
+    have hm2 : m ≤ k := (Finset.mem_Icc.mp hm).2
+    rw [he m hm2, hv (k + 1 - m) (by omega)]
+  rw [hL, hS1, hS2]
+
+/-- The constructed coefficients solve the eigenvalue equation. -/
+theorem pert_rec (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ)
+    (i0 : Fin n) (e0 : ℝ) (hne : ∀ i, i ≠ i0 → a i ≠ e0) (k : ℕ) (i : Fin n) :
+    (a i - e0) * pertV a B i0 e0 (k + 1) i
+      = pertE a B i0 e0 (k + 1) * pertV a B i0 e0 0 i
+        + (∑ m ∈ Icc 1 k, pertE a B i0 e0 m * pertV a B i0 e0 (k + 1 - m) i)
+        - ∑ x, B i x * pertV a B i0 e0 k x := by
+  by_cases hii : i = i0
+  · subst hii
+    have hv0 : pertV a B i e0 0 i = 1 := by simp [pertV_zero]
+    have h0 : pertV a B i e0 (k + 1) i = 0 := by
+      rw [pertV_succ]
+      simp
+    rw [h0, mul_zero, pertE_succ, hv0, mul_one]
+    ring
+  · have hb : a i - e0 ≠ 0 := sub_ne_zero.mpr (hne i hii)
+    rw [pertV_succ]
+    simp only [hii, ↓reduceIte]
+    rw [pertE_succ, mul_div_cancel₀ _ hb]
+
+/-- The vacuum component of `pertV` vanishes at every positive order. -/
+theorem pertV_succ_i0 (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ)
+    (i0 : Fin n) (e0 : ℝ) (k : ℕ) : pertV a B i0 e0 (k + 1) i0 = 0 := by
+  rw [pertV_succ]
+  simp
+
+/-- **The cut computes the eigenvalue coefficients through `λ^L`.**  With
+`A = diagonal a`, `e0 = a i0` the eigenvalue at the simple level-`0` state
+`i0` and `B` raising the level by at most one, the coefficient `e k` of the
+formal eigenvalue branch at the vacuum is unchanged when `B` is compressed
+to the levels `≤ L`, for `k ≤ L`. -/
+theorem pertE_cut (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ) (lev : Fin n → ℕ)
+    (L : ℕ) (i0 : Fin n) (h0 : lev i0 = 0) (hlev0 : ∀ i, lev i = 0 → i = i0)
+    (hsep : ∀ i, 0 < lev i → a i ≠ a i0)
+    (hB : ∀ i j, B i j ≠ 0 → lev i ≤ lev j + 1) :
+    ∀ k : ℕ, k ≤ L →
+      pertE a B i0 (a i0) k
+        = pertE a (levProj lev L * B * levProj lev L) i0 (a i0) k := by
+  have hne : ∀ i, i ≠ i0 → a i ≠ a i0 := by
+    intro i hii
+    have hpos : 0 < lev i := by
+      have : lev i ≠ 0 := fun h => hii (hlev0 i h)
+      omega
+    exact hsep i hpos
+  obtain ⟨hBstep, hBeq, hBout⟩ := cut_spec B lev L hB
+  have hrecB : ∀ k : ℕ, ∀ i : Fin n,
+      (a i - pertE a B i0 (a i0) 0) * pertV a B i0 (a i0) (k + 1) i
+        = pertE a B i0 (a i0) (k + 1) * pertV a B i0 (a i0) 0 i
+          + (∑ m ∈ Icc 1 k, pertE a B i0 (a i0) m * pertV a B i0 (a i0) (k + 1 - m) i)
+          - ∑ x, B i x * pertV a B i0 (a i0) k x := by
+    intro k i
+    rw [pertE_zero]
+    exact pert_rec a B i0 (a i0) hne k i
+  have hrecB' : ∀ k : ℕ, ∀ i : Fin n,
+      (a i - pertE a (levProj lev L * B * levProj lev L) i0 (a i0) 0)
+          * pertV a (levProj lev L * B * levProj lev L) i0 (a i0) (k + 1) i
+        = pertE a (levProj lev L * B * levProj lev L) i0 (a i0) (k + 1)
+            * pertV a (levProj lev L * B * levProj lev L) i0 (a i0) 0 i
+          + (∑ m ∈ Icc 1 k, pertE a (levProj lev L * B * levProj lev L) i0 (a i0) m
+              * pertV a (levProj lev L * B * levProj lev L) i0 (a i0) (k + 1 - m) i)
+          - ∑ x, (levProj lev L * B * levProj lev L) i x
+              * pertV a (levProj lev L * B * levProj lev L) i0 (a i0) k x := by
+    intro k i
+    rw [pertE_zero]
+    exact pert_rec a (levProj lev L * B * levProj lev L) i0 (a i0) hne k i
+  have hmain := series_agree a B (levProj lev L * B * levProj lev L) lev L i0 (a i0)
+    h0 hlev0 rfl hsep hB hBstep hBeq hBout
+    (pertV a B i0 (a i0)) (pertV a (levProj lev L * B * levProj lev L) i0 (a i0))
+    (pertE a B i0 (a i0)) (pertE a (levProj lev L * B * levProj lev L) i0 (a i0))
+    (pertE_zero a B i0 (a i0)) (pertE_zero a _ i0 (a i0))
+    (by rw [pertV_zero, pertV_zero])
+    (by
+      intro i hi
+      rw [pertV_zero]
+      have hii : i ≠ i0 := by
+        intro h; rw [h, h0] at hi; omega
+      simp [hii])
+    (by rw [pertV_zero]; simp)
+    (by
+      intro k hk
+      obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
+      exact pertV_succ_i0 a B i0 (a i0) j)
+    (by
+      intro k hk
+      obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
+      exact pertV_succ_i0 a (levProj lev L * B * levProj lev L) i0 (a i0) j)
+    hrecB hrecB'
+  intro k hk
+  exact (hmain k hk).1
 
 end YangMills

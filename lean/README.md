@@ -85,6 +85,8 @@ lake env lean YangMills/Audit.lean    # axiom audit
 | `YangMills.Perturb` | the perturbative level bound: `v k` lives on levels `≤ k` | `supp_vk` |
 | | the cut reproduces `e k` and `v k` on the levels `≤ L` for `k ≤ L` | `series_agree` |
 | | the formal solution is unique (same data, same normalisation) | `series_unique` |
+| | the formal solution exists and solves the recursion | `pertState`, `pertV`, `pertE`, `pert_rec` |
+| | the cut computes the eigenvalue coefficients through `λ^L` | `pertE_cut` |
 | `YangMills.Cut` (spectral facts) | `E₀` is an eigenvalue and `E₀ ≤` every eigenvalue | `ground_mem`, `ground_le` |
 | | the gap is the excess of an excited eigenvalue, `μ ≥ 0` | `gap_eq_excess`, `gap_nonneg` |
 | | `μ = 0` iff the ground state is degenerate | `gap_eq_zero_iff` |
