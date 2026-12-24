@@ -22,6 +22,7 @@ rest can be done.
 | the one-column step, reachability `b ≤ a + N` | `YangMills.Grading` |
 | level `d = ℓ₁`, Casimir `d(d+2)/4`, ramp `(2k+1)/8`, SU(3)/SU(4) Casimir values and floors | `YangMills.SUn` |
 | the step lemma for a compact simple group, G₂ Casimir and floors | `YangMills.Simple` |
+| the cut is finite: finitely many weights with `∑ sᵢ pᵢ ≤ M` (`sᵢ > 0`) | `YangMills.Simple` (`finite_level_set`) |
 | closure of the circuit algebra for SU(2) | `YangMills.Circuits` |
 | level cut as a finite matrix: `Cut`, `K(λ)`, spectrum, ground energy, gap | `YangMills.Cut` |
 | the ground energy is attained, `μ ≥ 0`, and `μ = 0` iff the ground state is degenerate | `YangMills.Cut` (`ground_mem`, `gap_nonneg`, `gap_eq_zero_iff`) |

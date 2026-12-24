@@ -39,6 +39,26 @@ theorem step_le {r : ℕ} (w : Fin r → ℚ) (hw : ∀ i, 0 ≤ w i)
   rw [hsplit]
   linarith
 
+/-- **The cut is finite.**  The level is `d(p) = ∑ sᵢ pᵢ` with `sᵢ > 0`
+rational (`eq. gen-level` of the note); there are finitely many weights `p`
+with `d(p) ≤ M` — the irreps of a link in the cut `{d ≤ L d(μ)}`.  The bound
+used is `pᵢ ≤ ⌊M / sᵢ⌋`. -/
+theorem finite_level_set {r : ℕ} (s : Fin r → ℚ) (hs : ∀ i, 0 < s i) (M : ℚ) :
+    {p : Fin r → ℕ | ∑ i, s i * (p i : ℚ) ≤ M}.Finite := by
+  have hsub : {p : Fin r → ℕ | ∑ i, s i * (p i : ℚ) ≤ M}
+      ⊆ Set.pi Set.univ (fun i => Set.Iic ⌊M / s i⌋₊) := by
+    intro p hp i _
+    have h1 : s i * (p i : ℚ) ≤ ∑ j, s j * (p j : ℚ) :=
+      Finset.single_le_sum (f := fun j => s j * (p j : ℚ))
+        (fun j _ => mul_nonneg (le_of_lt (hs j)) (Nat.cast_nonneg _)) (Finset.mem_univ i)
+    have h2 : s i * (p i : ℚ) ≤ M := le_trans h1 hp
+    have h3 : (p i : ℚ) ≤ M / s i := by
+      rw [le_div_iff₀ (hs i)]
+      linarith
+    exact Nat.le_floor h3
+  refine (Set.Finite.pi (fun i => ?_)).subset hsub
+  exact Set.finite_Iic ⌊M / s i⌋₊
+
 /-! ### `G₂`: the Casimir and its floor -/
 
 /-- The quadratic Casimir of `G₂` in the normalisation `(θ,θ) = 2`, in the
