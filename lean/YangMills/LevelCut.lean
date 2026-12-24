@@ -345,5 +345,14 @@ theorem coefMat_diag_odd_zero {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℝ) (s : 
   rw [pow_succ, pow_mul] at h1
   norm_num at h1
 
+/-- The trace of an odd coefficient matrix vanishes when a sign grading
+exists. -/
+theorem trace_coefMat_odd_zero {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℝ) (s : Fin n → ℝ)
+    (hA : ∀ i j, A i j ≠ 0 → s i = s j)
+    (hB : ∀ i j, B i j ≠ 0 → s i = - s j)
+    (hs : ∀ i, s i ≠ 0) (m k : ℕ) (hk : Odd k) :
+    ∑ i, coefMat A B m k i i = 0 :=
+  Finset.sum_eq_zero (fun i _ => coefMat_diag_odd_zero A B s hA hB hs m k hk i)
+
 end YangMills
 
