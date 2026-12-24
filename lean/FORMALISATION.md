@@ -27,6 +27,7 @@ rest can be done.
 | level cut as a finite matrix: `Cut`, `K(λ)`, spectrum, ground energy, gap | `YangMills.Cut` |
 | the ground energy is attained, `μ ≥ 0`, and `μ = 0` iff the ground state is degenerate | `YangMills.Cut` (`ground_mem`, `gap_nonneg`, `gap_eq_zero_iff`) |
 | the coefficient of `λ^k` in `(A + λB)^m` connects only level `≤ k` | `YangMills.LevelCut` |
+| `(A + λB)^m = ∑_k λ^k • coefMat A B m k`, and the same through `λ^L` on the cut | `YangMills.LevelCut` (`sum_coefMat`, `sum_coefMat_trunc`) |
 | the cut at level `L` leaves every entry of every `λ^k` coefficient, `k ≤ L`, unchanged | `YangMills.LevelCut` (`coefMat_trunc`) |
 | the perturbative level bound: `v k` lives on levels `≤ k`; the cut reproduces `e k`, `v k` through `λ^L` | `YangMills.Perturb` (`supp_vk`, `series_agree`) |
 | evenness of the series when a sign grading exists: odd coefficients of diagonal entries vanish | `YangMills.LevelCut` (`coefMat_parity`, `coefMat_diag_odd_zero`) |

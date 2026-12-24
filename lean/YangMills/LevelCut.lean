@@ -354,5 +354,90 @@ theorem trace_coefMat_odd_zero {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℝ) (s :
     ∑ i, coefMat A B m k i i = 0 :=
   Finset.sum_eq_zero (fun i _ => coefMat_diag_odd_zero A B s hA hB hs m k hk i)
 
+/-! ### `coefMat` is the coefficient of `λ^k`
+
+The definition of `coefMat` is justified: `coefMat A B m k` is the coefficient
+of `λ^k` in `(A + λ B)^m`.
+-/
+
+theorem coefMat_zero_of_lt {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℝ) :
+    ∀ (m k : ℕ), m < k → coefMat A B m k = 0 := by
+  intro m
+  induction m with
+  | zero =>
+      intro k hk
+      rcases k with _ | k
+      · omega
+      · simp [coefMat]
+  | succ m ih =>
+      intro k hk
+      rcases k with _ | k
+      · omega
+      · rw [coefMat, ih (k + 1) (by omega), ih k (by omega)]
+        simp
+
+/-- **The coefficient identity.**  `(A + λ B)^m` is the sum over `k` of `λ^k`
+times `coefMat A B m k`. -/
+theorem sum_coefMat {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℝ) (m : ℕ) (x : ℝ) :
+    (A + x • B) ^ m = ∑ k ∈ Finset.range (m + 1), x ^ k • coefMat A B m k := by
+  induction m with
+  | zero => simp [coefMat]
+  | succ m ih =>
+      rw [pow_succ, ih, Matrix.sum_mul]
+      have hterm : ∀ k : ℕ, x ^ k • coefMat A B m k * (A + x • B)
+          = x ^ k • (coefMat A B m k * A) + x ^ (k + 1) • (coefMat A B m k * B) := by
+        intro k
+        rw [Matrix.mul_add, Matrix.smul_mul, Matrix.smul_mul,
+          Matrix.mul_smul, smul_smul, ← pow_succ]
+      rw [Finset.sum_congr rfl (fun k _ => hterm k), Finset.sum_add_distrib]
+      rw [Finset.sum_range_succ' (f := fun k => x ^ k • coefMat A B (m + 1) k) (n := m + 1)]
+      have h0 : coefMat A B (m + 1) 0 = coefMat A B m 0 * A := rfl
+      have hstep : ∀ k : ℕ, coefMat A B (m + 1) (k + 1)
+          = coefMat A B m (k + 1) * A + coefMat A B m k * B := fun k => rfl
+      have hsplit : (∑ k ∈ Finset.range (m + 1),
+            x ^ (k + 1) • coefMat A B (m + 1) (k + 1))
+          = (∑ k ∈ Finset.range (m + 1), x ^ (k + 1) • (coefMat A B m (k + 1) * A))
+            + ∑ k ∈ Finset.range (m + 1), x ^ (k + 1) • (coefMat A B m k * B) := by
+        rw [← Finset.sum_add_distrib]
+        refine Finset.sum_congr rfl (fun k _ => ?_)
+        rw [hstep k, smul_add]
+      have hsum0 : (∑ k ∈ Finset.range (m + 1), x ^ k • (coefMat A B m k * A))
+          = x ^ 0 • (coefMat A B m 0 * A)
+            + ∑ k ∈ Finset.range (m + 1), x ^ (k + 1) • (coefMat A B m (k + 1) * A) := by
+        have hA' : (∑ k ∈ Finset.range (m + 1), x ^ k • (coefMat A B m k * A))
+            = (∑ k ∈ Finset.range m, x ^ (k + 1) • (coefMat A B m (k + 1) * A))
+              + x ^ 0 • (coefMat A B m 0 * A) :=
+          Finset.sum_range_succ' (f := fun k : ℕ => x ^ k • (coefMat A B m k * A)) m
+        have hA'' : (∑ k ∈ Finset.range m, x ^ (k + 1) • (coefMat A B m (k + 1) * A))
+            = ∑ k ∈ Finset.range (m + 1), x ^ (k + 1) • (coefMat A B m (k + 1) * A) := by
+          refine Finset.sum_subset (Finset.range_mono (Nat.le_succ m)) ?_
+          intro k hk hkn
+          simp only [Finset.mem_range] at hk hkn
+          have hkm : k = m := by omega
+          rw [hkm, coefMat_zero_of_lt A B m (m + 1) (by omega)]
+          simp
+        rw [hA', hA'']
+        abel
+      rw [h0] at *
+      rw [hsplit]
+      rw [hsum0]
+      abel
+
+/-- **The cut is exact through `λ^L`, in series form.**  At a state of level
+`0`, the terms of degree `≤ L` of the series `(A + λ B)^m` agree with those
+computed from the compressed matrices `P A P`, `P B P`. -/
+theorem sum_coefMat_trunc {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℝ) (lev : Fin n → ℕ)
+    (hA : ∀ i j, A i j ≠ 0 → lev i = lev j)
+    (hB : ∀ i j, B i j ≠ 0 → lev i ≤ lev j + 1 ∧ lev j ≤ lev i + 1) (L : ℕ)
+    (m : ℕ) (x : ℝ) (i j : Fin n) (hi : lev i = 0) :
+    (∑ k ∈ Finset.range (L + 1), x ^ k • coefMat A B m k) i j
+      = (∑ k ∈ Finset.range (L + 1),
+          x ^ k • coefMat (levProj lev L * A * levProj lev L)
+            (levProj lev L * B * levProj lev L) m k) i j := by
+  simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul]
+  refine Finset.sum_congr rfl (fun k hk => ?_)
+  have hkL : k ≤ L := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
+  rw [coefMat_trunc A B lev hA hB L m k i j (by omega)]
+
 end YangMills
 

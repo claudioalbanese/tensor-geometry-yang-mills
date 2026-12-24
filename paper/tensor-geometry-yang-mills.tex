@@ -3313,6 +3313,9 @@ the level is the number of columns, $d(\lambda)=\ell_1$ \eqref{eq:main-level}
 one step of $B'$ moves a link by one column \eqref{eq:jshift},
   \eqref{eq:sn-level} & \texttt{Step}, \texttt{Reach}, \texttt{reach\_le}\\
 from the vacuum, $N$ steps reach level $\le N$ & \texttt{reach\_zero\_le}\\
+the coefficient identity $(A+\lambda B)^m=\sum_k\lambda^k\,\mathrm{coefMat}\,m\,k$
+  and its cut form through $\lambda^L$
+  & \texttt{sum\_coefMat}, \texttt{sum\_coefMat\_trunc}\\
 the coefficient of $\lambda^k$ connects only level $\le k$, and the cut at
   level $L$ leaves it unchanged for $k\le L$ \eqref{eq:main-cut}
   & \texttt{coefMat\_level\_le}, \texttt{coefMat\_trunc}\\

@@ -68,8 +68,8 @@ Axiom audit of every certified declaration of the companion article
 
 /-! The level cut -/
 #print axioms YangMills.coefMat_level_le
-#print axioms YangMills.coefMat_trunc
-#print axioms YangMills.cut_spec
+#print axioms YangMills.coefMat_trunc#print axioms YangMills.sum_coefMat
+#print axioms YangMills.sum_coefMat_trunc#print axioms YangMills.cut_spec
 /-! The evenness of the series when a sign grading exists -/
 #print axioms YangMills.coefMat_parity
 #print axioms YangMills.coefMat_diag_odd_zero#print axioms YangMills.trace_coefMat_odd_zero/-! The perturbative level bound -/

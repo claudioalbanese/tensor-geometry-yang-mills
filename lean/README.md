@@ -71,6 +71,8 @@ lake env lean YangMills/Audit.lean    # axiom audit
 | `YangMills.Circuits` | Cayley–Hamilton for `2 × 2`: `A (tr A · 1 − A) = det A • 1` | `mul_trace_sub_self` |
 | | closure: `tr(AB) + tr(A(tr B · 1 − B)) = tr A · tr B` | `trace_mul_add_trace_mul_inv` |
 | `YangMills.LevelCut` | the coefficient of `λ^k` in `(A + λB)^m` | `coefMat` |
+| | `(A + λB)^m = ∑_k λ^k • coefMat A B m k` | `sum_coefMat` |
+| | the same identity holds through `λ^L` on the cut, from the vacuum | `sum_coefMat_trunc` |
 | | a nonzero `λ^k` coefficient connects only level `≤ k` (eq. 60) | `coefMat_level_le` |
 | | the cut at level `L` leaves every `λ^k` coefficient, `k ≤ L`, unchanged | `coefMat_trunc` |
 | | the compression `P B P` still raises the level by ≤ 1 and is `B` on the cut | `cut_spec` |
