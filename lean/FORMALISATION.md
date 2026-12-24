@@ -48,6 +48,7 @@ rest can be done.
 | spectral location: `α ≤ a i ≤ α'` forces `E(λ) ∈ [α - |λ|β, α' + |λ|β]` for `4β|λ| < δ` | `YangMills.Growth` (`tsum_eigen_mem`) |
 | the limiting eigenvector is nonzero (`|V i₀| ≥ 1/2`, `∑ V i² ≠ 0`) for `16β|λ| ≤ δ`, and the location estimate without extra hypotheses | `YangMills.Growth` (`pertV_vacuum_ge`, `pertV_norm_ne`, `tsum_eigen_mem'`) |
 | the energy of a normalised eigenpair: `|e - e₀| ≤ |λ| β t` when `|v i| ≤ t`; normalisation `|v i| ≤ 1` for `|e - e₀| ≤ δ/2`, `4β|λ| < δ`; uniqueness of the normalised eigenpair with `|e - e₀| ≤ δ/2` for `8β|λ| < δ` | `YangMills.Branch` (`eigen_energy_le`, `eigen_vec_le`, `eigen_unique`) |
+| the series eigenpair is the branch: `|E(λ) - e₀| ≤ δ/2` for `16β|λ| ≤ δ`, and the normalised series eigenpair is the only normalised eigenpair of `A + λB` with `|e' - e₀| ≤ δ/2` | `YangMills.Branch` (`pertE_near`, `eigen_unique_series`); `YangMills.Growth` (`tsum_abs_le_geom`) |
 | evenness of the series when a sign grading exists: odd coefficients of diagonal entries vanish | `YangMills.LevelCut` (`coefMat_parity`, `coefMat_diag_odd_zero`) |
 | the Casimir floors at `k = 1,2,3,4` and `C₂(adj) = h∨` for `Sp(2)`, `Sp(3)`, `SO(7)`, `F₄` | `YangMills.Floors` |
 

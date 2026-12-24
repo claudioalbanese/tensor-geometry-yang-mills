@@ -223,4 +223,120 @@ theorem eigen_unique (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ) (i0 : 
     simp only [hw] at h
     linarith
 
+/-! ### The series eigenpair is the branch -/
+
+/-- **The energy of the series is close to `e₀`.**  For `16 β |λ| ≤ δ` the tail
+`E(λ) - e₀ = ∑' k, e_{k+1} λ^{k+1}` is bounded by the geometric majorant with
+`r = 4β|λ|/δ ≤ 1/4`: `|E(λ) - e₀| ≤ β|λ| (1 - r)⁻¹ ≤ δ/12 ≤ δ/2`. -/
+theorem pertE_near (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ) (i0 : Fin n)
+    (e0 δ β : ℝ) (hδ : 0 < δ) (hgap : ∀ i, i ≠ i0 → δ ≤ |a i - e0|)
+    (hβ0 : 0 ≤ β) (hβ : ∀ i, ∑ x, |B i x| ≤ β) (lam : ℝ)
+    (hlam : 16 * β * |lam| ≤ δ) :
+    |(∑' k, pertE a B i0 e0 k * lam ^ k) - e0| ≤ δ / 2 := by
+  have hne := ne_of_gap a i0 e0 δ hδ hgap
+  have h0 : 0 ≤ β * |lam| := mul_nonneg hβ0 (abs_nonneg lam)
+  have h4 : 4 * β * |lam| < δ := by nlinarith
+  have hE : Summable (fun k => pertE a B i0 e0 k * lam ^ k) :=
+    summable_pertE a B i0 e0 δ β hδ hgap hβ0 hβ lam h4
+  have hEabs : Summable (fun k => |pertE a B i0 e0 k * lam ^ k|) :=
+    summable_pertE_abs a B i0 e0 δ β hδ hgap hβ0 hβ lam h4
+  have hsplit : (∑' k, pertE a B i0 e0 k * lam ^ k)
+      = e0 + ∑' k, pertE a B i0 e0 (k + 1) * lam ^ (k + 1) := by
+    have h := hE.tsum_eq_zero_add
+    have h00 : pertE a B i0 e0 0 * lam ^ 0 = e0 := by
+      simp [pertE_zero]
+    rw [h, h00]
+  rw [hsplit, add_sub_cancel_left]
+  set r := 4 * β * |lam| / δ with hr
+  have hr0 : 0 ≤ r := by
+    rw [hr]
+    positivity
+  have hrle : r ≤ 1 / 4 := by
+    rw [hr, div_le_iff₀ hδ]
+    nlinarith
+  have hr1 : r < 1 := by linarith
+  have hsum_abs : Summable (fun k : ℕ => |pertE a B i0 e0 (k + 1) * lam ^ (k + 1)|) :=
+    (summable_nat_add_iff (f := fun k => |pertE a B i0 e0 k * lam ^ k|) 1).mpr hEabs
+  have hbound : ∀ k : ℕ,
+      |pertE a B i0 e0 (k + 1) * lam ^ (k + 1)| ≤ β * |lam| * r ^ k := by
+    intro k
+    rw [abs_mul, abs_pow]
+    have hb := pertE_bound_geom a B i0 e0 δ β hne hδ hgap hβ0 hβ (k + 1) (by omega)
+    have hsub : (k + 1) - 1 = k := by omega
+    rw [hsub] at hb
+    calc |pertE a B i0 e0 (k + 1)| * |lam| ^ (k + 1)
+        ≤ (β * (4 * β / δ) ^ k) * |lam| ^ (k + 1) :=
+          mul_le_mul_of_nonneg_right hb (by positivity)
+      _ = β * |lam| * r ^ k := by
+          have hr' : r = (4 * β / δ) * |lam| := by rw [hr]; ring
+          rw [hr', mul_pow, pow_succ]
+          ring
+  have hmain := tsum_abs_le_geom (fun k => pertE a B i0 e0 (k + 1) * lam ^ (k + 1))
+    (β * |lam|) r hr0 hr1 hsum_abs hbound
+  have hinv : (1 - r)⁻¹ ≤ 4 / 3 := by
+    have h1 : (3 / 4 : ℝ) ≤ 1 - r := by linarith
+    have h2 := one_div_le_one_div_of_le (by norm_num : (0 : ℝ) < 3 / 4) h1
+    simpa [one_div] using h2
+  calc |∑' k, pertE a B i0 e0 (k + 1) * lam ^ (k + 1)|
+      ≤ β * |lam| * (1 - r)⁻¹ := hmain
+    _ ≤ β * |lam| * (4 / 3) := mul_le_mul_of_nonneg_left hinv (by positivity)
+    _ ≤ δ / 2 := by nlinarith
+
+/-- **The series eigenpair is the branch.**  For `16 β |λ| ≤ δ` the limits
+`E(λ) = ∑' k, e k λ^k` and `V(λ) = ∑' k, v k λ^k` satisfy the eigenvalue
+equation, `V_{i₀}(λ) ≠ 0`, and `|E(λ) - e₀| ≤ δ/2`; hence, by `eigen_unique`,
+*every* normalised eigenpair of `A + λ B` with energy in `|e' - e₀| ≤ δ/2`
+coincides with the normalised series eigenpair. -/
+theorem eigen_unique_series (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ) (i0 : Fin n)
+    (e0 δ β : ℝ) (ha0 : a i0 = e0) (hδ : 0 < δ) (hgap : ∀ i, i ≠ i0 → δ ≤ |a i - e0|)
+    (hβ0 : 0 ≤ β) (hβ : ∀ i, ∑ x, |B i x| ≤ β) (lam : ℝ)
+    (hlam : 16 * β * |lam| ≤ δ) (e' : ℝ) (v' : Fin n → ℝ) (hnorm' : v' i0 = 1)
+    (heq' : ∀ i, a i * v' i + lam * ∑ x, B i x * v' x = e' * v' i)
+    (he' : |e' - e0| ≤ δ / 2) :
+    e' = (∑' k, pertE a B i0 e0 k * lam ^ k) ∧
+      v' = fun i => (∑' k, pertV a B i0 e0 k i * lam ^ k)
+        / (∑' k, pertV a B i0 e0 k i0 * lam ^ k) := by
+  have h0 : 0 ≤ β * |lam| := mul_nonneg hβ0 (abs_nonneg lam)
+  have h4 : 4 * β * |lam| < δ := by nlinarith
+  have hEeq : ∀ i, (∑' k, pertE a B i0 e0 k * lam ^ k)
+      * (∑' k, pertV a B i0 e0 k i * lam ^ k)
+      = a i * (∑' k, pertV a B i0 e0 k i * lam ^ k)
+        + lam * ∑ x, B i x * (∑' k, pertV a B i0 e0 k x * lam ^ k) :=
+    fun i => tsum_eigen_equation a B i0 e0 δ β ha0 hδ hgap hβ0 hβ lam h4 i
+  have hvac := pertV_vacuum_ge a B i0 e0 δ β hδ hgap hβ0 hβ lam hlam
+  have hc : (∑' k, pertV a B i0 e0 k i0 * lam ^ k) ≠ 0 := by
+    intro hz
+    rw [hz, abs_zero] at hvac
+    linarith
+  have hnear := pertE_near a B i0 e0 δ β hδ hgap hβ0 hβ lam hlam
+  have hWnorm : (fun i => (∑' k, pertV a B i0 e0 k i * lam ^ k)
+      / (∑' k, pertV a B i0 e0 k i0 * lam ^ k)) i0 = 1 := by
+    simp only
+    exact div_self hc
+  have hWeq : ∀ i, a i * ((∑' k, pertV a B i0 e0 k i * lam ^ k)
+        / (∑' k, pertV a B i0 e0 k i0 * lam ^ k))
+      + lam * ∑ x, B i x * ((∑' k, pertV a B i0 e0 k x * lam ^ k)
+        / (∑' k, pertV a B i0 e0 k i0 * lam ^ k))
+      = (∑' k, pertE a B i0 e0 k * lam ^ k)
+        * ((∑' k, pertV a B i0 e0 k i * lam ^ k)
+          / (∑' k, pertV a B i0 e0 k i0 * lam ^ k)) := by
+    intro i
+    have h := hEeq i
+    have hsumdiv : (∑ x, B i x * ((∑' k, pertV a B i0 e0 k x * lam ^ k)
+        / (∑' k, pertV a B i0 e0 k i0 * lam ^ k)))
+        = (∑ x, B i x * (∑' k, pertV a B i0 e0 k x * lam ^ k))
+          / (∑' k, pertV a B i0 e0 k i0 * lam ^ k) := by
+      rw [Finset.sum_div]
+      exact Finset.sum_congr rfl (fun x _ => by ring)
+    rw [hsumdiv]
+    field_simp
+    linarith
+  have h8 : 8 * β * |lam| < δ := by nlinarith
+  have huniq := eigen_unique a B i0 e0 δ β lam
+    (∑' k, pertE a B i0 e0 k * lam ^ k) e' ha0 hδ hgap hβ0 hβ
+    (fun i => (∑' k, pertV a B i0 e0 k i * lam ^ k)
+      / (∑' k, pertV a B i0 e0 k i0 * lam ^ k)) v'
+    hWnorm hnorm' hWeq heq' hnear he' h8
+  exact ⟨huniq.1.symm, huniq.2.symm⟩
+
 end YangMills

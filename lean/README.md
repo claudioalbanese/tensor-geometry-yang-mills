@@ -107,6 +107,8 @@ lake env lean YangMills/Audit.lean    # axiom audit
 | `YangMills.Branch` | the energy of a normalised eigenpair: `|e - e₀| ≤ |λ| β t` when `|v i| ≤ t` | `eigen_energy_le` |
 | | normalisation: `|e - e₀| ≤ δ/2` and `4β|λ| < δ` give `|v i| ≤ 1` | `eigen_vec_le` |
 | | uniqueness of the normalised eigenpair with `|e - e₀| ≤ δ/2` for `8β|λ| < δ` | `eigen_unique` |
+| | the series eigenpair is the branch: `|E(λ) - e₀| ≤ δ/2` for `16β|λ| ≤ δ`, and the normalised series eigenpair is the only normalised eigenpair with `|e' - e₀| ≤ δ/2` | `pertE_near`, `eigen_unique_series` |
+| | geometric comparison: `|g k| ≤ c r^k` (`r < 1`) gives `|∑' g| ≤ c (1 - r)⁻¹` | `tsum_abs_le_geom` |
 | `YangMills.Cut` (spectral facts) | `E₀` is an eigenvalue and `E₀ ≤` every eigenvalue | `ground_mem`, `ground_le` |
 | | the gap is the excess of an excited eigenvalue, `μ ≥ 0` | `gap_eq_excess`, `gap_nonneg` |
 | | `μ = 0` iff the ground state is degenerate | `gap_eq_zero_iff` |
@@ -253,9 +255,12 @@ lake env lean YangMills/Audit.lean    # axiom audit
 'YangMills.pertV_vacuum_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.pertV_norm_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.tsum_eigen_mem'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tsum_abs_le_geom' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.eigen_energy_le' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.eigen_vec_le' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.eigen_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.pertE_near' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.eigen_unique_series' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
 No `sorryAx`: every declaration depends only on the three standard axioms

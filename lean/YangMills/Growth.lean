@@ -987,4 +987,21 @@ theorem tsum_eigen_mem' (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ) (i0
   exact tsum_eigen_mem a B i0 e0 δ β α α' ha0 hδ hgap hβ0 hβ hsym hα hα' lam h4
     (pertV_norm_ne a B i0 e0 δ β hδ hgap hβ0 hβ lam hlam)
 
+/-- **Comparison with a geometric majorant.**  If `|g k| ≤ c r^k` with
+`0 ≤ r < 1` and `g` is absolutely summable, then `|∑' k, g k| ≤ c (1 - r)⁻¹`. -/
+theorem tsum_abs_le_geom (g : ℕ → ℝ) (c r : ℝ) (hr0 : 0 ≤ r) (hr1 : r < 1)
+    (hg : Summable (fun k => |g k|)) (hbound : ∀ k, |g k| ≤ c * r ^ k) :
+    |∑' k, g k| ≤ c * (1 - r)⁻¹ := by
+  have hbase : Summable (fun k : ℕ => r ^ k) :=
+    summable_geometric_of_norm_lt_one (by rwa [Real.norm_eq_abs, abs_of_nonneg hr0])
+  have hgeom : Summable (fun k : ℕ => c * r ^ k) := hbase.mul_left c
+  have h1 : |∑' k, g k| ≤ ∑' k, |g k| := by
+    have h := norm_tsum_le_tsum_norm (f := g) (by simpa only [Real.norm_eq_abs] using hg)
+    simpa only [Real.norm_eq_abs] using h
+  calc |∑' k, g k| ≤ ∑' k, |g k| := h1
+    _ ≤ ∑' k, c * r ^ k := Summable.tsum_le_tsum hbound hg hgeom
+    _ = c * (1 - r)⁻¹ := by
+        rw [tsum_mul_left,
+          tsum_geometric_of_norm_lt_one (by rwa [Real.norm_eq_abs, abs_of_nonneg hr0])]
+
 end YangMills

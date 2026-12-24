@@ -174,8 +174,11 @@ Axiom audit of every certified declaration of the companion article
 #print axioms YangMills.pertV_vacuum_ge
 #print axioms YangMills.pertV_norm_ne
 #print axioms YangMills.tsum_eigen_mem'
+#print axioms YangMills.tsum_abs_le_geom
 
 /-! The eigenpair branch: bounds and uniqueness -/
 #print axioms YangMills.eigen_energy_le
 #print axioms YangMills.eigen_vec_le
 #print axioms YangMills.eigen_unique
+#print axioms YangMills.pertE_near
+#print axioms YangMills.eigen_unique_series
