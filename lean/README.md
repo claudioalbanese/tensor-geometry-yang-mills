@@ -116,6 +116,11 @@ lake env lean YangMills/Audit.lean    # axiom audit
 | | quantitative gap at the branch: a nonzero eigenvector not proportional to the branch has energy `≥ E(λ) + 7δ/16` (same for the cut matrix) | `eigen_branch_gap`, `cut_branch_gap`, `cut_branch_simple` |
 | | the cut ground energies converge to the branch: `|E_L(λ) - E(λ)| ≤ 2β|λ| r^L/(1 - r)`, `r = 4β|λ|/δ` | `cut_ground_converges` |
 | | item (i) at the branch in one statement: the series solve `(A + λB) V = E V`, `E` is least, the branch is simple, `E_L → E` | `branch_summary` |
+| `YangMills.Variational` | the matrix `A + λB` as a real Hermitian matrix; its matrix-vector product and quadratic form | `branchMat`, `branchMat_mulVec`, `branchMat_quad`, `branchMat_isHermitian` |
+| | the Rayleigh principle at the branch: `E(λ) ‖v‖² ≤ ∑ a i (v i)² + λ ∑∑ B i x v i v x` for **every** `v` (via `N = M - E` positive semidefinite) | `rayleigh_min` |
+| | quotient form `E(λ) ≤ q(v)/‖v‖²` for `v ≠ 0`, and equality at the series vector `V(λ)` | `rayleigh_min_div`, `rayleigh_attained` |
+| | the cut energy is the minimum of the *full* quadratic form over the vectors supported on the levels `≤ L` | `cut_rayleigh_min` |
+| | `E` is Lipschitz in `λ`: `|E(λ) - E(λ')| ≤ β |λ - λ'|` | `branch_energy_lipschitz` |
 | | geometric comparison: `|g k| ≤ c r^k` (`r < 1`) gives `|∑' g| ≤ c (1 - r)⁻¹` | `tsum_abs_le_geom` |
 | `YangMills.Cut` (spectral facts) | `E₀` is an eigenvalue and `E₀ ≤` every eigenvalue | `ground_mem`, `ground_le` |
 | | the gap is the excess of an excited eigenvalue, `μ ≥ 0` | `gap_eq_excess`, `gap_nonneg` |
@@ -284,6 +289,14 @@ lake env lean YangMills/Audit.lean    # axiom audit
 'YangMills.cut_branch_simple' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.cut_ground_converges' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.branch_summary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.branchMat_mulVec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.branchMat_quad' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.branchMat_isHermitian' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.rayleigh_min' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.rayleigh_min_div' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.rayleigh_attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.cut_rayleigh_min' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.branch_energy_lipschitz' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
 No `sorryAx`: every declaration depends only on the three standard axioms

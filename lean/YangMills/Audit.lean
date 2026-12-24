@@ -14,6 +14,7 @@ import YangMills.Floors
 import YangMills.Perturb
 import YangMills.Growth
 import YangMills.Branch
+import YangMills.Variational
 
 /-!
 # YangMills.Audit
@@ -197,3 +198,12 @@ Axiom audit of every certified declaration of the companion article
 #print axioms YangMills.cut_branch_simple
 #print axioms YangMills.cut_ground_converges
 #print axioms YangMills.branch_summary
+
+#print axioms YangMills.branchMat_mulVec
+#print axioms YangMills.branchMat_quad
+#print axioms YangMills.branchMat_isHermitian
+#print axioms YangMills.rayleigh_min
+#print axioms YangMills.rayleigh_min_div
+#print axioms YangMills.rayleigh_attained
+#print axioms YangMills.cut_rayleigh_min
+#print axioms YangMills.branch_energy_lipschitz

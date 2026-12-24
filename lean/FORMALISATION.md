@@ -55,6 +55,8 @@ rest can be done.
 | quantitative gap at the branch: a nonzero eigenvector not proportional to the branch has energy `≥ E(λ) + 7δ/16`; the same for the cut matrix | `YangMills.Branch` (`eigen_branch_gap`, `cut_branch_gap`, `cut_branch_simple`) |
 | the cut ground energies converge to the branch: `|E_L(λ) - E(λ)| ≤ 2β|λ| r^L / (1 - r)`, `r = 4β|λ|/δ` | `YangMills.Branch` (`cut_ground_converges`) |
 | item (i) at the branch in **one statement**: the series solve `(A + λB) V = E V`, `E` is the least eigenvalue, the branch is simple, and `E_L → E` | `YangMills.Branch` (`branch_summary`) |
+| the **Rayleigh principle** at the branch: for symmetric `B`, `E(λ) ‖v‖² ≤ ∑ a i (v i)² + λ ∑∑ B i x v i v x` for every `v`; quotient form; equality at the series vector; the cut energy is the minimum of the *full* form over the cut subspace | `YangMills.Variational` (`rayleigh_min`, `rayleigh_min_div`, `rayleigh_attained`, `cut_rayleigh_min`) |
+| `E` is **Lipschitz** in `λ`: `|E(λ) - E(λ')| ≤ β |λ - λ'|` | `YangMills.Variational` (`branch_energy_lipschitz`) |
 | evenness of the series when a sign grading exists: odd coefficients of diagonal entries vanish | `YangMills.LevelCut` (`coefMat_parity`, `coefMat_diag_odd_zero`) |
 | the Casimir floors at `k = 1,2,3,4` and `C₂(adj) = h∨` for `Sp(2)`, `Sp(3)`, `SO(7)`, `F₄` | `YangMills.Floors` |
 
@@ -86,7 +88,11 @@ cut's own branch has the same properties (`cut_branch_is_least`,
 `cut_branch_simple`, `cut_branch_gap`), its coefficients agree with the model's
 through order `L` with a bound uniform in `L` (`cut_bound_uniform`), and the
 cut ground energies converge to the branch, `|E_L - E| ≤ 2β|λ| r^L/(1-r)`
-(`cut_ground_converges`).  `branch_summary` collects these in one statement.
+(`cut_ground_converges`).  `branch_summary` collects these in one statement,
+and `YangMills.Variational` adds the Rayleigh principle: `E(λ)` is the minimum
+of the quadratic form of `A + λB` over all vectors (equality at `V(λ)`), the
+cut energy is the minimum of the *full* quadratic form over the cut subspace,
+and `E` is `β`-Lipschitz in `λ`.
 *Remaining:* the *geometric* cut space.  What is formalised is a model with a
 combinatorial index set `Fin n` and a level function `lev`; still to be built is
 the honest finite-dimensional Hilbert space (spin networks on the block with
