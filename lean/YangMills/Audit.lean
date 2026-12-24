@@ -207,3 +207,8 @@ Axiom audit of every certified declaration of the companion article
 #print axioms YangMills.rayleigh_attained
 #print axioms YangMills.cut_rayleigh_min
 #print axioms YangMills.branch_energy_lipschitz
+
+#print axioms YangMills.mulVec_eq_zero_of_posSemidef
+#print axioms YangMills.branchMat_sub_posSemidef
+#print axioms YangMills.rayleigh_eq_iff
+#print axioms YangMills.branch_energy_le_vacuum

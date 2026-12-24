@@ -57,6 +57,8 @@ rest can be done.
 | item (i) at the branch in **one statement**: the series solve `(A + λB) V = E V`, `E` is the least eigenvalue, the branch is simple, and `E_L → E` | `YangMills.Branch` (`branch_summary`) |
 | the **Rayleigh principle** at the branch: for symmetric `B`, `E(λ) ‖v‖² ≤ ∑ a i (v i)² + λ ∑∑ B i x v i v x` for every `v`; quotient form; equality at the series vector; the cut energy is the minimum of the *full* form over the cut subspace | `YangMills.Variational` (`rayleigh_min`, `rayleigh_min_div`, `rayleigh_attained`, `cut_rayleigh_min`) |
 | `E` is **Lipschitz** in `λ`: `|E(λ) - E(λ')| ≤ β |λ - λ'|` | `YangMills.Variational` (`branch_energy_lipschitz`) |
+| the **minimiser is the branch, up to scale**: a vanishing quadratic form of the PSD matrix `A + λB - E(λ)` puts `v` in its kernel, so equality in the variational bound holds iff `v = c • V(λ)` | `YangMills.Variational` (`mulVec_eq_zero_of_posSemidef`, `branchMat_sub_posSemidef`, `rayleigh_eq_iff`) |
+| testing the variational bound against the vacuum vector: `E(λ) ≤ e₀ + λ B_{i₀i₀}` | `YangMills.Variational` (`branch_energy_le_vacuum`) |
 | evenness of the series when a sign grading exists: odd coefficients of diagonal entries vanish | `YangMills.LevelCut` (`coefMat_parity`, `coefMat_diag_odd_zero`) |
 | the Casimir floors at `k = 1,2,3,4` and `C₂(adj) = h∨` for `Sp(2)`, `Sp(3)`, `SO(7)`, `F₄` | `YangMills.Floors` |
 
@@ -90,7 +92,8 @@ through order `L` with a bound uniform in `L` (`cut_bound_uniform`), and the
 cut ground energies converge to the branch, `|E_L - E| ≤ 2β|λ| r^L/(1-r)`
 (`cut_ground_converges`).  `branch_summary` collects these in one statement,
 and `YangMills.Variational` adds the Rayleigh principle: `E(λ)` is the minimum
-of the quadratic form of `A + λB` over all vectors (equality at `V(λ)`), the
+of the quadratic form of `A + λB` over all vectors (equality at `V(λ)`, and only
+there up to scale: `rayleigh_eq_iff`), the
 cut energy is the minimum of the *full* quadratic form over the cut subspace,
 and `E` is `β`-Lipschitz in `λ`.
 *Remaining:* the *geometric* cut space.  What is formalised is a model with a

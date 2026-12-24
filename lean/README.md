@@ -121,6 +121,9 @@ lake env lean YangMills/Audit.lean    # axiom audit
 | | quotient form `E(λ) ≤ q(v)/‖v‖²` for `v ≠ 0`, and equality at the series vector `V(λ)` | `rayleigh_min_div`, `rayleigh_attained` |
 | | the cut energy is the minimum of the *full* quadratic form over the vectors supported on the levels `≤ L` | `cut_rayleigh_min` |
 | | `E` is Lipschitz in `λ`: `|E(λ) - E(λ')| ≤ β |λ - λ'|` | `branch_energy_lipschitz` |
+| | the kernel of a PSD matrix: a vanishing quadratic form forces `N *ᵥ v = 0`; `A + λB - E(λ)` is PSD | `mulVec_eq_zero_of_posSemidef`, `branchMat_sub_posSemidef` |
+| | equality in the variational bound holds **exactly** at the multiples of `V(λ)`: the minimiser is the branch | `rayleigh_eq_iff` |
+| | testing against the vacuum vector: `E(λ) ≤ e₀ + λ B_{i₀i₀}` | `branch_energy_le_vacuum` |
 | | geometric comparison: `|g k| ≤ c r^k` (`r < 1`) gives `|∑' g| ≤ c (1 - r)⁻¹` | `tsum_abs_le_geom` |
 | `YangMills.Cut` (spectral facts) | `E₀` is an eigenvalue and `E₀ ≤` every eigenvalue | `ground_mem`, `ground_le` |
 | | the gap is the excess of an excited eigenvalue, `μ ≥ 0` | `gap_eq_excess`, `gap_nonneg` |
@@ -297,6 +300,10 @@ lake env lean YangMills/Audit.lean    # axiom audit
 'YangMills.rayleigh_attained' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.cut_rayleigh_min' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.branch_energy_lipschitz' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.mulVec_eq_zero_of_posSemidef' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.branchMat_sub_posSemidef' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.rayleigh_eq_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.branch_energy_le_vacuum' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
 No `sorryAx`: every declaration depends only on the three standard axioms

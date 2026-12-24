@@ -20,11 +20,16 @@ should be.
 ## Main results
 
 * `branchMat` : the matrix `A + λ B` of the model.
+* `mulVec_eq_zero_of_posSemidef` : a vector on which the quadratic form of a
+  positive semidefinite matrix vanishes lies in its kernel.
+* `branchMat_sub_posSemidef` : `A + λB - E(λ)` is positive semidefinite.
 * `rayleigh_min` : `E(λ) ‖v‖² ≤ q(v)` for every `v`.
 * `rayleigh_min_div` : `E(λ) ≤ q(v) / ‖v‖²` for every nonzero `v`.
 * `rayleigh_attained` : the bound is attained at `V(λ)`.
+* `rayleigh_eq_iff` : equality holds exactly at the multiples of `V(λ)`.
 * `cut_rayleigh_min` : the cut energy is the minimum of the *full* quadratic
   form over the vectors supported on the levels `≤ L`.
+* `branch_energy_le_vacuum` : testing against the vacuum, `E(λ) ≤ e₀ + λ B_{i₀i₀}`.
 * `branch_energy_lipschitz` : `E` is Lipschitz in `λ` with constant `β`.
 -/
 
@@ -91,16 +96,84 @@ theorem branchMat_isHermitian (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) �
   rw [hsym j i]
   by_cases h : i = j <;> simp [h, eq_comm]
 
-/-- **The variational bound at the branch.**  For a symmetric `B` with row `ℓ¹`
-norms at most `β` and `16 β |λ| ≤ δ`, the branch energy `E(λ)` satisfies
-`E(λ) ‖v‖² ≤ ⟨v, (A + λB) v⟩` for *every* vector `v`. -/
-theorem rayleigh_min (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ) (i0 : Fin n)
-    (e0 δ β : ℝ) (ha0 : a i0 = e0) (hδ : 0 < δ)
+/-- **The kernel of a positive semidefinite matrix.**  If the quadratic form of
+a positive semidefinite matrix vanishes at `v`, then `v` lies in its kernel:
+`t ↦ (v + t w) ⬝ᵥ N (v + t w)` is nonnegative, vanishes at `t = 0`, hence has
+zero derivative there, i.e. `w ⬝ᵥ (N *ᵥ v) = 0` for every `w`. -/
+theorem mulVec_eq_zero_of_posSemidef (N : Matrix (Fin n) (Fin n) ℝ)
+    (hN : N.PosSemidef) (v : Fin n → ℝ) (h0 : v ⬝ᵥ (N *ᵥ v) = 0) :
+    N *ᵥ v = 0 := by
+  classical
+  have hstar : ∀ x : Fin n → ℝ, star x = x := fun x => by funext i; simp
+  have hsymm : ∀ i j : Fin n, N i j = N j i := by
+    intro i j
+    have h := congrFun (congrFun hN.1 i) j
+    simpa [Matrix.conjTranspose_apply] using h.symm
+  have hNt : Nᵀ = N := by
+    ext i j
+    simp only [Matrix.transpose_apply]
+    exact (hsymm i j).symm
+  have hsym : ∀ x y : Fin n → ℝ, x ⬝ᵥ (N *ᵥ y) = y ⬝ᵥ (N *ᵥ x) := by
+    intro x y
+    have h := Matrix.dotProduct_transpose_mulVec N x y
+    rwa [hNt] at h
+  have hquad : ∀ (w : Fin n → ℝ) (t : ℝ),
+      (v + t • w) ⬝ᵥ (N *ᵥ (v + t • w))
+        = v ⬝ᵥ (N *ᵥ v) + 2 * t * (w ⬝ᵥ (N *ᵥ v)) + t ^ 2 * (w ⬝ᵥ (N *ᵥ w)) := by
+    intro w t
+    simp only [Matrix.mulVec_add, Matrix.mulVec_smul, dotProduct_add, add_dotProduct,
+      dotProduct_smul, smul_dotProduct, smul_eq_mul]
+    rw [hsym v w]
+    ring
+  have hnonneg : ∀ w : Fin n → ℝ, 0 ≤ w ⬝ᵥ (N *ᵥ v) := by
+    intro w
+    by_contra hlt
+    push Not at hlt
+    set c : ℝ := w ⬝ᵥ (N *ᵥ v) with hc
+    set d : ℝ := w ⬝ᵥ (N *ᵥ w) with hd
+    have hd0 : 0 ≤ d := by
+      have h := hN.dotProduct_mulVec_nonneg w
+      rw [hstar w] at h
+      exact h
+    have hdm : 0 < d + 1 := by linarith
+    set t : ℝ := -c / (d + 1) with ht
+    have htpos : 0 < t := div_pos (by linarith) hdm
+    have hq := hN.dotProduct_mulVec_nonneg (v + t • w)
+    rw [hstar (v + t • w), hquad w t, h0, zero_add] at hq
+    have hval : 2 * t * c + t ^ 2 * d = t * c * (d + 2) / (d + 1) := by
+      rw [ht]
+      field_simp
+      ring
+    have hneg : 2 * t * c + t ^ 2 * d < 0 := by
+      rw [hval]
+      have htc : t * c < 0 := mul_neg_of_pos_of_neg htpos hlt
+      exact div_neg_of_neg_of_pos (mul_neg_of_neg_of_pos htc (by linarith)) hdm
+    linarith
+  have hzero : ∀ w : Fin n → ℝ, w ⬝ᵥ (N *ᵥ v) = 0 := by
+    intro w
+    have h1 := hnonneg w
+    have h2 := hnonneg (-w)
+    rw [neg_dotProduct] at h2
+    linarith
+  have hvv : (N *ᵥ v) ⬝ᵥ (N *ᵥ v) = 0 := hzero (N *ᵥ v)
+  have hsum : ∑ i, (N *ᵥ v) i ^ 2 = 0 := by
+    simpa [dotProduct, sq] using hvv
+  funext i
+  have hi := (Finset.sum_eq_zero_iff_of_nonneg
+    (fun j _ => sq_nonneg ((N *ᵥ v) j))).mp hsum i (Finset.mem_univ i)
+  simpa using hi
+
+/-- **The shifted matrix is positive semidefinite.**  With `M = A + λB`, the
+matrix `M - E(λ)` is Hermitian, and every one of its eigenvalues is
+nonnegative: an eigenvector `w` of `M - E(λ)` at `e' - E(λ)` is an eigenvector of
+`M` at `e'`, and `e' ≥ E(λ)` because the branch is the least eigenvalue. -/
+theorem branchMat_sub_posSemidef (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ)
+    (i0 : Fin n) (e0 δ β : ℝ) (ha0 : a i0 = e0) (hδ : 0 < δ)
     (hgap : ∀ i, i ≠ i0 → e0 + δ ≤ a i) (hβ0 : 0 ≤ β)
     (hβ : ∀ i, ∑ x, |B i x| ≤ β) (hsym : ∀ i j, B i j = B j i) (lam : ℝ)
-    (hlam : 16 * β * |lam| ≤ δ) (v : Fin n → ℝ) :
-    (∑' k, pertE a B i0 e0 k * lam ^ k) * (∑ i, v i ^ 2)
-      ≤ ∑ i, a i * v i ^ 2 + lam * ∑ i, ∑ x, B i x * v i * v x := by
+    (hlam : 16 * β * |lam| ≤ δ) :
+    (branchMat a B lam - (∑' k, pertE a B i0 e0 k * lam ^ k) •
+      (1 : Matrix (Fin n) (Fin n) ℝ)).PosSemidef := by
   classical
   set E : ℝ := ∑' k, pertE a B i0 e0 k * lam ^ k with hE
   set M : Matrix (Fin n) (Fin n) ℝ := branchMat a B lam with hMdef
@@ -136,7 +209,24 @@ theorem rayleigh_min (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ) (i0 : 
     have hleast := eigen_branch_is_least a B i0 e0 δ β ha0 hδ hgap hβ0 hβ lam hlam
       (E + hN.eigenvalues j) w hwne hMeq
     linarith
-  have hpsd : N.PosSemidef := hN.posSemidef_iff_eigenvalues_nonneg.mpr hev
+  exact hN.posSemidef_iff_eigenvalues_nonneg.mpr hev
+
+/-- **The variational bound at the branch.**  For a symmetric `B` with row `ℓ¹`
+norms at most `β` and `16 β |λ| ≤ δ`, the branch energy `E(λ)` satisfies
+`E(λ) ‖v‖² ≤ ⟨v, (A + λB) v⟩` for *every* vector `v`. -/
+theorem rayleigh_min (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ) (i0 : Fin n)
+    (e0 δ β : ℝ) (ha0 : a i0 = e0) (hδ : 0 < δ)
+    (hgap : ∀ i, i ≠ i0 → e0 + δ ≤ a i) (hβ0 : 0 ≤ β)
+    (hβ : ∀ i, ∑ x, |B i x| ≤ β) (hsym : ∀ i j, B i j = B j i) (lam : ℝ)
+    (hlam : 16 * β * |lam| ≤ δ) (v : Fin n → ℝ) :
+    (∑' k, pertE a B i0 e0 k * lam ^ k) * (∑ i, v i ^ 2)
+      ≤ ∑ i, a i * v i ^ 2 + lam * ∑ i, ∑ x, B i x * v i * v x := by
+  classical
+  set E : ℝ := ∑' k, pertE a B i0 e0 k * lam ^ k with hE
+  set M : Matrix (Fin n) (Fin n) ℝ := branchMat a B lam with hMdef
+  set N : Matrix (Fin n) (Fin n) ℝ := M - E • (1 : Matrix (Fin n) (Fin n) ℝ) with hNdef
+  have hpsd : N.PosSemidef :=
+    branchMat_sub_posSemidef a B i0 e0 δ β ha0 hδ hgap hβ0 hβ hsym lam hlam
   have hnn := hpsd.dotProduct_mulVec_nonneg v
   have hstar : star v = v := by
     funext i
@@ -198,6 +288,93 @@ theorem rayleigh_attained (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ) (
   have hN := pertV_norm_ne a B i0 e0 δ β hδ hgap' hβ0 hβ lam hlam
   exact ⟨hN, tsum_eigen_rayleigh_div a B i0 e0 δ β ha0 hδ hgap' hβ0 hβ lam h4 hN⟩
 
+/-- **The minimiser is the branch, up to scale.**  Equality in the variational
+bound `E(λ) ‖v‖² ≤ q(v)` holds exactly at the multiples of the series vector
+`V(λ)`: the difference matrix `N = A + λB - E(λ)` is positive semidefinite, so
+a vanishing quadratic form puts `v` in the kernel of `N`, i.e. makes `v` an
+eigenvector at `E(λ)`, and the branch is simple. -/
+theorem rayleigh_eq_iff (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ) (i0 : Fin n)
+    (e0 δ β : ℝ) (ha0 : a i0 = e0) (hδ : 0 < δ)
+    (hgap : ∀ i, i ≠ i0 → e0 + δ ≤ a i) (hβ0 : 0 ≤ β)
+    (hβ : ∀ i, ∑ x, |B i x| ≤ β) (hsym : ∀ i j, B i j = B j i) (lam : ℝ)
+    (hlam : 16 * β * |lam| ≤ δ) (v : Fin n → ℝ) :
+    ((∑' k, pertE a B i0 e0 k * lam ^ k) * (∑ i, v i ^ 2)
+        = ∑ i, a i * v i ^ 2 + lam * ∑ i, ∑ x, B i x * v i * v x)
+      ↔ ∃ c : ℝ, v = c • (fun i => ∑' k, pertV a B i0 e0 k i * lam ^ k) := by
+  have hgap' : ∀ i, i ≠ i0 → δ ≤ |a i - e0| := by
+    intro i hi
+    have h := hgap i hi
+    rw [abs_of_nonneg (by linarith : (0 : ℝ) ≤ a i - e0)]
+    linarith
+  have h4 : 4 * β * |lam| < δ := by
+    have h0 : 0 ≤ β * |lam| := mul_nonneg hβ0 (abs_nonneg lam)
+    nlinarith
+  constructor
+  · intro heq
+    set E : ℝ := ∑' k, pertE a B i0 e0 k * lam ^ k with hE
+    set N : Matrix (Fin n) (Fin n) ℝ :=
+      branchMat a B lam - E • (1 : Matrix (Fin n) (Fin n) ℝ) with hNdef
+    have hpsd : N.PosSemidef :=
+      branchMat_sub_posSemidef a B i0 e0 δ β ha0 hδ hgap hβ0 hβ hsym lam hlam
+    have hexp : v ⬝ᵥ (N *ᵥ v)
+        = (∑ i, a i * v i ^ 2 + lam * ∑ i, ∑ x, B i x * v i * v x)
+          - E * (∑ i, v i ^ 2) := by
+      rw [hNdef, Matrix.sub_mulVec, dotProduct_sub, Matrix.smul_mulVec, dotProduct_smul,
+        Matrix.one_mulVec, branchMat_quad]
+      simp [smul_eq_mul, dotProduct, sq]
+    have hzero : v ⬝ᵥ (N *ᵥ v) = 0 := by
+      rw [hexp]
+      linarith
+    have hNv : N *ᵥ v = 0 := mulVec_eq_zero_of_posSemidef N hpsd v hzero
+    have hMv : ∀ i, a i * v i + lam * ∑ x, B i x * v x = E * v i := by
+      intro i
+      have h := congrFun hNv i
+      have hsub : (N *ᵥ v) i = (branchMat a B lam *ᵥ v) i - E * v i := by
+        rw [hNdef, Matrix.sub_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec]
+        simp [Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
+      rw [hsub, branchMat_mulVec] at h
+      simp only [Pi.zero_apply] at h
+      linarith
+    by_cases hv : v = 0
+    · exact ⟨0, by rw [hv]; simp⟩
+    · set V : Fin n → ℝ := fun i => ∑' k, pertV a B i0 e0 k i * lam ^ k with hV
+      have hVne : V ≠ 0 := by
+        intro hV0
+        apply pertV_norm_ne a B i0 e0 δ β hδ hgap' hβ0 hβ lam hlam
+        have hsum0 : ∑ i, V i ^ 2 = 0 := by
+          rw [hV0]
+          simp
+        simpa [hV] using hsum0
+      have hVeq : ∀ i, a i * V i + lam * ∑ x, B i x * V x = E * V i := by
+        intro i
+        exact (tsum_eigen_equation a B i0 e0 δ β ha0 hδ hgap' hβ0 hβ lam h4 i).symm
+      obtain ⟨c, hc⟩ := eigen_branch_simple a B i0 e0 δ β ha0 hδ hgap hβ0 hβ lam hlam
+        V v hVne hv hVeq hMv
+      exact ⟨c, hc⟩
+  · rintro ⟨c, rfl⟩
+    set V : Fin n → ℝ := fun i => ∑' k, pertV a B i0 e0 k i * lam ^ k with hV
+    have hray := tsum_eigen_rayleigh a B i0 e0 δ β ha0 hδ hgap' hβ0 hβ lam h4
+    have hsc1 : ∑ i, (c * V i) ^ 2 = c ^ 2 * ∑ i, V i ^ 2 := by
+      rw [Finset.mul_sum]
+      exact Finset.sum_congr rfl (fun i _ => by ring)
+    have hsc2 : ∑ i, a i * (c * V i) ^ 2 = c ^ 2 * ∑ i, a i * V i ^ 2 := by
+      rw [Finset.mul_sum]
+      exact Finset.sum_congr rfl (fun i _ => by ring)
+    have hsc3 : ∑ i, ∑ x, B i x * (c * V i) * (c * V x)
+        = c ^ 2 * ∑ i, ∑ x, B i x * V i * V x := by
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl (fun i _ => ?_)
+      rw [Finset.mul_sum]
+      exact Finset.sum_congr rfl (fun x _ => by ring)
+    simp only [Pi.smul_apply, smul_eq_mul]
+    rw [hsc1, hsc2, hsc3]
+    calc (∑' k, pertE a B i0 e0 k * lam ^ k) * (c ^ 2 * ∑ i, V i ^ 2)
+        = c ^ 2 * ((∑' k, pertE a B i0 e0 k * lam ^ k) * (∑ i, V i ^ 2)) := by ring
+      _ = c ^ 2 * (∑ i, a i * V i ^ 2
+            + lam * ∑ i, ∑ x, B i x * V i * V x) := by rw [hray]
+      _ = c ^ 2 * ∑ i, a i * V i ^ 2
+            + lam * (c ^ 2 * ∑ i, ∑ x, B i x * V i * V x) := by ring
+
 /-- **The cut energy is the minimum of the full form on the cut subspace.**  If
 `v` is supported on the levels `≤ L`, the full quadratic form of `B` at `v`
 bounds the cut energy from below. -/
@@ -226,6 +403,50 @@ theorem cut_rayleigh_min (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ)
       ring
   rw [← hcut]
   exact hmin
+
+/-- **Testing the variational bound against the vacuum**: taking `v` to be the
+indicator of `i₀` gives `E(λ) ≤ e₀ + λ B_{i₀i₀}`. -/
+theorem branch_energy_le_vacuum (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ) (i0 : Fin n)
+    (e0 δ β : ℝ) (ha0 : a i0 = e0) (hδ : 0 < δ)
+    (hgap : ∀ i, i ≠ i0 → e0 + δ ≤ a i) (hβ0 : 0 ≤ β)
+    (hβ : ∀ i, ∑ x, |B i x| ≤ β) (hsym : ∀ i j, B i j = B j i) (lam : ℝ)
+    (hlam : 16 * β * |lam| ≤ δ) :
+    (∑' k, pertE a B i0 e0 k * lam ^ k) ≤ e0 + lam * B i0 i0 := by
+  set u : Fin n → ℝ := fun i => if i = i0 then (1 : ℝ) else 0 with hu
+  have hne : u ≠ 0 := by
+    intro h
+    have h0 := congrFun h i0
+    simp [hu] at h0
+  have hdiv := rayleigh_min_div a B i0 e0 δ β ha0 hδ hgap hβ0 hβ hsym lam hlam u hne
+  have hn : ∑ i, u i ^ 2 = 1 := by
+    rw [Finset.sum_eq_single i0]
+    · simp [hu]
+    · intro i _ hi
+      simp [hu, hi]
+    · intro h
+      exact absurd (Finset.mem_univ i0) h
+  have ha : ∑ i, a i * u i ^ 2 = e0 := by
+    rw [Finset.sum_eq_single i0]
+    · simp [hu, ha0]
+    · intro i _ hi
+      simp [hu, hi]
+    · intro h
+      exact absurd (Finset.mem_univ i0) h
+  have hb : ∑ i, ∑ x, B i x * u i * u x = B i0 i0 := by
+    rw [Finset.sum_eq_single i0]
+    · rw [Finset.sum_eq_single i0]
+      · simp [hu]
+      · intro x _ hx
+        simp [hu, hx]
+      · intro h
+        exact absurd (Finset.mem_univ i0) h
+    · intro i _ hi
+      refine Finset.sum_eq_zero (fun x _ => ?_)
+      simp [hu, hi]
+    · intro h
+      exact absurd (Finset.mem_univ i0) h
+  rw [hn, ha, hb, div_one] at hdiv
+  exact hdiv
 
 /-- **The branch energy is Lipschitz in `λ`** with constant `β`: the Rayleigh
 principle applied at `λ' ` to the vector `V(λ)` gives

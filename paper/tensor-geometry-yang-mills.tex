@@ -3299,7 +3299,7 @@ which the theorem rests are formalised in Lean~4 (toolchain
 \texttt{Cut}, \texttt{LevelCut}, \texttt{Perturb}, \texttt{Growth},
 \texttt{Branch} and \texttt{Variational} of the namespace \texttt{YangMills}.
 The finite lattice is \texttt{Basic} and the invariant-graph lemma is
-\texttt{Dressing}; \texttt{Audit} prints the axiom base of each of the $160$ audited declarations
+\texttt{Dressing}; \texttt{Audit} prints the axiom base of each of the $164$ audited declarations
 (only \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; no
 \texttt{sorry}).  Build with \texttt{lake build} and audit the axioms with
 \texttt{lake env lean} on the file \texttt{Audit.lean}.
@@ -3404,6 +3404,13 @@ the Rayleigh principle at the branch: for $B'$ symmetric,
   & \texttt{rayleigh\_min}, \texttt{rayleigh\_min\_div},
   \texttt{rayleigh\_attained}, \texttt{cut\_rayleigh\_min},
   \texttt{branch\_energy\_lipschitz}\\
+the minimiser is the branch, up to scale: a vector on which the quadratic form of
+  $A+\lambda B'-E(\lambda)$ vanishes lies in its kernel, so equality in
+  $E\|v\|^2\le q(v)$ holds iff $v=c\,V(\lambda)$
+  & \texttt{mulVec\_eq\_zero\_of\_posSemidef},
+  \texttt{branchMat\_sub\_posSemidef}, \texttt{rayleigh\_eq\_iff}\\
+testing the variational bound against the vacuum vector:
+  $E(\lambda)\le e_0+\lambda B'_{i_0i_0}$ & \texttt{branch\_energy\_le\_vacuum}\\
 the series is even when a sign grading exists (as at $SU(2)$): odd
   coefficients of diagonal entries and of the trace vanish, and $e_k=0$ at
   odd $k$ with $v_k$ on the sign $(-1)^ks_{i_0}$
