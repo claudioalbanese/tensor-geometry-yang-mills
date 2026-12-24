@@ -3324,10 +3324,10 @@ which the theorem rests are formalised in Lean~4 (toolchain
 \url{d13f23b}) in the repository's \texttt{lean/} directory, in the modules
 \texttt{Grading}, \texttt{SUn}, \texttt{Simple}, \texttt{Floors},
 \texttt{Cut}, \texttt{LevelCut}, \texttt{Perturb}, \texttt{Growth},
-\texttt{Branch}, \texttt{Variational}, \texttt{Flow}, \texttt{FlowUp}, \texttt{Spin}, \texttt{CutSub}, \texttt{Tensor}, \texttt{CG}, \texttt{CGDecomp}, \texttt{CGSecond}, \texttt{CGDet} and \texttt{PieceWeight} of the namespace
+\texttt{Branch}, \texttt{Variational}, \texttt{Flow}, \texttt{FlowUp}, \texttt{Spin}, \texttt{CutSub}, \texttt{Tensor}, \texttt{CG}, \texttt{CGDecomp}, \texttt{CGSecond}, \texttt{CGDet}, \texttt{CGGen}, \texttt{CGThird}, \texttt{KerE} and \texttt{PieceWeight} of the namespace
 \texttt{YangMills}.
 The finite lattice is \texttt{Basic} and the invariant-graph lemma is
-\texttt{Dressing}; \texttt{Audit} prints the axiom base of each of the $390$ audited declarations
+\texttt{Dressing}; \texttt{Audit} prints the axiom base of each of the $428$ audited declarations
 (only \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; no
 \texttt{sorry}).  Build with \texttt{lake build} and audit the axioms with
 \texttt{lake env lean} on the file \texttt{Audit.lean}.  One entry of the
@@ -3337,9 +3337,11 @@ of \texttt{Flow} is the intermediate value statement at the $\lambda\to0^+$
 $\lambda$ up and the point is sought in $(\lambda_0,\lambda_c)$.  The upper-end
 lemma is now supplied by \texttt{FlowUp}: under the limit $m\to0$ at
 $\lambda\uparrow\lambda_c$ --- the weak-coupling premise above ---
-\texttt{exists\_halving\_point\_up}, \texttt{existsUnique\_halving\_point\_up},
-\texttt{range\_subset\_up} and \texttt{exists\_halving\_iterate\_up} give the
-halving point, its uniqueness and the iterates on $(\lambda_0,\lambda_c)$.  The
+\texttt{exists\_\allowbreak halving\_\allowbreak point\_\allowbreak up},
+\texttt{existsUnique\_\allowbreak halving\_\allowbreak point\_\allowbreak up},
+\texttt{range\_\allowbreak subset\_\allowbreak up} and
+\texttt{exists\_\allowbreak halving\_\allowbreak iterate\_\allowbreak up} give
+the halving point, its uniqueness and the iterates on $(\lambda_0,\lambda_c)$.  The
 algebraic modules are unaffected.
 {\small\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{0.95}
 \begin{longtable}{@{}p{0.56\textwidth}p{0.40\textwidth}@{}}
@@ -3585,6 +3587,54 @@ the highest-weight-vector theorem: every nonzero $e$-invariant subspace of
   $f$-invariance gives an $h$-eigenvector of top weight
   & \texttt{exists\_highest\_weight\_of\_le},
   \texttt{exists\_top\_weight\_of\_le}\\
+the third Clebsch--Gordan summand: the $\mathfrak{sl}_2$-equivariant map
+  $V_{j+k-4}\hookrightarrow V_j\otimes V_k$ through the $\mathrm{tensorF}$-string
+  of $\mathrm{nextHigh_2}$ ($j,k\ge2$; $f$, $h$, $e$), its string vanishing past the
+  top index and linearly independent, injective, and killed by multiplication
+  & \texttt{tensorF\_pow\_\allowbreak nextHigh\textsubscript{2}\_eq\_zero},
+  \texttt{cgMap\textsubscript{3}}, \texttt{cgMap\textsubscript{3}\_spinWeight},
+  \texttt{cgMap\textsubscript{3}\_high}, \texttt{cgMap\textsubscript{3}\_spinF},
+  \texttt{cgMap\textsubscript{3}\_spinH}, \texttt{cgMap\textsubscript{3}\_spinE},
+  \texttt{linearIndependent\_\allowbreak tensorF\_nextHigh\textsubscript{2}},
+  \texttt{cgMap\textsubscript{3}\_injective},
+  \texttt{mulTensor\_cgMap\textsubscript{3}}\\
+the third summand is disjoint from the first:
+  $\dim(\mathrm{range}(\mathrm{cgMap})+\mathrm{range}(\mathrm{cgMap}_3))=(j+k+1)+(j+k-3)$
+  & \texttt{disjoint\_range\_\allowbreak cgMap\_cgMap\textsubscript{3}},
+  \texttt{finrank\_\allowbreak range\_sup\textsubscript{3}}\\
+the determinant power $\mathrm{detPow}\,r=D^r$: killed by $e$, $h$ and
+  multiplication ($r>0$), nonzero in characteristic $0$, in
+  $\mathrm{tensorPiece}\,r\,r$, with $\mathrm{detPow}\,0=1\otimes1$ and
+  $\mathrm{detPow}\,1=\mathrm{detVec}$
+  & \texttt{detPow}, \texttt{detPow\_zero}, \texttt{detPow\_one},
+  \texttt{tensorE\_detPow}, \texttt{tensorH\_detPow},
+  \texttt{mulTensor\_detPow}, \texttt{detPow\_ne\_zero},
+  \texttt{detPow\_mem\_tensorPiece}\\
+the general highest-weight vectors $\mathrm{topVec}\,j\,k\,r=D^r(X_0^{j-r}\otimes
+  X_0^{k-r})$ for $r\le\min(j,k)$: $e$-annihilated, weight $j+k-2r$, nonzero in
+  characteristic $0$, in $\mathrm{tensorPiece}$, killed by multiplication and
+  \emph{not} in $\mathrm{range}(\mathrm{cgMap})$ for $r>0$; $\mathrm{topVec}$ at
+  $0,1,2$ gives $X_0^j\otimes X_0^k$, $\mathrm{nextHigh}$, $\mathrm{nextHigh_2}$
+  & \texttt{topVec}, \texttt{topVec\_zero}, \texttt{topVec\_one},
+  \texttt{topVec\_two}, \texttt{tensorE\_topVec}, \texttt{tensorH\_topVec},
+  \texttt{topVec\_ne\_zero}, \texttt{mulTensor\_topVec},
+  \texttt{topVec\_mem\_tensorPiece},
+  \texttt{topVec\_not\_mem\_\allowbreak range\_cgMap}\\
+the $f$-string through $\mathrm{topVec}$ has weights $j+k-2r-2m$, and the
+  highest-weight vectors are linearly independent for $r\le s$
+  & \texttt{tensorH\_\allowbreak tensorF\_pow\_topVec},
+  \texttt{linearIndependent\_\allowbreak topVec}\\
+kernels on the spin-$m$ space: $e$ kills only multiples of $X_0^m$ and $f$ only
+  multiples of $X_1^m$
+  & \texttt{spinE\_eq\_zero\_iff}, \texttt{spinF\_eq\_zero\_iff}\\
+the kernel of $e$ on the Clebsch--Gordan ranges: on $\mathrm{range}(\mathrm{cgMap})$
+  the span of $X_0^j\otimes X_0^k$, on $\mathrm{range}(\mathrm{cgMap}_2)$ the span
+  of $\mathrm{nextHigh}$; $\mathrm{nextHigh}$ is not proportional to
+  $\mathrm{nextHigh_2}$; the kernel on the sum of the top two summands
+  & \texttt{ker\_tensorE\_\allowbreak range\_cgMap},
+  \texttt{ker\_tensorE\_\allowbreak range\_cgMap\textsubscript{2}},
+  \texttt{nextHigh\_not\_\allowbreak proportional\_\allowbreak nextHigh\textsubscript{2}},
+  \texttt{ker\_tensorE\_\allowbreak range\_cgMap\_top\_two}\\
 the series is even when a sign grading exists (as at $SU(2)$): odd
   coefficients of diagonal entries and of the trace vanish, and $e_k=0$ at
   odd $k$ with $v_k$ on the sign $(-1)^ks_{i_0}$

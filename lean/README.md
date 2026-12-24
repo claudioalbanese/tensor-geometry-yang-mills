@@ -166,6 +166,14 @@ lake env lean YangMills/Audit.lean    # axiom audit
 | | auxiliary facts on `X 0`, `X 1`, the monomial and tensor bases, and the index identities at `1, 1` | `spinE_X0`, `spinE_X1`, `spinF_X0`, `spinF_X1`, `spinH_X0`, `spinH_X1`, `basisMonomials_add_single`, `basisTensor_mul`, `tensorBasis_X0_X1`, `tensorBasis_X1_X0`, `monoIndex_eq_single_zero_one`, `monoIndex_eq_single_one_one` |
 | | the **third highest-weight vector** `nextHigh₂ j k = D²(X 0^{j−2} ⊗ X 0^{k−2})` (`j, k ≥ 2`): annihilated by `tensorE`, `tensorH`-weight `j+k−4`, nonzero in characteristic `0`, killed by `mulTensor`, in `tensorPiece j k`, and **not in `range (cgMap j k)`** | `nextHigh₂`, `tensorE_nextHigh₂`, `tensorH_nextHigh₂`, `nextHigh₂_ne_zero`, `mulTensor_nextHigh₂`, `nextHigh₂_mem_tensorPiece`, `nextHigh₂_not_mem_range_cgMap` |
 | | the `tensorF`-string through `nextHigh₂`: `tensorH`-weights `j+k−4−2m`, the `tensorE`-action, and nonzero vectors; auxiliary facts on `X 0^a X 1²` and `tensorH` on a simple tensor | `tensorH_tensorF_pow_nextHigh₂`, `tensorE_tensorF_pow_nextHigh₂_succ`, `tensorF_pow_nextHigh₂_ne_zero`, `spinE_X0_pow_mul_X1_sq`, `spinH_X0_pow_mul_X1_sq`, `tensorH_X0_pow_mul_tmul` |
+| `YangMills.CGGen` | the general determinant power `detPow r = D^r`: killed by `tensorE` and `tensorH`, killed by `mulTensor` for `r > 0`, nonzero in characteristic `0`, in `tensorPiece r r`; `detPow 0 = 1 ⊗ 1`, `detPow 1 = detVec` | `detPow`, `detPow_zero`, `detPow_one`, `tensorE_detPow`, `tensorH_detPow`, `mulTensor_detPow`, `detPow_ne_zero`, `detPow_mem_tensorPiece` |
+| | the **general highest-weight vectors** `topVec j k r = D^r (X 0^{j−r} ⊗ X 0^{k−r})` (`r ≤ min j k`): annihilated by `tensorE`, `tensorH`-weight `j+k−2r`, nonzero in characteristic `0`, in `tensorPiece j k`, killed by `mulTensor` for `r > 0`, and **not in `range (cgMap j k)`** for `r > 0`; `topVec 0 = X 0^j ⊗ X 0^k`, `topVec 1 = nextHigh`, `topVec 2 = nextHigh₂` | `topVec`, `topVec_zero`, `topVec_one`, `topVec_two`, `tensorE_topVec`, `tensorH_topVec`, `topVec_ne_zero`, `mulTensor_topVec`, `topVec_mem_tensorPiece`, `topVec_not_mem_range_cgMap` |
+| | the `tensorF`-string through `topVec`: `tensorH`-weights `j+k−2r−2m`, and the linear independence of `topVec j k r` over `r ≤ s` | `tensorH_tensorF_pow_topVec`, `linearIndependent_topVec` |
+| `YangMills.CGThird` | the **third Clebsch–Gordan map** `cgMap₃ : V_{j+k−4} → V_j ⊗ V_k` (`j, k ≥ 2`), sending `f^i (X 0 ^ (j+k−4))` to `f^i (nextHigh₂)`; its values on the weight-string basis and the highest-weight vector; `sl₂`-equivariant (`f`, `h`, `e`) | `cgMap₃`, `cgMap₃_spinWeight`, `cgMap₃_high`, `cgMap₃_spinF`, `cgMap₃_spinH`, `cgMap₃_spinE` |
+| | the string `tensorF^m (nextHigh₂)` vanishes past the top index and is linearly independent; `cgMap₃` is **injective**; `mulTensor` on the string | `tensorF_pow_nextHigh₂_eq_zero`, `linearIndependent_tensorF_nextHigh₂`, `cgMap₃_injective`, `mulTensor_cgMap₃` |
+| | `range (cgMap₃)` is **disjoint from `range (cgMap)`**, and `finrank = (j+k+1) + (j+k−3)` | `disjoint_range_cgMap_cgMap₃`, `finrank_range_sup₃` |
+| `YangMills.KerE` | kernels on the spin-`m` space: `e` kills only multiples of `X 0^m`, `f` only multiples of `X 1^m` | `spinE_eq_zero_iff`, `spinF_eq_zero_iff` |
+| | the kernel of `tensorE` on `range (cgMap)` is the span of `X 0^j ⊗ X 0^k`; on `range (cgMap₂)` the span of `nextHigh`; `nextHigh` is not proportional to `nextHigh₂`; the kernel on the top two summands | `ker_tensorE_range_cgMap`, `ker_tensorE_range_cgMap₂`, `nextHigh_not_proportional_nextHigh₂`, `ker_tensorE_range_cgMap_top_two` |
 | `YangMills.PieceWeight` | the `tensorH`-eigenvalue of a nonzero vector in `tensorPiece j k` is a monomial weight `2(a+b) − (j+k)`, and in particular `|μ| ≤ j+k` | `tensorH_eigenvalue_of_mem_tensorPiece`, `tensorH_eigenvalue_le` |
 | | nilpotence on the graded piece: `tensorE^(j+k+1) = 0` and `tensorF^(j+k+1) = 0` on `tensorPiece j k` (and the weaker `tensorE^(2(j+k)+1) = 0`) | `tensorE_pow_eq_zero_of_mem_tensorPiece`, `tensorF_pow_eq_zero_of_mem_tensorPiece`, `tensorE_pow_eq_zero_of_mem_tensorPiece'` |
 | | the **highest-weight-vector theorem**: every nonzero `tensorE`-invariant subspace of `tensorPiece j k` contains a nonzero vector killed by `tensorE`; with `tensorF`-invariance as well, a `tensorH`-eigenvector of top weight | `exists_highest_weight_of_le`, `exists_top_weight_of_le` |
@@ -574,6 +582,44 @@ lake env lean YangMills/Audit.lean    # axiom audit
 'YangMills.exists_highest_weight_of_le' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.tensorE_pow_eq_zero_of_mem_tensorPiece'' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.exists_top_weight_of_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.detPow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.detPow_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.detPow_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorE_detPow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorH_detPow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.mulTensor_detPow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.detPow_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.detPow_mem_tensorPiece' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.topVec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.topVec_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.topVec_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.topVec_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorE_topVec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorH_topVec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.topVec_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.mulTensor_topVec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.topVec_mem_tensorPiece' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.topVec_not_mem_range_cgMap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorH_tensorF_pow_topVec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.linearIndependent_topVec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorF_pow_nextHigh₂_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.cgMap₃' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.cgMap₃_spinWeight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.cgMap₃_high' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.cgMap₃_spinF' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.cgMap₃_spinH' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.cgMap₃_spinE' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.linearIndependent_tensorF_nextHigh₂' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.cgMap₃_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.mulTensor_cgMap₃' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.disjoint_range_cgMap_cgMap₃' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.finrank_range_sup₃' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinE_eq_zero_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinF_eq_zero_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.ker_tensorE_range_cgMap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.ker_tensorE_range_cgMap₂' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.nextHigh_not_proportional_nextHigh₂' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.ker_tensorE_range_cgMap_top_two' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
 No `sorryAx`: every declaration depends only on the three standard axioms

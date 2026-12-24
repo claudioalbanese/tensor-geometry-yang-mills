@@ -24,6 +24,9 @@ import YangMills.CG
 import YangMills.CGDecomp
 import YangMills.CGSecond
 import YangMills.CGDet
+import YangMills.CGGen
+import YangMills.CGThird
+import YangMills.KerE
 import YangMills.PieceWeight
 
 /-!
@@ -57,6 +60,9 @@ Lean companion of *The mass of Yang--Mills*.
 * `YangMills.CGDecomp` -- the graded piece `V_j ⊗ V_k`: monomial basis, dimension, the second highest weight not in the range of `cgMap`, the multiplicity-free dimension count
 * `YangMills.CGSecond` -- the second Clebsch-Gordan summand: the `tensorF`-string through `nextHigh` is an `sl₂`-submodule isomorphic to `V_{j+k-2}`, disjoint from `range (cgMap)`
 * `YangMills.CGDet`    -- the determinant vector `X 0 ⊗ X 1 − X 1 ⊗ X 0` and the third highest-weight vector `nextHigh₂` (weight `j+k-4`), not in `range (cgMap)`
+* `YangMills.CGGen`    -- the general highest-weight vectors: `detPow r = D^r`, `topVec j k r = D^r (X 0^(j-r) ⊗ X 0^(k-r))` for `r ≤ min j k`
+* `YangMills.CGThird`  -- the third Clebsch-Gordan summand `V_{j+k-4} → V_j ⊗ V_k`: `cgMap₃`, equivariance, injectivity, `finrank = (j+k+1) + (j+k-3)`
+* `YangMills.KerE`     -- kernels of `e`/`f` on the spin-`m` space and of `tensorE` on the Clebsch-Gordan ranges
 * `YangMills.PieceWeight` -- weights on the graded piece, nilpotence of `tensorE`/`tensorF`, the highest-weight-vector theorem on `tensorPiece`
 * `YangMills.Audit`    -- `#print axioms`
 -/

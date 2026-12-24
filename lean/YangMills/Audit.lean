@@ -24,6 +24,9 @@ import YangMills.CG
 import YangMills.CGDecomp
 import YangMills.CGSecond
 import YangMills.CGDet
+import YangMills.CGGen
+import YangMills.CGThird
+import YangMills.KerE
 import YangMills.PieceWeight
 
 /-!
@@ -468,3 +471,47 @@ Axiom audit of every certified declaration of the companion article
 #print axioms YangMills.exists_highest_weight_of_le
 #print axioms YangMills.tensorE_pow_eq_zero_of_mem_tensorPiece'
 #print axioms YangMills.exists_top_weight_of_le
+
+/-! The general highest-weight vectors `detPow` and `topVec` of the graded piece -/
+#print axioms YangMills.detPow
+#print axioms YangMills.detPow_zero
+#print axioms YangMills.detPow_one
+#print axioms YangMills.tensorE_detPow
+#print axioms YangMills.tensorH_detPow
+#print axioms YangMills.mulTensor_detPow
+#print axioms YangMills.detPow_ne_zero
+#print axioms YangMills.detPow_mem_tensorPiece
+#print axioms YangMills.topVec
+#print axioms YangMills.topVec_zero
+#print axioms YangMills.topVec_one
+#print axioms YangMills.topVec_two
+#print axioms YangMills.tensorE_topVec
+#print axioms YangMills.tensorH_topVec
+#print axioms YangMills.topVec_ne_zero
+#print axioms YangMills.mulTensor_topVec
+#print axioms YangMills.topVec_mem_tensorPiece
+#print axioms YangMills.topVec_not_mem_range_cgMap
+#print axioms YangMills.tensorH_tensorF_pow_topVec
+#print axioms YangMills.linearIndependent_topVec
+
+/-! The third Clebsch-Gordan summand `V_{j+k-4}`: the `tensorF`-string through `nextHigh₂` -/
+#print axioms YangMills.tensorF_pow_nextHigh₂_eq_zero
+#print axioms YangMills.cgMap₃
+#print axioms YangMills.cgMap₃_spinWeight
+#print axioms YangMills.cgMap₃_high
+#print axioms YangMills.cgMap₃_spinF
+#print axioms YangMills.cgMap₃_spinH
+#print axioms YangMills.cgMap₃_spinE
+#print axioms YangMills.linearIndependent_tensorF_nextHigh₂
+#print axioms YangMills.cgMap₃_injective
+#print axioms YangMills.mulTensor_cgMap₃
+#print axioms YangMills.disjoint_range_cgMap_cgMap₃
+#print axioms YangMills.finrank_range_sup₃
+
+/-! Kernels of `e` and `f` on the spin space and of `tensorE` on the Clebsch-Gordan ranges -/
+#print axioms YangMills.spinE_eq_zero_iff
+#print axioms YangMills.spinF_eq_zero_iff
+#print axioms YangMills.ker_tensorE_range_cgMap
+#print axioms YangMills.ker_tensorE_range_cgMap₂
+#print axioms YangMills.nextHigh_not_proportional_nextHigh₂
+#print axioms YangMills.ker_tensorE_range_cgMap_top_two

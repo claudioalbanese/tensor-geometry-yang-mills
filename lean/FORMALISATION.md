@@ -87,6 +87,11 @@ rest can be done.
 | weights on the graded piece and nilpotence: every `tensorH`-eigenvalue of a nonzero vector of `tensorPiece j k` is a monomial weight `2(a+b) − (j+k)`, so `|μ| ≤ j+k`; `tensorE^(j+k+1) = 0` and `tensorF^(j+k+1) = 0` on `tensorPiece j k` | `YangMills.PieceWeight` (`tensorH_eigenvalue_of_mem_tensorPiece`, `tensorH_eigenvalue_le`, `tensorE_pow_eq_zero_of_mem_tensorPiece`, `tensorF_pow_eq_zero_of_mem_tensorPiece`, `tensorE_pow_eq_zero_of_mem_tensorPiece'`) |
 | the **highest-weight-vector theorem**: every nonzero `tensorE`-invariant subspace of `tensorPiece j k` contains a nonzero vector killed by `tensorE`; with `tensorF`-invariance as well, a `tensorH`-eigenvector of top weight | `YangMills.PieceWeight` (`exists_highest_weight_of_le`, `exists_top_weight_of_le`) |
 | the halving point at the **upper (zero-gap) end** of the flow: with `μ` continuous on `[λ₀, λ_c]`, `μ(λ₀) > 0`, `λ₀ < λ_c` and `μ(λ)/√λ → 0` as `λ ↑ λ_c`, the range of `m` on `(λ₀, λ_c)` contains `(0, m(λ₀))`; the halving equation is solvable in `(λ₀, λ_c)`, uniquely under strict monotonicity, and the step and its iterates stay in `(0, λ_c)` | `YangMills.FlowUp` (`halvingMap_tendsto_zero_up`, `continuousOn_halvingMap_Icc`, `range_subset_up`, `exists_halving_point_up`, `halving_point_unique_up`, `existsUnique_halving_point_up`, `exists_halving_step_up`, `exists_halving_iterate_up`) |
+| the **general determinant power** `detPow r = D^r`: killed by `tensorE` and `tensorH`, killed by `mulTensor` for `r > 0`, nonzero in characteristic `0`, in `tensorPiece r r`, with `detPow 0 = 1 ⊗ 1` and `detPow 1 = detVec` | `YangMills.CGGen` (`detPow`, `detPow_zero`, `detPow_one`, `tensorE_detPow`, `tensorH_detPow`, `mulTensor_detPow`, `detPow_ne_zero`, `detPow_mem_tensorPiece`) |
+| the **general highest-weight vectors** `topVec j k r = D^r (X 0^{j−r} ⊗ X 0^{k−r})` for the whole range `r ≤ min j k`: annihilated by `tensorE`, `tensorH`-weight `j+k−2r`, nonzero in characteristic `0`, in `tensorPiece j k`, killed by `mulTensor` and not in `range (cgMap j k)` for `r > 0`; `topVec 0 = X 0^j ⊗ X 0^k`, `topVec 1 = nextHigh`, `topVec 2 = nextHigh₂` | `YangMills.CGGen` (`topVec`, `topVec_zero`, `topVec_one`, `topVec_two`, `tensorE_topVec`, `tensorH_topVec`, `topVec_ne_zero`, `mulTensor_topVec`, `topVec_mem_tensorPiece`, `topVec_not_mem_range_cgMap`) |
+| the `tensorF`-string through `topVec` (`tensorH`-weights `j+k−2r−2m`) and the linear independence of the highest-weight family | `YangMills.CGGen` (`tensorH_tensorF_pow_topVec`, `linearIndependent_topVec`) |
+| the **third Clebsch–Gordan summand**: `cgMap₃ : V_{j+k−4} → V_j ⊗ V_k` (`j, k ≥ 2`) through the `tensorF`-string of `nextHigh₂`, `sl₂`-equivariant, injective, `mulTensor` on the string, `range (cgMap₃)` disjoint from `range (cgMap)`, `finrank = (j+k+1) + (j+k−3)` | `YangMills.CGThird` (`tensorF_pow_nextHigh₂_eq_zero`, `cgMap₃`, `cgMap₃_spinWeight`, `cgMap₃_high`, `cgMap₃_spinF`, `cgMap₃_spinH`, `cgMap₃_spinE`, `linearIndependent_tensorF_nextHigh₂`, `cgMap₃_injective`, `mulTensor_cgMap₃`, `disjoint_range_cgMap_cgMap₃`, `finrank_range_sup₃`) |
+| kernels: on the spin-`m` space `e` kills only multiples of `X 0^m`, `f` only multiples of `X 1^m`; the kernel of `tensorE` on `range (cgMap)` is the span of `X 0^j ⊗ X 0^k`, on `range (cgMap₂)` the span of `nextHigh`; `nextHigh` is not proportional to `nextHigh₂`; the kernel on the top two summands | `YangMills.KerE` (`spinE_eq_zero_iff`, `spinF_eq_zero_iff`, `ker_tensorE_range_cgMap`, `ker_tensorE_range_cgMap₂`, `nextHigh_not_proportional_nextHigh₂`, `ker_tensorE_range_cgMap_top_two`) |
 
 ## The layers that remain
 
@@ -185,10 +190,25 @@ operators on it (`tensorE_pow_eq_zero_of_mem_tensorPiece`,
 `tensorPiece j k` contains a nonzero vector killed by `tensorE`, and with
 `tensorF`-invariance as well a `tensorH`-eigenvector of top weight
 (`exists_top_weight_of_le`) — a structural fact towards the completeness of
-the decomposition.  What is formalised is still a model with a
-combinatorial index set `Fin n` and a level function `lev`; what remains is the
-full multiplicity-free decomposition `V_j ⊗ V_k = ⊕_r V_{j+k−2r}` down to
-`|j−k|`, the spin networks on the block with loops `≤ L`, the operator
+the decomposition.  `YangMills.CGGen` generalises the two highest-weight
+vectors to the whole family `topVec j k r = D^r (X 0^{j−r} ⊗ X 0^{k−r})`
+(`r ≤ min j k`) built from the powers `detPow r` of the determinant vector:
+`tensorE_topVec` (`e` kills every one of them), `tensorH_topVec` (weight
+`j + k - 2r`), `topVec_ne_zero`, `mulTensor_topVec`, `topVec_mem_tensorPiece`,
+`topVec_not_mem_range_cgMap`, the string weights `tensorH_tensorF_pow_topVec`,
+and their linear independence (`linearIndependent_topVec`).
+`YangMills.CGThird` adds the third summand `cgMap₃ : V_{j+k−4} → V_j ⊗ V_k`
+(`j, k ≥ 2`), equivariant in `f`, `h`, `e` and injective, with
+`disjoint_range_cgMap_cgMap₃` and the dimension count `finrank_range_sup₃`
+(`(j+k+1) + (j+k−3)`).  `YangMills.KerE` identifies the highest-weight vectors
+as kernels: `spinE_eq_zero_iff` and `spinF_eq_zero_iff` on `spinSpace K m`,
+`ker_tensorE_range_cgMap` and `ker_tensorE_range_cgMap₂` on the two summands,
+and `nextHigh_not_proportional_nextHigh₂`.  What is formalised is still a model
+with a combinatorial index set `Fin n` and a level function `lev`; what remains
+is the rest of the multiplicity-free decomposition `V_j ⊗ V_k = ⊕_r V_{j+k−2r}`
+down to `|j−k|` (the strings and injectivity for general `r`, the pairwise
+disjointness of the summands, and the dimension count completing the sum), the
+spin networks on the block with loops `≤ L`, the operator
 `K^{(L)}(λ)` as a real symmetric matrix on that space, and the transport of the
 `lev`-graded model to that space (its diagonal `a` and level-raising `B`).
 Then `pertE_cut` reads: for `k ≤ L` the coefficient of `λ^k` in the ground
