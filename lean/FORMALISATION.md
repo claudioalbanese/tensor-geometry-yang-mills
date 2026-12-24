@@ -63,6 +63,7 @@ rest can be done.
 | the **quantitative variational gap**: on the orthocomplement of `V(λ)` the form of `A + λB - E(λ)` is at least `7δ/16 ‖w‖²`; strict inequality off the branch line | `YangMills.Variational` (`rayleigh_gap_form`, `rayleigh_lt_of_not_mem`) |
 | the variational gap in quotient form: for `w ⊥ V(λ)`, `w ≠ 0`, the Rayleigh quotient is `≥ E(λ) + 7δ/16` | `YangMills.Variational` (`rayleigh_gap_div`) |
 | the variational gap off the branch line: `q(v) - E(λ)‖v‖² ≥ (7δ/16)‖w‖²` for the orthogonal projection `w` | `YangMills.Variational` (`rayleigh_gap_proj`) |
+| the gap profile of the flow `m(λ) = 2 μ(λ)/√λ`, the halving point `λ' ∈ (0, λ₀)` with `m(λ') = m(λ₀)/2` (IVT on `(0, λ₀)` with the two endpoint limits), unique under strict monotonicity | `YangMills.Flow` (`halvingMap`, `exists_halving_point`, `halving_point_unique`, `existsUnique_halving_point`) |
 | evenness of the series when a sign grading exists: odd coefficients of diagonal entries vanish | `YangMills.LevelCut` (`coefMat_parity`, `coefMat_diag_odd_zero`) |
 | the Casimir floors at `k = 1,2,3,4` and `C₂(adj) = h∨` for `Sp(2)`, `Sp(3)`, `SO(7)`, `F₄` | `YangMills.Floors` |
 
@@ -112,7 +113,10 @@ of `λ^k` in the ground energy of the cut equals that of the exact model.
 
 **Stage 3 — the flow (item (iii)).**
 `m(λ) = 2 μ(λ)/√λ`, the halving map, and the existence/uniqueness of `λ'`
-given the derivative bounds. The derivative bounds themselves come from the
+given the derivative bounds. The existence and uniqueness of the halving point
+are now formalised in `YangMills.Flow` given continuity on `(0, λ₀]` and the
+limit `μ(λ)/√λ → 0`; what remains are the derivative/monotonicity inputs. The
+derivative bounds themselves come from the
 secondary dressing transformation and are analytic inputs (Stage 4).
 
 **Stage 4 — the dressing expansion and its convergence criterion (item (ii)).**

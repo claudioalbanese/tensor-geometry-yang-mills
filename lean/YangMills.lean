@@ -15,6 +15,7 @@ import YangMills.Perturb
 import YangMills.Growth
 import YangMills.Branch
 import YangMills.Variational
+import YangMills.Flow
 
 /-!
 # `YangMills`
@@ -38,5 +39,6 @@ Lean companion of *The mass of Yang--Mills*.
 * `YangMills.Growth`   -- the Catalan majorant and the convergence radius
 * `YangMills.Branch`   -- bounds and uniqueness of the eigenpair in the window
 * `YangMills.Variational` -- the Rayleigh principle at the branch, Lipschitz in `λ`
+* `YangMills.Flow`     -- the flow: m(λ) = 2 μ(λ)/√λ, halving point
 * `YangMills.Audit`    -- `#print axioms`
 -/

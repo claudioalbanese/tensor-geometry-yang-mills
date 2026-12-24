@@ -129,6 +129,9 @@ lake env lean YangMills/Audit.lean    # axiom audit
 | | the gap in quotient form: for `w ⊥ V(λ)`, `w ≠ 0`, the Rayleigh quotient of `w` is `≥ E(λ) + 7δ/16` | `rayleigh_gap_div` |
 | | the gap off the branch line: `q(v) - E(λ)‖v‖² ≥ (7δ/16)‖w‖²` for the orthogonal projection `w` of `v` | `rayleigh_gap_proj` |
 | | geometric comparison: `|g k| ≤ c r^k` (`r < 1`) gives `|∑' g| ≤ c (1 - r)⁻¹` | `tsum_abs_le_geom` |
+| `YangMills.Flow` | the gap profile of the flow: `m(λ) = 2 μ(λ) / √λ` | `halvingMap` |
+| | if `μ` is continuous on `(0, λ₀]`, `μ λ₀ > 0` and `μ(λ)/√λ → 0` at `0⁺`, then `m` takes the value `m(λ₀)/2` on `(0, λ₀)` | `exists_halving_point` |
+| | uniqueness of the halving point under `StrictMonoOn (halvingMap mu) (Ioo 0 lam0)`; existence and uniqueness together | `halving_point_unique`, `existsUnique_halving_point` |
 | `YangMills.Cut` (spectral facts) | `E₀` is an eigenvalue and `E₀ ≤` every eigenvalue | `ground_mem`, `ground_le` |
 | | the gap is the excess of an excited eigenvalue, `μ ≥ 0` | `gap_eq_excess`, `gap_nonneg` |
 | | `μ = 0` iff the ground state is degenerate | `gap_eq_zero_iff` |
@@ -316,6 +319,10 @@ lake env lean YangMills/Audit.lean    # axiom audit
 'YangMills.rayleigh_lt_of_not_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.rayleigh_gap_div' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.rayleigh_gap_proj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.halvingMap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.exists_halving_point' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.halving_point_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.existsUnique_halving_point' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
 No `sorryAx`: every declaration depends only on the three standard axioms

@@ -15,6 +15,7 @@ import YangMills.Perturb
 import YangMills.Growth
 import YangMills.Branch
 import YangMills.Variational
+import YangMills.Flow
 
 /-!
 # YangMills.Audit
@@ -221,3 +222,8 @@ Axiom audit of every certified declaration of the companion article
 #print axioms YangMills.rayleigh_lt_of_not_mem
 #print axioms YangMills.rayleigh_gap_div
 #print axioms YangMills.rayleigh_gap_proj
+
+#print axioms YangMills.halvingMap
+#print axioms YangMills.exists_halving_point
+#print axioms YangMills.halving_point_unique
+#print axioms YangMills.existsUnique_halving_point
