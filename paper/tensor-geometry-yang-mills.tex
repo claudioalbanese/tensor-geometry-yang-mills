@@ -3297,9 +3297,10 @@ which the theorem rests are formalised in Lean~4 (toolchain
 \url{d13f23b}) in the repository's \texttt{lean/} directory, in the modules
 \texttt{Grading}, \texttt{SUn}, \texttt{Simple}, \texttt{Floors},
 \texttt{Cut}, \texttt{LevelCut}, \texttt{Perturb}, \texttt{Growth},
-\texttt{Branch}, \texttt{Variational} and \texttt{Flow} of the namespace \texttt{YangMills}.
+\texttt{Branch}, \texttt{Variational}, \texttt{Flow} and \texttt{Spin} of the namespace
+\texttt{YangMills}.
 The finite lattice is \texttt{Basic} and the invariant-graph lemma is
-\texttt{Dressing}; \texttt{Audit} prints the axiom base of each of the $176$ audited declarations
+\texttt{Dressing}; \texttt{Audit} prints the axiom base of each of the $193$ audited declarations
 (only \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; no
 \texttt{sorry}).  Build with \texttt{lake build} and audit the axioms with
 \texttt{lake env lean} on the file \texttt{Audit.lean}.
@@ -3431,6 +3432,14 @@ if $\mu$ is continuous on $(0,\lambda_0]$, $\mu(\lambda_0)>0$ and
   $m(\lambda_0)/2$ on $(0,\lambda_0)$, uniquely under strict monotonicity of $m$
   & \texttt{exists\_halving\_point}, \texttt{halving\_point\_unique},
   \texttt{existsUnique\_halving\_point}\\
+the spin-$j$ space as the space of binary forms of degree $j$ in two variables, of
+  dimension $j+1$ ($2j+1$ with $d=2j$)
+  & \texttt{spinSpace}, \texttt{spinSpace\_finrank}\\
+the $\mathfrak{sl}_2$ triple on binary forms, $e=X_0\partial_1$, $f=X_1\partial_0$,
+  $h=X_0\partial_0-X_1\partial_1$, preserving every spin-$j$ space, with
+  $[e,f]=h$, $[h,e]=2e$, $[h,f]=-2f$
+  & \texttt{spinE}, \texttt{spinF}, \texttt{spinH},
+  \texttt{spinE\_comm\_spinF}, \texttt{spinH\_comm\_spinE}, \texttt{spinH\_comm\_spinF}\\
 the series is even when a sign grading exists (as at $SU(2)$): odd
   coefficients of diagonal entries and of the trace vanish, and $e_k=0$ at
   odd $k$ with $v_k$ on the sign $(-1)^ks_{i_0}$

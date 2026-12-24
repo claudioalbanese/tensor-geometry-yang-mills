@@ -132,6 +132,9 @@ lake env lean YangMills/Audit.lean    # axiom audit
 | `YangMills.Flow` | the gap profile of the flow: `m(λ) = 2 μ(λ) / √λ` | `halvingMap` |
 | | if `μ` is continuous on `(0, λ₀]`, `μ λ₀ > 0` and `μ(λ)/√λ → 0` at `0⁺`, then `m` takes the value `m(λ₀)/2` on `(0, λ₀)` | `exists_halving_point` |
 | | uniqueness of the halving point under `StrictMonoOn (halvingMap mu) (Ioo 0 lam0)`; existence and uniqueness together | `halving_point_unique`, `existsUnique_halving_point` |
+| `YangMills.Spin` | the spin-`j` space: homogeneous binary forms of degree `j`, `V_j := MvPolynomial.homogeneousSubmodule (Fin 2) K j` | `spinSpace`, `mem_spinSpace` |
+| | `dim V_j = j + 1` (via `basisRestrictSupport` and `Finset.Nat.card_antidiagonal`) | `spinSpace_finrank`, `degreeFin2Equiv` |
+| | the `sl₂` triple on binary forms: `e = X 0 * pderiv 1`, `f = X 1 * pderiv 0`, `h = X 0 * pderiv 0 - X 1 * pderiv 1`, preserving each `V_j`, with `⁅e,f⁆ = h`, `⁅h,e⁆ = 2e`, `⁅h,f⁆ = -2f` | `spinE`, `spinF`, `spinH`, `spinE_mem`, `spinF_mem`, `spinH_mem`, `spinE_comm_spinF`, `spinH_comm_spinE`, `spinH_comm_spinF` |
 | `YangMills.Cut` (spectral facts) | `E₀` is an eigenvalue and `E₀ ≤` every eigenvalue | `ground_mem`, `ground_le` |
 | | the gap is the excess of an excited eigenvalue, `μ ≥ 0` | `gap_eq_excess`, `gap_nonneg` |
 | | `μ = 0` iff the ground state is degenerate | `gap_eq_zero_iff` |
@@ -323,6 +326,23 @@ lake env lean YangMills/Audit.lean    # axiom audit
 'YangMills.exists_halving_point' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.halving_point_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.existsUnique_halving_point' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinSpace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.mem_spinSpace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.finsuppFin2Equiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.degree_finsupp_fin2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.degreeFin2Equiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinSpace_finrank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.pderiv_comm_poly' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.homog_X_mul_pderiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinE' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinF' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinH' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinE_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinF_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinH_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinE_comm_spinF' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinH_comm_spinE' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinH_comm_spinF' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
 No `sorryAx`: every declaration depends only on the three standard axioms

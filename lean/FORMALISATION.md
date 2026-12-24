@@ -66,6 +66,9 @@ rest can be done.
 | the gap profile of the flow `m(λ) = 2 μ(λ)/√λ`, the halving point `λ' ∈ (0, λ₀)` with `m(λ') = m(λ₀)/2` (IVT on `(0, λ₀)` with the two endpoint limits), unique under strict monotonicity | `YangMills.Flow` (`halvingMap`, `exists_halving_point`, `halving_point_unique`, `existsUnique_halving_point`) |
 | evenness of the series when a sign grading exists: odd coefficients of diagonal entries vanish | `YangMills.LevelCut` (`coefMat_parity`, `coefMat_diag_odd_zero`) |
 | the Casimir floors at `k = 1,2,3,4` and `C₂(adj) = h∨` for `Sp(2)`, `Sp(3)`, `SO(7)`, `F₄` | `YangMills.Floors` |
+| the spin-`j` space: homogeneous binary forms of degree `j`, `V_j := MvPolynomial.homogeneousSubmodule (Fin 2) K j`, with membership `mem_spinSpace` | `YangMills.Spin` (`spinSpace`, `mem_spinSpace`) |
+| `dim V_j = j + 1` (count of degree-`j` monomials in two variables) | `YangMills.Spin` (`spinSpace_finrank`, `degreeFin2Equiv`) |
+| the `sl₂` triple on binary forms: `e = X 0 * pderiv 1`, `f = X 1 * pderiv 0`, `h = X 0 * pderiv 0 - X 1 * pderiv 1`, preserving each `V_j`, with `⁅e,f⁆ = h`, `⁅h,e⁆ = 2e`, `⁅h,f⁆ = -2f` | `YangMills.Spin` (`spinE`, `spinF`, `spinH`, `spinE_mem`, `spinF_mem`, `spinH_mem`, `spinE_comm_spinF`, `spinH_comm_spinE`, `spinH_comm_spinF`) |
 
 ## The layers that remain
 
@@ -103,13 +106,17 @@ cut energy is the minimum of the *full* quadratic form over the cut subspace,
 and `E` is `β`-Lipschitz in `λ`.  The gap is visible in the form itself:
 `rayleigh_gap_form` shows `(7δ/16)‖w‖² ≤ ⟨w, (A + λB - E) w⟩` on the
 orthocomplement of `V(λ)` (via the eigenbasis expansion `quadForm_eigenbasis`).
-*Remaining:* the *geometric* cut space.  What is formalised is a model with a
-combinatorial index set `Fin n` and a level function `lev`; still to be built is
-the honest finite-dimensional Hilbert space (spin networks on the block with
-`j ≤ L/2` on every link), the operator `K^{(L)}(λ)` as a real symmetric matrix
-on it, and the transport of the `lev`-graded model to that space (its diagonal
-`a` and level-raising `B`).  Then `pertE_cut` reads: for `k ≤ L` the coefficient
-of `λ^k` in the ground energy of the cut equals that of the exact model.
+*Remaining:* the *geometric* cut space.  The first layer is now built in
+`YangMills.Spin`: the spin-`j` space `V_j` of binary forms of degree `j`, of
+dimension `j+1`, and the `sl₂` triple `spinE`, `spinF`, `spinH` acting on it
+(preserving every `V_j`, with the standard commutators).  What is formalised is
+still a model with a combinatorial index set `Fin n` and a level function `lev`;
+what remains is the tensor-product recoupling (spin networks on the block with
+loops, with `j ≤ L/2` on every link), the operator `K^{(L)}(λ)` as a real
+symmetric matrix on that space, and the transport of the `lev`-graded model to
+that space (its diagonal `a` and level-raising `B`).  Then `pertE_cut` reads:
+for `k ≤ L` the coefficient of `λ^k` in the ground energy of the cut equals
+that of the exact model.
 
 **Stage 3 — the flow (item (iii)).**
 `m(λ) = 2 μ(λ)/√λ`, the halving map, and the existence/uniqueness of `λ'`

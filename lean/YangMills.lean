@@ -16,6 +16,7 @@ import YangMills.Growth
 import YangMills.Branch
 import YangMills.Variational
 import YangMills.Flow
+import YangMills.Spin
 
 /-!
 # `YangMills`
@@ -40,5 +41,6 @@ Lean companion of *The mass of Yang--Mills*.
 * `YangMills.Branch`   -- bounds and uniqueness of the eigenpair in the window
 * `YangMills.Variational` -- the Rayleigh principle at the branch, Lipschitz in `λ`
 * `YangMills.Flow`     -- the flow: m(λ) = 2 μ(λ)/√λ, halving point
+* `YangMills.Spin`    -- the spin-j space: binary forms of degree j, dim j+1, sl2
 * `YangMills.Audit`    -- `#print axioms`
 -/

@@ -16,6 +16,7 @@ import YangMills.Growth
 import YangMills.Branch
 import YangMills.Variational
 import YangMills.Flow
+import YangMills.Spin
 
 /-!
 # YangMills.Audit
@@ -227,3 +228,22 @@ Axiom audit of every certified declaration of the companion article
 #print axioms YangMills.exists_halving_point
 #print axioms YangMills.halving_point_unique
 #print axioms YangMills.existsUnique_halving_point
+
+/-! The spin-j space and the sl2 action -/
+#print axioms YangMills.spinSpace
+#print axioms YangMills.mem_spinSpace
+#print axioms YangMills.finsuppFin2Equiv
+#print axioms YangMills.degree_finsupp_fin2
+#print axioms YangMills.degreeFin2Equiv
+#print axioms YangMills.spinSpace_finrank
+#print axioms YangMills.pderiv_comm_poly
+#print axioms YangMills.homog_X_mul_pderiv
+#print axioms YangMills.spinE
+#print axioms YangMills.spinF
+#print axioms YangMills.spinH
+#print axioms YangMills.spinE_mem
+#print axioms YangMills.spinF_mem
+#print axioms YangMills.spinH_mem
+#print axioms YangMills.spinE_comm_spinF
+#print axioms YangMills.spinH_comm_spinE
+#print axioms YangMills.spinH_comm_spinF
