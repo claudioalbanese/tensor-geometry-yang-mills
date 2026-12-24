@@ -59,6 +59,8 @@ rest can be done.
 | `E` is **Lipschitz** in `λ`: `|E(λ) - E(λ')| ≤ β |λ - λ'|` | `YangMills.Variational` (`branch_energy_lipschitz`) |
 | the **minimiser is the branch, up to scale**: a vanishing quadratic form of the PSD matrix `A + λB - E(λ)` puts `v` in its kernel, so equality in the variational bound holds iff `v = c • V(λ)` | `YangMills.Variational` (`mulVec_eq_zero_of_posSemidef`, `branchMat_sub_posSemidef`, `rayleigh_eq_iff`) |
 | testing the variational bound against the vacuum vector: `E(λ) ≤ e₀ + λ B_{i₀i₀}` | `YangMills.Variational` (`branch_energy_le_vacuum`) |
+| the quadratic form of a Hermitian matrix in its eigenbasis: `v ⬝ᵥ (N *ᵥ v) = ∑ j, μ_j (⟪b_j, v⟫)²` | `YangMills.Variational` (`quadForm_eigenbasis`) |
+| the **quantitative variational gap**: on the orthocomplement of `V(λ)` the form of `A + λB - E(λ)` is at least `7δ/16 ‖w‖²`; strict inequality off the branch line | `YangMills.Variational` (`rayleigh_gap_form`, `rayleigh_lt_of_not_mem`) |
 | evenness of the series when a sign grading exists: odd coefficients of diagonal entries vanish | `YangMills.LevelCut` (`coefMat_parity`, `coefMat_diag_odd_zero`) |
 | the Casimir floors at `k = 1,2,3,4` and `C₂(adj) = h∨` for `Sp(2)`, `Sp(3)`, `SO(7)`, `F₄` | `YangMills.Floors` |
 
@@ -95,7 +97,9 @@ and `YangMills.Variational` adds the Rayleigh principle: `E(λ)` is the minimum
 of the quadratic form of `A + λB` over all vectors (equality at `V(λ)`, and only
 there up to scale: `rayleigh_eq_iff`), the
 cut energy is the minimum of the *full* quadratic form over the cut subspace,
-and `E` is `β`-Lipschitz in `λ`.
+and `E` is `β`-Lipschitz in `λ`.  The gap is visible in the form itself:
+`rayleigh_gap_form` shows `(7δ/16)‖w‖² ≤ ⟨w, (A + λB - E) w⟩` on the
+orthocomplement of `V(λ)` (via the eigenbasis expansion `quadForm_eigenbasis`).
 *Remaining:* the *geometric* cut space.  What is formalised is a model with a
 combinatorial index set `Fin n` and a level function `lev`; still to be built is
 the honest finite-dimensional Hilbert space (spin networks on the block with

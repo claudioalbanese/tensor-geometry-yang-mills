@@ -31,12 +31,17 @@ should be.
   form over the vectors supported on the levels `≤ L`.
 * `branch_energy_le_vacuum` : testing against the vacuum, `E(λ) ≤ e₀ + λ B_{i₀i₀}`.
 * `branch_energy_lipschitz` : `E` is Lipschitz in `λ` with constant `β`.
+* `quadForm_eigenbasis` : the quadratic form of a Hermitian matrix in its
+  eigenbasis, `v ⬝ᵥ N v = ∑ j, μ_j (⟪b_j, v⟫)²`.
+* `rayleigh_gap_form` : the **quantitative variational gap** — on the
+  orthocomplement of `V(λ)` the form of `A + λB - E(λ)` is at least
+  `7δ/16 ‖w‖²`; `rayleigh_lt_of_not_mem` : strict inequality off the branch.
 -/
 
 namespace YangMills
 
 open Finset
-open scoped Matrix
+open scoped Matrix RealInnerProductSpace
 
 variable {n : ℕ}
 
@@ -507,5 +512,262 @@ theorem branch_energy_lipschitz (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) 
   have h2 := key lam' lam hlam' hlam
   rw [abs_sub_comm lam' lam] at h2
   exact abs_le.mpr ⟨by linarith, by linarith⟩
+
+/-- The Euclidean inner product of two vectors is the sum of the coordinate
+products. -/
+theorem euc_inner_eq_sum (x y : EuclideanSpace ℝ (Fin n)) :
+    ⟪x, y⟫ = ∑ i, x i * y i := by
+  rw [EuclideanSpace.inner_eq_star_dotProduct]
+  refine Finset.sum_congr rfl (fun i _ => ?_)
+  simp [star_trivial]
+  ring
+
+/-- The squared Euclidean norm is the sum of the squares. -/
+theorem euc_norm_sq (x : EuclideanSpace ℝ (Fin n)) : ‖x‖ ^ 2 = ∑ i, x i ^ 2 := by
+  rw [EuclideanSpace.norm_eq]
+  rw [Real.sq_sqrt (Finset.sum_nonneg (fun i _ => by positivity))]
+  exact Finset.sum_congr rfl (fun i _ => by rw [Real.norm_eq_abs, sq_abs])
+
+
+/-- The linear map of a real matrix on `EuclideanSpace ℝ n`. -/
+noncomputable def eucLin (N : Matrix (Fin n) (Fin n) ℝ) :
+    EuclideanSpace ℝ (Fin n) →ₗ[ℝ] EuclideanSpace ℝ (Fin n) where
+  toFun x := WithLp.toLp 2 (N *ᵥ (WithLp.ofLp x))
+  map_add' x y := by
+    simp [Matrix.mulVec_add]
+  map_smul' r x := by
+    simp [Matrix.mulVec_smul]
+
+theorem eucLin_apply (N : Matrix (Fin n) (Fin n) ℝ) (x : EuclideanSpace ℝ (Fin n))
+    (i : Fin n) : (eucLin N x) i = (N *ᵥ (WithLp.ofLp x)) i := rfl
+
+/-- **The quadratic form in the eigenbasis.** -/
+theorem quadForm_eigenbasis (N : Matrix (Fin n) (Fin n) ℝ) (hN : N.IsHermitian)
+    (v : Fin n → ℝ) :
+    v ⬝ᵥ (N *ᵥ v)
+      = ∑ j, hN.eigenvalues j
+          * (∑ i, (⇑(hN.eigenvectorBasis j) : Fin n → ℝ) i * v i) ^ 2 := by
+  classical
+  set b := hN.eigenvectorBasis with hb
+  set vE : EuclideanSpace ℝ (Fin n) := WithLp.toLp 2 v with hvE
+  set c : Fin n → ℝ := fun j => ⟪b j, vE⟫ with hc
+  have hrepr : vE = ∑ j, c j • b j := (b.sum_repr' vE).symm
+  have hc_eq : ∀ j, c j = ∑ i, (⇑(b j) : Fin n → ℝ) i * v i := by
+    intro j
+    rw [hc]
+    simp only
+    rw [euc_inner_eq_sum]
+  have h1 : v ⬝ᵥ (N *ᵥ v) = ⟪vE, eucLin N vE⟫ := by
+    rw [euc_inner_eq_sum]
+    simp only [hvE, eucLin_apply, WithLp.ofLp_toLp]
+    simp [dotProduct]
+  rw [h1]
+  have hTb : ∀ j, eucLin N (b j) = hN.eigenvalues j • b j := by
+    intro j
+    have h := hN.mulVec_eigenvectorBasis j
+    ext i
+    have h1 : (eucLin N (b j)) i = (N *ᵥ (⇑(hN.eigenvectorBasis j) : Fin n → ℝ)) i := by
+      simp only [eucLin_apply]
+      rw [hb]
+    have h2 : (hN.eigenvalues j • b j) i
+        = hN.eigenvalues j * (⇑(hN.eigenvectorBasis j) : Fin n → ℝ) i := by
+      rw [hb]
+      simp
+    rw [h1, h2, h]
+    simp
+  have hT : eucLin N vE = ∑ j, (hN.eigenvalues j * c j) • b j := by
+    conv_lhs => rw [hrepr]
+    rw [map_sum]
+    refine Finset.sum_congr rfl (fun j _ => ?_)
+    rw [map_smul, hTb j, smul_smul, mul_comm (c j)]
+  have hfin : ⟪vE, eucLin N vE⟫ = ∑ j, hN.eigenvalues j * c j ^ 2 := by
+    rw [hT, hrepr]
+    simp only [sum_inner, inner_sum, inner_smul_left, inner_smul_right,
+      RCLike.conj_to_real, b.inner_eq_ite]
+    simp only [mul_ite, mul_one, mul_zero]
+    refine Finset.sum_congr rfl (fun j _ => ?_)
+    rw [Finset.sum_ite_eq']
+    simp only [Finset.mem_univ, ite_true]
+    ring
+  rw [hfin]
+  refine Finset.sum_congr rfl (fun j _ => ?_)
+  rw [hc_eq j, hb]
+
+
+/-- **The variational gap.**  On the orthogonal complement of the branch vector
+`V(λ)` the quadratic form of `A + λB - E(λ)` is bounded below by `7δ/16`. -/
+theorem rayleigh_gap_form (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ) (i0 : Fin n)
+    (e0 δ β : ℝ) (ha0 : a i0 = e0) (hδ : 0 < δ)
+    (hgap : ∀ i, i ≠ i0 → e0 + δ ≤ a i) (hβ0 : 0 ≤ β)
+    (hβ : ∀ i, ∑ x, |B i x| ≤ β) (hsym : ∀ i j, B i j = B j i) (lam : ℝ)
+    (hlam : 16 * β * |lam| ≤ δ) (w : Fin n → ℝ)
+    (hwV : w ⬝ᵥ (fun i => ∑' k, pertV a B i0 e0 k i * lam ^ k) = 0) :
+    (7 * δ / 16) * (∑ i, w i ^ 2)
+      ≤ (∑ i, a i * w i ^ 2 + lam * ∑ i, ∑ x, B i x * w i * w x)
+        - (∑' k, pertE a B i0 e0 k * lam ^ k) * (∑ i, w i ^ 2) := by
+  classical
+  set E : ℝ := ∑' k, pertE a B i0 e0 k * lam ^ k with hE
+  set M : Matrix (Fin n) (Fin n) ℝ := branchMat a B lam with hMdef
+  set N : Matrix (Fin n) (Fin n) ℝ := M - E • (1 : Matrix (Fin n) (Fin n) ℝ) with hNdef
+  have hpsd : N.PosSemidef :=
+    branchMat_sub_posSemidef a B i0 e0 δ β ha0 hδ hgap hβ0 hβ hsym lam hlam
+  have hN : N.IsHermitian := hpsd.1
+  have hgap' : ∀ i, i ≠ i0 → δ ≤ |a i - e0| := by
+    intro i hi
+    have h := hgap i hi
+    rw [abs_of_nonneg (by linarith : (0 : ℝ) ≤ a i - e0)]
+    linarith
+  have h4 : 4 * β * |lam| < δ := by
+    have h0 : 0 ≤ β * |lam| := mul_nonneg hβ0 (abs_nonneg lam)
+    nlinarith
+  set V : Fin n → ℝ := fun i => ∑' k, pertV a B i0 e0 k i * lam ^ k with hV
+  have hVeq : ∀ i, a i * V i + lam * ∑ x, B i x * V x = E * V i := by
+    intro i
+    exact (tsum_eigen_equation a B i0 e0 δ β ha0 hδ hgap' hβ0 hβ lam h4 i).symm
+  have hNV : N *ᵥ V = 0 := by
+    ext i
+    have h := hVeq i
+    simp only [hNdef, Matrix.sub_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec,
+      Pi.sub_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply]
+    rw [hMdef, branchMat_mulVec]
+    linarith
+  have hNnorm : (∑ i, V i ^ 2) ≠ 0 :=
+    pertV_norm_ne a B i0 e0 δ β hδ hgap' hβ0 hβ lam hlam
+  have hVne : V ≠ 0 := by
+    intro h0
+    apply hNnorm
+    rw [h0]
+    simp
+  -- the eigenvalue dichotomy
+  have hdich : ∀ j, hN.eigenvalues j = 0 ∨ 7 * δ / 16 ≤ hN.eigenvalues j := by
+    intro j
+    set wj : Fin n → ℝ := ⇑(hN.eigenvectorBasis j) with hwjdef
+    have hwj : wj ≠ 0 := by
+      intro h0
+      have hb : hN.eigenvectorBasis j = 0 := by
+        simpa [hwjdef] using h0
+      have h1 := hN.eigenvectorBasis.orthonormal.1 j
+      rw [hb] at h1
+      simp at h1
+    have hmul := hN.mulVec_eigenvectorBasis j
+    have hMj : ∀ i, a i * wj i + lam * ∑ x, B i x * wj x
+        = (E + hN.eigenvalues j) * wj i := by
+      intro i
+      have h := congrFun hmul i
+      have hsub : (N *ᵥ wj) i = (M *ᵥ wj) i - E * wj i := by
+        rw [hNdef, Matrix.sub_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec]
+        simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
+      rw [hsub] at h
+      have h2 : (M *ᵥ wj) i - E * wj i = (hN.eigenvalues j) * wj i := by
+        simpa using h
+      rw [hMdef, branchMat_mulVec] at h2
+      linarith
+    by_cases hnp : ∃ c : ℝ, wj = c • V
+    · left
+      obtain ⟨c, hc⟩ := hnp
+      have hzero : N *ᵥ wj = 0 := by
+        rw [hc, Matrix.mulVec_smul, hNV, smul_zero]
+      have hmul' : hN.eigenvalues j • wj = N *ᵥ wj := by
+        rw [hwjdef]
+        exact hmul.symm
+      have h1 : hN.eigenvalues j • wj = 0 := by rw [hmul', hzero]
+      obtain ⟨i, hi⟩ : ∃ i, wj i ≠ 0 := by
+        by_contra hcon
+        push Not at hcon
+        exact hwj (funext hcon)
+      have h2 := congrFun h1 i
+      simp only [Pi.smul_apply, smul_eq_mul, Pi.zero_apply] at h2
+      exact (mul_eq_zero.mp h2).resolve_right hi
+    · right
+      push Not at hnp
+      have hgen := eigen_branch_gap a B i0 e0 δ β ha0 hδ hgap hβ0 hβ lam hlam
+        (E + hN.eigenvalues j) wj hwj hMj hnp
+      linarith
+  -- the coefficient of a zero eigenvector vanishes on the orthocomplement
+  have hcoef : ∀ j, hN.eigenvalues j = 0 →
+      ∑ i, (⇑(hN.eigenvectorBasis j) : Fin n → ℝ) i * w i = 0 := by
+    intro j hj
+    set wj : Fin n → ℝ := ⇑(hN.eigenvectorBasis j) with hwjdef
+    have hwj : wj ≠ 0 := by
+      intro h0
+      have hb : hN.eigenvectorBasis j = 0 := by
+        simpa [hwjdef] using h0
+      have h1 := hN.eigenvectorBasis.orthonormal.1 j
+      rw [hb] at h1
+      simp at h1
+    have hmul := hN.mulVec_eigenvectorBasis j
+    have hMj : ∀ i, a i * wj i + lam * ∑ x, B i x * wj x = E * wj i := by
+      intro i
+      have h := congrFun hmul i
+      have hsub : (N *ᵥ wj) i = (M *ᵥ wj) i - E * wj i := by
+        rw [hNdef, Matrix.sub_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec]
+        simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
+      rw [hsub] at h
+      rw [hj] at h
+      simp only [zero_smul, Pi.zero_apply] at h
+      have h2 : (M *ᵥ wj) i - E * wj i = 0 := h
+      rw [hMdef, branchMat_mulVec] at h2
+      linarith
+    obtain ⟨c, hc⟩ := eigen_branch_simple a B i0 e0 δ β ha0 hδ hgap hβ0 hβ lam hlam
+      V wj hVne hwj hVeq hMj
+    rw [hc]
+    have hstep : ∑ i, (c • V) i * w i = c * ∑ i, V i * w i := by
+      rw [Finset.mul_sum]
+      exact Finset.sum_congr rfl (fun i _ => by simp only [Pi.smul_apply, smul_eq_mul]; ring)
+    rw [hstep]
+    have h0 : ∑ i, V i * w i = 0 := by
+      have h' : ∑ i, w i * V i = 0 := by simpa [dotProduct] using hwV
+      rw [← h']
+      exact Finset.sum_congr rfl (fun i _ => by ring)
+    rw [h0, mul_zero]
+  -- Parseval for the coefficient squares
+  have hsq : ∑ j, (∑ i, (⇑(hN.eigenvectorBasis j) : Fin n → ℝ) i * w i) ^ 2
+      = ∑ i, w i ^ 2 := by
+    set wE : EuclideanSpace ℝ (Fin n) := WithLp.toLp 2 w with hwE
+    have hcq : ∀ j, ‖⟪hN.eigenvectorBasis j, wE⟫‖ ^ 2
+        = (∑ i, (⇑(hN.eigenvectorBasis j) : Fin n → ℝ) i * w i) ^ 2 := by
+      intro j
+      rw [euc_inner_eq_sum, Real.norm_eq_abs, sq_abs]
+    calc ∑ j, (∑ i, (⇑(hN.eigenvectorBasis j) : Fin n → ℝ) i * w i) ^ 2
+        = ∑ j, ‖⟪hN.eigenvectorBasis j, wE⟫‖ ^ 2 :=
+            Finset.sum_congr rfl (fun j _ => (hcq j).symm)
+      _ = ‖wE‖ ^ 2 := hN.eigenvectorBasis.sum_sq_norm_inner_right wE
+      _ = ∑ i, w i ^ 2 := euc_norm_sq wE
+  -- the quadratic form of `N`
+  have hexp : w ⬝ᵥ (N *ᵥ w)
+      = (∑ i, a i * w i ^ 2 + lam * ∑ i, ∑ x, B i x * w i * w x)
+        - E * (∑ i, w i ^ 2) := by
+    rw [hNdef, Matrix.sub_mulVec, dotProduct_sub, Matrix.smul_mulVec, dotProduct_smul,
+      Matrix.one_mulVec, hMdef, branchMat_quad]
+    simp [smul_eq_mul, dotProduct, sq]
+  rw [← hexp, quadForm_eigenbasis N hN w]
+  calc (7 * δ / 16) * (∑ i, w i ^ 2)
+      = ∑ j, (7 * δ / 16)
+          * (∑ i, (⇑(hN.eigenvectorBasis j) : Fin n → ℝ) i * w i) ^ 2 := by
+          rw [← hsq, Finset.mul_sum]
+    _ ≤ ∑ j, hN.eigenvalues j
+          * (∑ i, (⇑(hN.eigenvectorBasis j) : Fin n → ℝ) i * w i) ^ 2 := by
+          refine Finset.sum_le_sum (fun j _ => ?_)
+          rcases hdich j with hj | hj
+          · rw [hj, zero_mul]
+            rw [hcoef j hj, zero_pow two_ne_zero, mul_zero]
+          · exact mul_le_mul_of_nonneg_right hj (sq_nonneg _)
+
+/-- **Strict inequality off the branch line.**  If `v` is not a multiple of the
+series vector `V(λ)`, the variational inequality is strict. -/
+theorem rayleigh_lt_of_not_mem (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ) (i0 : Fin n)
+    (e0 δ β : ℝ) (ha0 : a i0 = e0) (hδ : 0 < δ)
+    (hgap : ∀ i, i ≠ i0 → e0 + δ ≤ a i) (hβ0 : 0 ≤ β)
+    (hβ : ∀ i, ∑ x, |B i x| ≤ β) (hsym : ∀ i j, B i j = B j i) (lam : ℝ)
+    (hlam : 16 * β * |lam| ≤ δ) (v : Fin n → ℝ)
+    (hnot : ∀ c : ℝ, v ≠ c • (fun i => ∑' k, pertV a B i0 e0 k i * lam ^ k)) :
+    (∑' k, pertE a B i0 e0 k * lam ^ k) * (∑ i, v i ^ 2)
+      < ∑ i, a i * v i ^ 2 + lam * ∑ i, ∑ x, B i x * v i * v x := by
+  rcases lt_or_eq_of_le (rayleigh_min a B i0 e0 δ β ha0 hδ hgap hβ0 hβ hsym lam hlam v)
+    with h | h
+  · exact h
+  · obtain ⟨c, hc⟩ :=
+      (rayleigh_eq_iff a B i0 e0 δ β ha0 hδ hgap hβ0 hβ hsym lam hlam v).mp h
+    exact absurd hc (hnot c)
 
 end YangMills

@@ -212,3 +212,10 @@ Axiom audit of every certified declaration of the companion article
 #print axioms YangMills.branchMat_sub_posSemidef
 #print axioms YangMills.rayleigh_eq_iff
 #print axioms YangMills.branch_energy_le_vacuum
+
+#print axioms YangMills.euc_inner_eq_sum
+#print axioms YangMills.euc_norm_sq
+#print axioms YangMills.eucLin_apply
+#print axioms YangMills.quadForm_eigenbasis
+#print axioms YangMills.rayleigh_gap_form
+#print axioms YangMills.rayleigh_lt_of_not_mem

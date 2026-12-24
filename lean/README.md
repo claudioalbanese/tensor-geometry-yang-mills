@@ -124,6 +124,8 @@ lake env lean YangMills/Audit.lean    # axiom audit
 | | the kernel of a PSD matrix: a vanishing quadratic form forces `N *ᵥ v = 0`; `A + λB - E(λ)` is PSD | `mulVec_eq_zero_of_posSemidef`, `branchMat_sub_posSemidef` |
 | | equality in the variational bound holds **exactly** at the multiples of `V(λ)`: the minimiser is the branch | `rayleigh_eq_iff` |
 | | testing against the vacuum vector: `E(λ) ≤ e₀ + λ B_{i₀i₀}` | `branch_energy_le_vacuum` |
+| | the quadratic form of a Hermitian matrix in its eigenbasis: `v ⬝ᵥ (N *ᵥ v) = ∑ j, μ_j * (⟪b_j, v⟫)²` | `quadForm_eigenbasis` |
+| | the **quantitative variational gap**: on the orthocomplement of `V(λ)` the form of `A + λB - E(λ)` is at least `7δ/16 ‖w‖²`; strict inequality off the branch line | `rayleigh_gap_form`, `rayleigh_lt_of_not_mem` |
 | | geometric comparison: `|g k| ≤ c r^k` (`r < 1`) gives `|∑' g| ≤ c (1 - r)⁻¹` | `tsum_abs_le_geom` |
 | `YangMills.Cut` (spectral facts) | `E₀` is an eigenvalue and `E₀ ≤` every eigenvalue | `ground_mem`, `ground_le` |
 | | the gap is the excess of an excited eigenvalue, `μ ≥ 0` | `gap_eq_excess`, `gap_nonneg` |
@@ -304,6 +306,12 @@ lake env lean YangMills/Audit.lean    # axiom audit
 'YangMills.branchMat_sub_posSemidef' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.rayleigh_eq_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.branch_energy_le_vacuum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.euc_inner_eq_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.euc_norm_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.eucLin_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.quadForm_eigenbasis' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.rayleigh_gap_form' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.rayleigh_lt_of_not_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
 No `sorryAx`: every declaration depends only on the three standard axioms
