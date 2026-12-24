@@ -73,6 +73,7 @@ rest can be done.
 | the Casimir `J² = (1/4)h² + (1/2)(ef+fe)` acts on `V_j` by `j(j+2)/4 = d(d+2)/4` (`d = 2j`) | `YangMills.Spin` (`spinCasimir`, `spinCasimir_apply`) |
 | the weight string `f^i (X 0 ^ j) = (j.descFactorial i) • X 0 ^ (j-i) * X 1 ^ i` is a basis of `V_j` (irreducibility of the spin-`j` space with highest weight `j`) | `YangMills.Spin` (`spinWeight`, `spinWeight_eq`, `spinWeight_linearIndependent`, `spinWeight_span`, `spinWeightBasis`) |
 | the cut as an honest subspace of `Fin n → ℝ`: `v ∈ cutSub lev L ↔ ∀ i, L < lev i → v i = 0`, invariant under the compressed matrix, and the existence of an eigenvector supported in the cut | `YangMills.CutSub` (`cutSub`, `mem_cutSub`, `cutSub_invariant`, `cutSub_exists_eigenvector`) |
+| the diagonal `sl₂` action on a tensor square of binary forms (`e ⊗ 1 + 1 ⊗ e`, etc.) is again an `sl₂` triple; the highest-weight vector `X 0 ^ j ⊗ X 0 ^ k` has weight `j + k` and is killed by `E` | `YangMills.Tensor` (`tensorE`, `tensorF`, `tensorH`, `tensorE_comm_tensorF`, `tensorH_comm_tensorE`, `tensorH_comm_tensorF`, `tensorE_high`, `tensorH_high`) |
 
 ## The layers that remain
 
@@ -126,7 +127,9 @@ by `e`, and the weight strings `f^i (X 0 ^ j)` (`0 ≤ i ≤ j`, with
 `f^i (X 0 ^ j) = (j.descFactorial i) • X 0 ^ (j-i) * X 1 ^ i`) are linearly
 independent and span `V_j`, so `V_j` is irreducible with highest weight `j`
 (`spinWeight`, `spinWeight_linearIndependent`, `spinWeight_span`,
-`spinWeightBasis`).  What is formalised is
+`spinWeightBasis`).  `YangMills.Tensor` builds the diagonal `sl₂` action on a tensor square
+(`e ⊗ 1 + 1 ⊗ e`, etc.), again an `sl₂` triple, with highest-weight vector
+`X 0 ^ j ⊗ X 0 ^ k` of weight `j + k`.  What is formalised is
 still a model with a combinatorial index set `Fin n` and a level function `lev`;
 what remains is the tensor-product recoupling (spin networks on the block with
 loops, with `j ≤ L/2` on every link), the operator `K^{(L)}(λ)` as a real

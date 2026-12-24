@@ -142,6 +142,9 @@ lake env lean YangMills/Audit.lean    # axiom audit
 | `YangMills.CutSub` | the coordinate subspace of the level cut: `v ∈ cutSub lev L ↔ ∀ i, L < lev i → v i = 0` | `cutSub`, `mem_cutSub` |
 | | the compressed matrix `P B P` preserves the cut subspace | `cutSub_invariant` |
 | | a symmetric `B` whose cut is nonempty has an eigenvector **supported in the cut** | `cutSub_exists_eigenvector` |
+| `YangMills.Tensor` | the diagonal `sl₂` action on a tensor square of binary forms: `e ⊗ 1 + 1 ⊗ e` etc. | `tensorE`, `tensorF`, `tensorH` |
+| | it is again an `sl₂` triple: `⁅E,F⁆ = H`, `⁅H,E⁆ = 2E`, `⁅H,F⁆ = -2F` | `tensorE_comm_tensorF`, `tensorH_comm_tensorE`, `tensorH_comm_tensorF` |
+| | the highest-weight vector of the tensor square: `X 0 ^ j ⊗ X 0 ^ k` is killed by `E` and has `H`-eigenvalue `j + k` | `tensorE_high`, `tensorH_high` |
 | `YangMills.Cut` (spectral facts) | `E₀` is an eigenvalue and `E₀ ≤` every eigenvalue | `ground_mem`, `ground_le` |
 | | the gap is the excess of an excited eigenvalue, `μ ≥ 0` | `gap_eq_excess`, `gap_nonneg` |
 | | `μ = 0` iff the ground state is degenerate | `gap_eq_zero_iff` |
@@ -383,6 +386,20 @@ lake env lean YangMills/Audit.lean    # axiom audit
 'YangMills.mem_cutSub' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.cutSub_invariant' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.cutSub_exists_eigenvector' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorE' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorF' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorH' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorE_tmul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorF_tmul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorH_tmul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinE_comm_spinF_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinH_comm_spinE_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.spinH_comm_spinF_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorE_comm_tensorF' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorH_comm_tensorE' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorH_comm_tensorF' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorE_high' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorH_high' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
 No `sorryAx`: every declaration depends only on the three standard axioms

@@ -18,6 +18,7 @@ import YangMills.Variational
 import YangMills.Flow
 import YangMills.Spin
 import YangMills.CutSub
+import YangMills.Tensor
 
 /-!
 # YangMills.Audit
@@ -283,3 +284,19 @@ Axiom audit of every certified declaration of the companion article
 #print axioms YangMills.mem_cutSub
 #print axioms YangMills.cutSub_invariant
 #print axioms YangMills.cutSub_exists_eigenvector
+
+/-! The diagonal sl2 action on a tensor square of binary forms -/
+#print axioms YangMills.tensorE
+#print axioms YangMills.tensorF
+#print axioms YangMills.tensorH
+#print axioms YangMills.tensorE_tmul
+#print axioms YangMills.tensorF_tmul
+#print axioms YangMills.tensorH_tmul
+#print axioms YangMills.spinE_comm_spinF_apply
+#print axioms YangMills.spinH_comm_spinE_apply
+#print axioms YangMills.spinH_comm_spinF_apply
+#print axioms YangMills.tensorE_comm_tensorF
+#print axioms YangMills.tensorH_comm_tensorE
+#print axioms YangMills.tensorH_comm_tensorF
+#print axioms YangMills.tensorE_high
+#print axioms YangMills.tensorH_high
