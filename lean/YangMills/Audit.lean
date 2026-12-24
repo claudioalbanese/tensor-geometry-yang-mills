@@ -98,6 +98,7 @@ Axiom audit of every certified declaration of the companion article
 #print axioms YangMills.Cut.gap_nonneg
 #print axioms YangMills.Cut.gap_eq_excess
 #print axioms YangMills.Cut.gap_eq_zero_iff
+#print axioms YangMills.Cut.gap_pos_of_exists_gt
 
 /-! The Casimir floors of `Sp(2)`, `Sp(3)`, `SO(7)`, `F₄` -/
 #print axioms YangMills.sp2_floor_one

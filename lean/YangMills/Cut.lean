@@ -125,6 +125,14 @@ theorem gap_eq_zero_iff (lam : ℝ) :
         simp at hd
     rw [hempty, Real.sInf_empty]
 
+/-- The gap is positive as soon as some eigenvalue lies strictly above the
+ground energy, that is when the ground state is simple. -/
+theorem gap_pos_of_exists_gt (lam : ℝ) (h : ∃ j : Fin c.dim, c.ground lam < c.eigs lam j) :
+    0 < c.gap lam := by
+  obtain ⟨j₀, hlt₀, hj₀⟩ := c.gap_eq_excess lam h
+  rw [hj₀]
+  linarith
+
 end Cut
 
 end YangMills

@@ -93,6 +93,7 @@ lake env lean YangMills/Audit.lean    # axiom audit
 | `YangMills.Cut` (spectral facts) | `E₀` is an eigenvalue and `E₀ ≤` every eigenvalue | `ground_mem`, `ground_le` |
 | | the gap is the excess of an excited eigenvalue, `μ ≥ 0` | `gap_eq_excess`, `gap_nonneg` |
 | | `μ = 0` iff the ground state is degenerate | `gap_eq_zero_iff` |
+| | `μ > 0` as soon as an eigenvalue lies strictly above the ground energy | `gap_pos_of_exists_gt` |
 | `YangMills.Floors` | `Sp(2) ≅ SO(5)`: `C₂ = p²/2 + pq/2 + q²/4 + 3p/2 + q` | `c2Sp2` |
 | | `Sp(2)` floor at `k = 1,2,3,4`: `5/4, 3, 21/4, 8` (eq. 58) | `sp2_floor_one` … `sp2_floor_four`, `sp2_adjoint` |
 | | `Sp(3)` floor at `k = 1,2,3,4`: `7/4, 4, 27/4, 10` | `c2Sp3`, `sp3_floor_one` … `sp3_floor_four`, `sp3_adjoint` |
