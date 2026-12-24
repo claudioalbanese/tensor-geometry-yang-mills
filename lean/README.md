@@ -190,6 +190,9 @@ lake env lean YangMills/Audit.lean    # axiom audit
 | | it lands in the weight space, is idempotent, and the projections sum to the identity | `tensorH_weightProj`, `weightProj_idem`, `sum_weightProj` |
 | | a vector is fixed by `weightProj` iff it is a `tensorH`-eigenvector of weight `2m − (j+k)` | `weightProj_eq_self_of_eigen`, `eigen_of_weightProj_eq_self` |
 | | the top-weight projection fixes `topVec j k r`; its rank is the monomial count; the top-weight projection of `f^i topVec r` is the identity at `i = 0` and `0` for `i > 0` | `weightProj_topVec`, `finrank_range_weightProj`, `weightProj_tensorF_pow_topVec` |
+| `YangMills.CGComplete` | a `tensorH`-eigenvector of another weight is killed by the weight projection; the top-weight projection of the `r`-th summand kills the summands of smaller highest weight | `weightProj_eq_zero_of_eigen_of_ne`, `weightProj_cgMapGen_of_lt` |
+| | the `r`-th summand meets the span of all summands above it trivially; the span of all summands has dimension `(j+1)(k+1)`; and the graded piece is the supremum of the summands | `disjoint_range_cgMapGen_iSup`, `finrank_iSup_range_cgMapGen`, `tensorPiece_eq_iSup_range_cgMapGen` |
+| | the combined Clebsch–Gordan map `(∀ r, V_{j+k−2r}) → V_j ⊗ V_k`: its values, injectivity, and range the graded piece: `V_j ⊗ V_k ≅ ⊕_r V_{j+k−2r}` | `cgMapSum`, `cgMapSum_apply`, `cgMapSum_injective`, `range_cgMapSum` |
 | `YangMills.Cut` (spectral facts) | `E₀` is an eigenvalue and `E₀ ≤` every eigenvalue | `ground_mem`, `ground_le` |
 | | the gap is the excess of an excited eigenvalue, `μ ≥ 0` | `gap_eq_excess`, `gap_nonneg` |
 | | `μ = 0` iff the ground state is degenerate | `gap_eq_zero_iff` |
@@ -670,6 +673,15 @@ lake env lean YangMills/Audit.lean    # axiom audit
 'YangMills.weightProj_topVec' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.finrank_range_weightProj' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.weightProj_tensorF_pow_topVec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.weightProj_eq_zero_of_eigen_of_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.weightProj_cgMapGen_of_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.disjoint_range_cgMapGen_iSup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.finrank_iSup_range_cgMapGen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorPiece_eq_iSup_range_cgMapGen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.cgMapSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.cgMapSum_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.cgMapSum_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.range_cgMapSum' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
 No `sorryAx`: every declaration depends only on the three standard axioms

@@ -32,6 +32,7 @@ import YangMills.WeightSpace
 import YangMills.PieceWeight
 import YangMills.CGKer
 import YangMills.WeightProj
+import YangMills.CGComplete
 
 /-!
 # YangMills.Audit
@@ -565,3 +566,14 @@ pairwise disjointness of the summands -/
 #print axioms YangMills.weightProj_topVec
 #print axioms YangMills.finrank_range_weightProj
 #print axioms YangMills.weightProj_tensorF_pow_topVec
+
+/-! Completeness of the Clebsch–Gordan decomposition -/
+#print axioms YangMills.weightProj_eq_zero_of_eigen_of_ne
+#print axioms YangMills.weightProj_cgMapGen_of_lt
+#print axioms YangMills.disjoint_range_cgMapGen_iSup
+#print axioms YangMills.finrank_iSup_range_cgMapGen
+#print axioms YangMills.tensorPiece_eq_iSup_range_cgMapGen
+#print axioms YangMills.cgMapSum
+#print axioms YangMills.cgMapSum_apply
+#print axioms YangMills.cgMapSum_injective
+#print axioms YangMills.range_cgMapSum

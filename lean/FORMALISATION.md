@@ -96,6 +96,7 @@ rest can be done.
 | the `tensorH`-weight spaces of the graded piece: `weightSpace K j k m`, the dimension inside `tensorPiece j k` as the number of monomial pairs `a + b = m`, the trapezoid count `min j m + 1 − (m − k)`, the sum `(j+1)(k+1)`, the top weight space of dimension `1`, and the multiplicity `r + 1` of the weight `j+k−2r` | `YangMills.WeightSpace` (`weightSpace`, `mem_weightSpace`, `finrank_weightSpace`, `card_weightPairs`, `sum_finrank_weightSpace`, `finrank_weightSpace_top`, `finrank_weightSpace_eq`) |
 | each Clebsch–Gordan summand lies in the graded piece; the kernel of `tensorE` on the `r`-th summand is the line of `topVec j k r`; highest-weight vectors of distinct summands are not proportional; the summands `range (cgMapGen j k r)` are **pairwise disjoint** inside `V_j ⊗ V_k`; every `tensorH`-weight of the `r`-th summand is `j+k−2r−2i` (`i ≤ j+k−2r`) | `YangMills.CGKer` (`cgMapGen_mem_tensorPiece`, `ker_tensorE_range_cgMapGen`, `topVec_not_proportional`, `disjoint_range_cgMapGen`, `range_cgMapGen_le_weights`) |
 | the weight projections of the graded piece: `weightProj K j k m` keeps the monomial basis pairs `a + b = m`, lands in the weight space, is idempotent, the projections sum to the identity, fixed points are the `tensorH`-eigenvectors of weight `2m − (j+k)`, the top-weight projection fixes `topVec j k r`, its rank is the monomial count, and it cuts the `tensorF`-strings (identity at `i = 0`, zero for `i > 0`) | `YangMills.WeightProj` (`weightProj`, `weightProj_apply_basis`, `tensorH_weightProj`, `weightProj_idem`, `sum_weightProj`, `weightProj_eq_self_of_eigen`, `eigen_of_weightProj_eq_self`, `weightProj_topVec`, `finrank_range_weightProj`, `weightProj_tensorF_pow_topVec`) |
+| **completeness of the Clebsch–Gordan decomposition** `V_j ⊗ V_k = ⊕_{r ≤ min j k} V_{j+k−2r}`: a `tensorH`-eigenvector of another weight is killed by `weightProj`, the top-weight projection of the `r`-th summand kills the summands of smaller highest weight, the `r`-th summand meets the span of all summands above it trivially, the span of all summands has dimension `(j+1)(k+1)`, the graded piece is `⨆_r range (cgMapGen j k r)`, and the combined map `cgMapSum : (∀ r, V_{j+k−2r}) → V_j ⊗ V_k` is injective with range the graded piece | `YangMills.CGComplete` (`weightProj_eq_zero_of_eigen_of_ne`, `weightProj_cgMapGen_of_lt`, `disjoint_range_cgMapGen_iSup`, `finrank_iSup_range_cgMapGen`, `tensorPiece_eq_iSup_range_cgMapGen`, `cgMapSum`, `cgMapSum_apply`, `cgMapSum_injective`, `range_cgMapSum`) |
 
 ## The layers that remain
 
@@ -133,125 +134,22 @@ cut energy is the minimum of the *full* quadratic form over the cut subspace,
 and `E` is `β`-Lipschitz in `λ`.  The gap is visible in the form itself:
 `rayleigh_gap_form` shows `(7δ/16)‖w‖² ≤ ⟨w, (A + λB - E) w⟩` on the
 orthocomplement of `V(λ)` (via the eigenbasis expansion `quadForm_eigenbasis`).
-*Remaining:* the *geometric* cut space.  The first pieces are now built:
-`YangMills.CutSub` provides the cut as an honest finite-dimensional subspace of
-`Fin n → ℝ` (`cutSub`, `mem_cutSub`), invariant under the compressed matrix
-`P B P` (`cutSub_invariant`), together with the existence of an eigenvector of
-a symmetric compressed operator supported in the cut
-(`cutSub_exists_eigenvector`), the Rayleigh infimum inside the cut being
-attained.  `YangMills.Spin` provides the spin-`j` space `V_j` of binary forms of degree `j`, of
-dimension `j+1`, and the `sl₂` triple `spinE`, `spinF`, `spinH` acting on it
-(preserving every `V_j`, with the standard commutators).  The quadratic Casimir
-`J² = (1/4) h² + (1/2)(ef + fe)` acts on `V_j` by `j(j+2)/4 = d(d+2)/4`
-(`d = 2j`), so the electric term `a` of the model is the Casimir on `V_j`; the
-highest-weight vector `X 0 ^ j` is an `h`-eigenvector with eigenvalue `j` killed
-by `e`, and the weight strings `f^i (X 0 ^ j)` (`0 ≤ i ≤ j`, with
-`f^i (X 0 ^ j) = (j.descFactorial i) • X 0 ^ (j-i) * X 1 ^ i`) are linearly
-independent and span `V_j`, so `V_j` is irreducible with highest weight `j`
-(`spinWeight`, `spinWeight_linearIndependent`, `spinWeight_span`,
-`spinWeightBasis`).  `YangMills.Tensor` builds the diagonal `sl₂` action on a tensor square
-(`e ⊗ 1 + 1 ⊗ e`, etc.), again an `sl₂` triple, with highest-weight vector
-`X 0 ^ j ⊗ X 0 ^ k` of weight `j + k`.  `YangMills.CG` builds the top
-irreducible of the tensor square: the Clebsch–Gordan map `cgMap` sending
-`f^i (X 0 ^ (j+k))` to `f^i (X 0 ^ j ⊗ X 0 ^ k)` is `sl₂`-equivariant (`f`, `h`
-and `e`: `cgMap_spinF`, `cgMap_spinH`, `cgMap_spinE`) and injective
-(`cgMap_injective`), with the multiplication of polynomials `mulTensor` as left
-inverse (`mulTensor_cgMap`).  `YangMills.CGDecomp` continues this: the graded
-piece `V_j ⊗ V_k` is realised as the submodule `tensorPiece` with monomial
-basis `tensorMonomialBasis` and dimension `tensorPiece_finrank`
-(`(j+1)(k+1)`), invariant under `tensorF` and `tensorE`, with `cgMap` landing in
-it (`cgMap_mem_tensorPiece`); the second highest-weight vector `nextHigh j k` is
-annihilated by `tensorE` and has weight `j+k−2` (`tensorE_nextHigh`,
-`tensorH_nextHigh`), is nonzero in characteristic `0` (`nextHigh_ne_zero`), is
-killed by `mulTensor` (`mulTensor_nextHigh`), and is **not** in the range of
-`cgMap` (`nextHigh_not_mem_range`), so `range (cgMap j k)` is a proper subspace
-of the graded piece; and the multiplicity-free dimension count
-`tensorPiece_finrank_sum` / `tensorPiece_finrank_eq_sum` reads
-`(j+1)(k+1) = ∑_{r < min j k + 1} (j+k−2r+1)`.  `YangMills.CGSecond` adds
-the second summand: the `tensorF`-string through `nextHigh` is an `sl₂`-submodule
-isomorphic to `V_{j+k−2}` — `cgMap₂ : V_{j+k−2} → V_j ⊗ V_k` is `sl₂`-equivariant
-(`cgMap₂_spinF`, `cgMap₂_spinH`, `cgMap₂_spinE`), the string is linearly
-independent (`linearIndependent_tensorF_nextHigh`), so `cgMap₂` is injective
-(`cgMap₂_injective`), and `range (cgMap₂)` is disjoint from `range (cgMap)`
-(`disjoint_range_cgMap_cgMap₂`), with `finrank_range_sup` giving dimension
-`(j+k+1) + (j+k−1)`.  Two summands `V_{j+k} ⊕ V_{j+k−2}` of the tensor square
-are therefore formalised.  `YangMills.CGDet` adds the **third highest-weight
-vector** `nextHigh₂ j k = D²(X 0^{j−2} ⊗ X 0^{k−2})` (`j, k ≥ 2`), of weight
-`j+k−4`, annihilated by `tensorE`, in `tensorPiece` and **not** in
-`range (cgMap)` (`nextHigh₂_not_mem_range_cgMap`), together with the
-`tensorF`-string through it (weights `j+k−4−2m`, the `tensorE`-action, and
-nonzero vectors up to `m ≤ j+k−4`), and the determinant vector
-`detVec = X 0 ⊗ X 1 − X 1 ⊗ X 0`, killed by `tensorE`, `tensorH`, `tensorF` and
-`mulTensor`, nonzero in characteristic `0` (`detVec_ne_zero`) and of bidegree
-`(1,1)` only (`detVec_mem_tensorPiece_iff`).  `YangMills.PieceWeight` adds the
-weights of `tensorH` on the graded piece (`tensorH_eigenvalue_of_mem_tensorPiece`,
-`tensorH_eigenvalue_le`: every eigenvalue is a monomial weight
-`2(a+b) − (j+k)`, so `|μ| ≤ j+k`), the nilpotence of the raising and lowering
-operators on it (`tensorE_pow_eq_zero_of_mem_tensorPiece`,
-`tensorF_pow_eq_zero_of_mem_tensorPiece`: `e^{j+k+1} = f^{j+k+1} = 0` on
-`tensorPiece j k`), and the **highest-weight-vector theorem**
-(`exists_highest_weight_of_le`): every nonzero `tensorE`-invariant subspace of
-`tensorPiece j k` contains a nonzero vector killed by `tensorE`, and with
-`tensorF`-invariance as well a `tensorH`-eigenvector of top weight
-(`exists_top_weight_of_le`) — a structural fact towards the completeness of
-the decomposition.  `YangMills.CGGen` generalises the two highest-weight
-vectors to the whole family `topVec j k r = D^r (X 0^{j−r} ⊗ X 0^{k−r})`
-(`r ≤ min j k`) built from the powers `detPow r` of the determinant vector:
-`tensorE_topVec` (`e` kills every one of them), `tensorH_topVec` (weight
-`j + k - 2r`), `topVec_ne_zero`, `mulTensor_topVec`, `topVec_mem_tensorPiece`,
-`topVec_not_mem_range_cgMap`, the string weights `tensorH_tensorF_pow_topVec`,
-and their linear independence (`linearIndependent_topVec`).
-`YangMills.CGThird` adds the third summand `cgMap₃ : V_{j+k−4} → V_j ⊗ V_k`
-(`j, k ≥ 2`), equivariant in `f`, `h`, `e` and injective, with
-`disjoint_range_cgMap_cgMap₃` and the dimension count `finrank_range_sup₃`
-(`(j+k+1) + (j+k−3)`).  `YangMills.KerE` identifies the highest-weight vectors
-as kernels: `spinE_eq_zero_iff` and `spinF_eq_zero_iff` on `spinSpace K m`,
-`ker_tensorE_range_cgMap` and `ker_tensorE_range_cgMap₂` on the two summands,
-and `nextHigh_not_proportional_nextHigh₂`.  `YangMills.CGStr` builds the general
-Clebsch–Gordan map `cgMapGen : V_{j+k−2r} → V_j ⊗ V_k` for every `r ≤ min j k`
-(on the weight-string basis, sending `f^i (X 0 ^ (j+k−2r))` to
-`f^i (topVec j k r)`): `sl₂`-equivariant in `f`, `h`, `e`
-(`cgMapGen_spinF`, `cgMapGen_spinH`, `cgMapGen_spinE`), injective
-(`cgMapGen_injective`), with the string linearly independent
-(`linearIndependent_tensorF_topVec`), `mulTensor` killing the image for `r > 0`
-(`mulTensor_cgMapGen`), recovering `cgMap` and `cgMap₂` at `r = 0, 1`
-(`cgMapGen_zero`, `cgMapGen_one`) and disjoint range
-(`disjoint_range_cgMap_cgMapGen`).  `YangMills.WeightSpace` computes the
-`tensorH`-weight spaces of the graded piece: the dimension of
-`weightSpace K j k m ⊓ tensorPiece j k` is the number of monomial pairs
-`a + b = m` (`finrank_weightSpace`), the trapezoid count
-`min j m + 1 − (m − k)` (`card_weightPairs`), summing to `(j+1)(k+1)`
-(`sum_finrank_weightSpace`), the top weight space is `1`-dimensional
-(`finrank_weightSpace_top`), and the weight `j+k−2r` has multiplicity `r + 1`
-(`finrank_weightSpace_eq`).  `YangMills.CGKer` shows that the general
-summands are **pairwise disjoint**: each `range (cgMapGen j k r)` lies in
-`tensorPiece j k` (`cgMapGen_mem_tensorPiece`), the kernel of `tensorE` on the
-`r`-th summand is the line of `topVec j k r` (`ker_tensorE_range_cgMapGen`),
-the highest-weight vectors of distinct summands are not proportional
-(`topVec_not_proportional`), every `tensorH`-weight of the `r`-th summand is
-at most `j+k−2r` (`range_cgMapGen_le_weights`), and `disjoint_range_cgMapGen`
-gives `range (cgMapGen j k r) ⊓ range (cgMapGen j k s) = ⊥` for `r ≠ s`;
-since each `cgMapGen` is injective (`cgMapGen_injective`),
-`∑_r V_{j+k−2r} ⊆ V_j ⊗ V_k` is a direct sum.  `YangMills.WeightProj`
-formalises the weight projections of the graded piece: `weightProj K j k m`
-keeps the monomial basis pairs `a + b = m` (`weightProj_apply_basis`), lands
-in the weight space (`tensorH_weightProj`), is idempotent (`weightProj_idem`),
-the projections sum to the identity (`sum_weightProj`), a vector is fixed
-exactly when it is a `tensorH`-eigenvector of weight `2m − (j+k)`
-(`weightProj_eq_self_of_eigen`, `eigen_of_weightProj_eq_self`), the top-weight
-projection fixes `topVec j k r` (`weightProj_topVec`) and cuts the
-`tensorF`-strings (`weightProj_tensorF_pow_topVec`: the identity at `i = 0`
-and `0` for `i > 0`), and the rank of `weightProj` is the monomial count
-(`finrank_range_weightProj`).  What is formalised is still a model with a
-combinatorial index set `Fin n` and a level function `lev`; what remains for
-the completeness of `V_j ⊗ V_k = ⊕_r V_{j+k−2r}` is the dimension count
-`∑_r (j+k−2r+1) = (j+1)(k+1)` assembled into
-`tensorPiece j k = ⨆_r range (cgMapGen j k r)`; further remain the spin
-networks on the block with loops `≤ L`, the operator `K^{(L)}(λ)` as a real
-symmetric matrix on that space, and the transport of the `lev`-graded model
-to that space (its diagonal `a` and level-raising `B`).  Then `pertE_cut`
-reads: for `k ≤ L` the coefficient of `λ^k` in the ground energy of the cut
-equals that of the exact model.
+*Remaining:* the *geometric* part of Stage 2.  The Clebsch–Gordan
+decomposition of the tensor square is now formalised **in full** by
+`YangMills.CGComplete`: `V_j ⊗ V_k = ⨆_{r ≤ min j k} cgMapGen j k r (V_{j+k−2r})`
+(`tensorPiece_eq_iSup_range_cgMapGen`), the summands are pairwise disjoint
+(`disjoint_range_cgMapGen_iSup`), the total dimension is `(j+1)(k+1)`
+(`finrank_iSup_range_cgMapGen`), and the combined map
+`cgMapSum : (∀ r, V_{j+k−2r}) → V_j ⊗ V_k` is injective with range the graded
+piece (`cgMapSum_injective`, `range_cgMapSum`), so
+`V_j ⊗ V_k ≅ ⊕_{r ≤ min j k} V_{j+k−2r}`; the weight projections
+(`weightProj_eq_zero_of_eigen_of_ne`, `weightProj_cgMapGen_of_lt`) supply the
+independence of the summands.  What remains of Stage 2 is the *geometric*
+part: the spin networks on the block with loops `≤ L` and the level function,
+the operator `K^{(L)}(λ)` as a real symmetric matrix on that space, and the
+transport of the `lev`-graded model (its diagonal `a` and level-raising `B`).
+Then `pertE_cut` reads: for `k ≤ L` the coefficient of `λ^k` in the ground
+energy of the cut equals that of the exact model.
 
 **Stage 3 — the flow (item (iii)).**
 `m(λ) = 2 μ(λ)/√λ`, the halving map, and the existence/uniqueness of `λ'`

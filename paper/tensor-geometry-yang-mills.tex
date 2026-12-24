@@ -3324,10 +3324,10 @@ which the theorem rests are formalised in Lean~4 (toolchain
 \url{d13f23b}) in the repository's \texttt{lean/} directory, in the modules
 \texttt{Grading}, \texttt{SUn}, \texttt{Simple}, \texttt{Floors},
 \texttt{Cut}, \texttt{LevelCut}, \texttt{Perturb}, \texttt{Growth},
-\texttt{Branch}, \texttt{Variational}, \texttt{Flow}, \texttt{FlowUp}, \texttt{Spin}, \texttt{CutSub}, \texttt{Tensor}, \texttt{CG}, \texttt{CGDecomp}, \texttt{CGSecond}, \texttt{CGDet}, \texttt{CGGen}, \texttt{CGThird}, \texttt{KerE}, \texttt{PieceWeight}, \texttt{CGStr}, \texttt{WeightSpace}, \texttt{CGKer} and \texttt{WeightProj} of the namespace
+\texttt{Branch}, \texttt{Variational}, \texttt{Flow}, \texttt{FlowUp}, \texttt{Spin}, \texttt{CutSub}, \texttt{Tensor}, \texttt{CG}, \texttt{CGDecomp}, \texttt{CGSecond}, \texttt{CGDet}, \texttt{CGGen}, \texttt{CGThird}, \texttt{KerE}, \texttt{PieceWeight}, \texttt{CGStr}, \texttt{WeightSpace}, \texttt{CGKer}, \texttt{WeightProj} and \texttt{CGComplete} of the namespace
 \texttt{YangMills}.
 The finite lattice is \texttt{Basic} and the invariant-graph lemma is
-\texttt{Dressing}; \texttt{Audit} prints the axiom base of each of the $465$ audited declarations
+\texttt{Dressing}; \texttt{Audit} prints the axiom base of each of the $474$ audited declarations
 (only \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; no
 \texttt{sorry}).  Build with \texttt{lake build} and audit the axioms with
 \texttt{lake env lean} on the file \texttt{Audit.lean}.  One entry of the
@@ -3700,6 +3700,24 @@ fixed points of $\mathrm{weightProj}$ are the $\mathrm{tensorH}$-eigenvectors
   \texttt{weightProj\_\allowbreak topVec},
   \texttt{finrank\_\allowbreak range\_\allowbreak weightProj},
   \texttt{weightProj\_\allowbreak tensorF\_\allowbreak pow\_\allowbreak topVec}\\
+a $\mathrm{tensorH}$-eigenvector of another weight is killed by the weight
+  projection, and the top-weight projection of the $r$-th summand kills the
+  summands of smaller highest weight
+  & \texttt{weightProj\_\allowbreak eq\_\allowbreak zero\_\allowbreak of\_\allowbreak eigen\_\allowbreak of\_\allowbreak ne},
+  \texttt{weightProj\_\allowbreak cgMapGen\_\allowbreak of\_\allowbreak lt}\\
+the $r$-th summand meets the span of all summands above it trivially; the
+  span of all summands has dimension $(j+1)(k+1)$; and the graded piece is
+  the supremum of the summands,
+  $V_j\otimes V_k=\bigoplus_{r\le\min(j,k)}V_{j+k-2r}$
+  & \texttt{disjoint\_\allowbreak range\_\allowbreak cgMapGen\_\allowbreak iSup},
+  \texttt{finrank\_\allowbreak iSup\_\allowbreak range\_\allowbreak cgMapGen},
+  \texttt{tensorPiece\_\allowbreak eq\_\allowbreak iSup\_\allowbreak range\_\allowbreak cgMapGen}\\
+the combined Clebsch--Gordan map $(\forall r,\,V_{j+k-2r})\to V_j\otimes V_k$:
+  its values, injectivity, and range the graded piece,
+  $V_j\otimes V_k\cong\bigoplus_{r\le\min(j,k)}V_{j+k-2r}$
+  & \texttt{cgMapSum}, \texttt{cgMapSum\_\allowbreak apply},
+  \texttt{cgMapSum\_\allowbreak injective},
+  \texttt{range\_\allowbreak cgMapSum}\\
 the series is even when a sign grading exists (as at $SU(2)$): odd
   coefficients of diagonal entries and of the trace vanish, and $e_k=0$ at
   odd $k$ with $v_k$ on the sign $(-1)^ks_{i_0}$
