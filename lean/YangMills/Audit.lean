@@ -56,7 +56,10 @@ Axiom audit of every certified declaration of the companion article
 #print axioms YangMills.su4_floor_four
 
 /-! A general compact simple group: the step lemma and `G₂` -/
-#print axioms YangMills.step_le#print axioms YangMills.finite_level_set#print axioms YangMills.g2_casimir
+#print axioms YangMills.step_le
+#print axioms YangMills.finite_level_set
+#print axioms YangMills.card_level_set_le
+#print axioms YangMills.g2_casimir
 #print axioms YangMills.g2_floor_one
 #print axioms YangMills.g2_floor_two
 #print axioms YangMills.g2_floor_three
@@ -68,11 +71,17 @@ Axiom audit of every certified declaration of the companion article
 
 /-! The level cut -/
 #print axioms YangMills.coefMat_level_le
-#print axioms YangMills.coefMat_trunc#print axioms YangMills.sum_coefMat
-#print axioms YangMills.sum_coefMat_trunc#print axioms YangMills.cut_spec
+#print axioms YangMills.coefMat_trunc
+#print axioms YangMills.sum_coefMat
+#print axioms YangMills.sum_coefMat_trunc
+#print axioms YangMills.cut_spec
+
 /-! The evenness of the series when a sign grading exists -/
 #print axioms YangMills.coefMat_parity
-#print axioms YangMills.coefMat_diag_odd_zero#print axioms YangMills.trace_coefMat_odd_zero/-! The perturbative level bound -/
+#print axioms YangMills.coefMat_diag_odd_zero
+#print axioms YangMills.trace_coefMat_odd_zero
+
+/-! The perturbative level bound -/
 #print axioms YangMills.supp_vk
 #print axioms YangMills.series_agree
 

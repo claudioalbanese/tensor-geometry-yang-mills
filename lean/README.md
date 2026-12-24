@@ -65,6 +65,7 @@ lake env lean YangMills/Audit.lean    # axiom audit
 | | `SU(4)` floor at `k = 1,2,3,4`: `15/8, 4, 55/8, 10` (eq. 55) | `su4_floor_one` … `su4_floor_four` |
 | `YangMills.Simple` | the step lemma for a compact simple group: `d(λ') ≤ d(λ) + d(μ)` (eq. 56) | `step_le` |
 | | the cut is finite: finitely many weights with `∑ sᵢ pᵢ ≤ M`, `sᵢ > 0` | `finite_level_set` |
+| | the count is at most `∏ᵢ (⌊M/sᵢ⌋ + 1)` | `card_level_set_le` |
 | | `G₂`: `C₂(p,q) = p² + pq + q²/3 + 3p + 5q/3` | `c2G2` |
 | | `C₂(14) = 4 = h∨`, `C₂(7) = 2` | `g2_casimir` |
 | | `G₂` floor at `k = 1,2,3,4`: `2, 14/3, 8, 12` (eq. 58) | `g2_floor_one` … `g2_floor_four` |

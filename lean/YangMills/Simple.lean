@@ -59,6 +59,37 @@ theorem finite_level_set {r : ℕ} (s : Fin r → ℚ) (hs : ∀ i, 0 < s i) (M 
   refine (Set.Finite.pi (fun i => ?_)).subset hsub
   exact Set.finite_Iic ⌊M / s i⌋₊
 
+/-- **The count of the cut.**  The number of weights of level `≤ M` is at
+most `∏ᵢ (⌊M / sᵢ⌋ + 1)`; in particular the cut `{d ≤ L d(μ)}` of a link is
+finite, with this crude bound (the note prints the sharper
+`binom(⌊L d(μ)/s_min⌋ + r, r)`). -/
+theorem card_level_set_le {r : ℕ} (s : Fin r → ℚ) (hs : ∀ i, 0 < s i) (M : ℚ) :
+    Nat.card {p : Fin r → ℕ | ∑ i, s i * (p i : ℚ) ≤ M}
+      ≤ ∏ i, (⌊M / s i⌋₊ + 1) := by
+  rw [Nat.card_coe_set_eq]
+  set T : Finset (Fin r → ℕ) :=
+    Fintype.piFinset (fun i : Fin r => Finset.range (⌊M / s i⌋₊ + 1)) with hT
+  have hsub : {p : Fin r → ℕ | ∑ i, s i * (p i : ℚ) ≤ M} ⊆ (T : Set (Fin r → ℕ)) := by
+    intro p hp
+    rw [Finset.mem_coe, hT, Fintype.mem_piFinset]
+    intro i
+    rw [Finset.mem_range]
+    have h1 : s i * (p i : ℚ) ≤ ∑ j, s j * (p j : ℚ) :=
+      Finset.single_le_sum (f := fun j => s j * (p j : ℚ))
+        (fun j _ => mul_nonneg (le_of_lt (hs j)) (Nat.cast_nonneg _)) (Finset.mem_univ i)
+    have h2 : s i * (p i : ℚ) ≤ M := le_trans h1 hp
+    have h3 : (p i : ℚ) ≤ M / s i := by
+      rw [le_div_iff₀ (hs i)]
+      linarith
+    have h4 : p i ≤ ⌊M / s i⌋₊ := Nat.le_floor h3
+    omega
+  calc {p : Fin r → ℕ | ∑ i, s i * (p i : ℚ) ≤ M}.ncard
+      ≤ (T : Set (Fin r → ℕ)).ncard := Set.ncard_le_ncard hsub (Finset.finite_toSet T)
+    _ = T.card := Set.ncard_coe_finset T
+    _ = ∏ i, (⌊M / s i⌋₊ + 1) := by
+        rw [hT, Fintype.card_piFinset]
+        simp
+
 /-! ### `G₂`: the Casimir and its floor -/
 
 /-- The quadratic Casimir of `G₂` in the normalisation `(θ,θ) = 2`, in the
