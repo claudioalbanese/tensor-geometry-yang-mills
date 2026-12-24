@@ -143,3 +143,6 @@ Axiom audit of every certified declaration of the companion article
 #print axioms YangMills.Cut.K_isHermitian
 #print axioms YangMills.Cut.gap_eq_sInf_excess
 #print axioms YangMills.Cut.excess_finite
+#print axioms YangMills.pert_scale
+#print axioms YangMills.pertE_smul_zero
+#print axioms YangMills.pertV_smul_zero

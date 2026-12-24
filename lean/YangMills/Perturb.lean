@@ -683,4 +683,92 @@ theorem pert_sign_grading (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ)
           rw [pertE_succ, hsum1, hsum2, sub_zero]
   exact ⟨fun k => (key k).1, fun k => (key k).2⟩
 
+/-! ### Homogeneity in the perturbing matrix -/
+
+/-- **The coefficients are homogeneous in `B`.**  Under `B ↦ c B` the eigenvalue
+coefficient `e k` scales by `c^k`, and so does the eigenvector coefficient
+`v k`.  In particular a vanishing perturbation has no higher coefficients: the
+series starts at `e 0 = e_0`, `v 0 = delta`. -/
+theorem pert_scale (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ) (i0 : Fin n)
+    (e0 c : ℝ) :
+    (∀ k, pertE a (c • B) i0 e0 k = c ^ k * pertE a B i0 e0 k) ∧
+      (∀ k, pertV a (c • B) i0 e0 k = c ^ k • pertV a B i0 e0 k) := by
+  have hEV : ∀ k, pertE a (c • B) i0 e0 k = c ^ k * pertE a B i0 e0 k ∧
+      pertV a (c • B) i0 e0 k = c ^ k • pertV a B i0 e0 k := by
+    intro k
+    induction k using Nat.strong_induction_on with
+    | h k ih =>
+      rcases Nat.eq_zero_or_pos k with hk0 | hkpos
+      · subst hk0
+        refine ⟨by simp [pertE_zero], ?_⟩
+        rw [pertV_zero, pertV_zero]
+        funext i
+        simp
+      · obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
+        have hE : ∀ m < j + 1, pertE a (c • B) i0 e0 m = c ^ m * pertE a B i0 e0 m :=
+          fun m hm => (ih m hm).1
+        have hV : ∀ m < j + 1, pertV a (c • B) i0 e0 m = c ^ m • pertV a B i0 e0 m :=
+          fun m hm => (ih m hm).2
+        have hScol : ∀ i : Fin n,
+            (∑ x, (c • B) i x * pertV a (c • B) i0 e0 j x)
+              = c ^ (j + 1) * ∑ x, B i x * pertV a B i0 e0 j x := by
+          intro i
+          have hterm : ∀ x, (c • B) i x * pertV a (c • B) i0 e0 j x
+              = c ^ (j + 1) * (B i x * pertV a B i0 e0 j x) := by
+            intro x
+            simp only [hV j (by omega), Pi.smul_apply, Matrix.smul_apply, smul_eq_mul]
+            rw [pow_succ]
+            ring
+          rw [Finset.sum_congr rfl (fun x _ => hterm x), ← Finset.mul_sum]
+        have hSser : ∀ i : Fin n,
+            (∑ m ∈ Icc 1 j, pertE a (c • B) i0 e0 m
+                * pertV a (c • B) i0 e0 (j + 1 - m) i)
+              = c ^ (j + 1) * ∑ m ∈ Icc 1 j, pertE a B i0 e0 m
+                  * pertV a B i0 e0 (j + 1 - m) i := by
+          intro i
+          have hterm : ∀ m ∈ Icc 1 j,
+              pertE a (c • B) i0 e0 m * pertV a (c • B) i0 e0 (j + 1 - m) i
+                = c ^ (j + 1)
+                    * (pertE a B i0 e0 m * pertV a B i0 e0 (j + 1 - m) i) := by
+            intro m hm
+            obtain ⟨hm1, hm2⟩ := Finset.mem_Icc.mp hm
+            simp only [hE m (by omega), hV (j + 1 - m) (by omega), Pi.smul_apply,
+              smul_eq_mul]
+            rw [show c ^ m * pertE a B i0 e0 m
+                  * (c ^ (j + 1 - m) * pertV a B i0 e0 (j + 1 - m) i)
+                = (c ^ m * c ^ (j + 1 - m))
+                    * (pertE a B i0 e0 m * pertV a B i0 e0 (j + 1 - m) i) by ring]
+            rw [← pow_add, show m + (j + 1 - m) = j + 1 by omega]
+          rw [Finset.sum_congr rfl (fun m hm => hterm m hm), ← Finset.mul_sum]
+        constructor
+        · -- the eigenvalue coefficient
+          have h1 := pertE_succ a (c • B) i0 e0 j
+          have h2 := pertE_succ a B i0 e0 j
+          rw [h1, h2, hScol i0, hSser i0, mul_sub]
+        · -- the eigenvector coefficient
+          have h1 := pertV_succ a (c • B) i0 e0 j
+          have h2 := pertV_succ a B i0 e0 j
+          rw [h1, h2]
+          funext i
+          by_cases hii : i = i0
+          · simp [hii]
+          · simp only [hii, ↓reduceIte]
+            have hv0 : pertV a (c • B) i0 e0 0 = pertV a B i0 e0 0 := by
+              rw [hV 0 (by omega)]
+              simp
+            rw [hv0, hScol i0, hSser i0, hSser i, hScol i]
+            simp only [Pi.smul_apply, smul_eq_mul, hii, ↓reduceIte, pow_succ]
+            ring
+  exact ⟨fun k => (hEV k).1, fun k => (hEV k).2⟩
+
+/-- A vanishing perturbation has no higher coefficients. -/
+theorem pertE_smul_zero (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ) (i0 : Fin n)
+    (e0 : ℝ) (k : ℕ) (hk : k ≠ 0) : pertE a ((0 : ℝ) • B) i0 e0 k = 0 := by
+  rw [(pert_scale a B i0 e0 0).1 k, zero_pow hk, zero_mul]
+
+/-- A vanishing perturbation has no higher coefficients, for `v`. -/
+theorem pertV_smul_zero (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ) (i0 : Fin n)
+    (e0 : ℝ) (k : ℕ) (hk : k ≠ 0) : pertV a ((0 : ℝ) • B) i0 e0 k = 0 := by
+  rw [(pert_scale a B i0 e0 0).2 k, zero_pow hk, zero_smul]
+
 end YangMills
