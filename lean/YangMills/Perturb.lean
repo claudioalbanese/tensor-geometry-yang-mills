@@ -167,4 +167,70 @@ theorem series_agree (a : Fin n → ℝ) (B B' : Matrix (Fin n) (Fin n) ℝ) (le
           have hne : a i - e 0 ≠ 0 := sub_ne_zero.mpr (by rw [he0]; exact hsep i hpos)
           exact mul_left_cancel₀ hne heq
 
+/-- **The formal solution is unique.**  With `e 0` separated from the states
+of positive level, the level-`0` state `i0` simple and `v 0 i0 ≠ 0`, the
+coefficients of `(A + λ B) v(λ) = e(λ) v(λ)` are determined: two solutions with
+the same data at `λ = 0` and the normalisation `v k i0 = 0` (`k ≥ 1`) agree
+in all orders. -/
+theorem series_unique (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ) (lev : Fin n → ℕ)
+    (i0 : Fin n) (e0 : ℝ) (hlev0 : ∀ i, lev i = 0 → i = i0)
+    (ha0 : a i0 = e0) (hsep : ∀ i, 0 < lev i → a i ≠ e0)
+    (v v' : ℕ → Fin n → ℝ) (e e' : ℕ → ℝ)
+    (he0 : e 0 = e0) (he0' : e' 0 = e0) (hv0 : v 0 = v' 0) (hv00 : v 0 i0 ≠ 0)
+    (hvnorm : ∀ k, 1 ≤ k → v k i0 = 0) (hvnorm' : ∀ k, 1 ≤ k → v' k i0 = 0)
+    (hrec : ∀ k : ℕ, ∀ i : Fin n,
+      (a i - e 0) * v (k + 1) i
+        = e (k + 1) * v 0 i + (∑ m ∈ Icc 1 k, e m * v (k + 1 - m) i)
+            - ∑ x, B i x * v k x)
+    (hrec' : ∀ k : ℕ, ∀ i : Fin n,
+      (a i - e' 0) * v' (k + 1) i
+        = e' (k + 1) * v' 0 i + (∑ m ∈ Icc 1 k, e' m * v' (k + 1 - m) i)
+            - ∑ x, B i x * v' k x) :
+    ∀ k : ℕ, e k = e' k ∧ v k = v' k := by
+  intro k
+  induction k using Nat.strong_induction_on with
+  | h k ih =>
+      rcases Nat.eq_zero_or_pos k with hk0 | hkpos
+      · subst hk0
+        exact ⟨by rw [he0, he0'], hv0⟩
+      · obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
+        have ihj : ∀ m ≤ j, e m = e' m ∧ v m = v' m := fun m hm => ih m (by omega)
+        have hsum : ∀ i : Fin n,
+            (∑ x, B i x * v j x) = (∑ x, B i x * v' j x) := by
+          intro i
+          refine Finset.sum_congr rfl (fun x _ => ?_)
+          rw [(ihj j le_rfl).2]
+        have hsum' : ∀ i : Fin n,
+            (∑ m ∈ Icc 1 j, e m * v (j + 1 - m) i)
+              = (∑ m ∈ Icc 1 j, e' m * v' (j + 1 - m) i) := by
+          intro i
+          refine Finset.sum_congr rfl (fun m hm => ?_)
+          have hm1 : 1 ≤ m := (Finset.mem_Icc.mp hm).1
+          have hm2 : m ≤ j := (Finset.mem_Icc.mp hm).2
+          rw [(ihj m hm2).1, congrFun (ihj (j + 1 - m) (by omega)).2 i]
+        have hestep : e (j + 1) = e' (j + 1) := by
+          have hr := hrec j i0
+          have hr' := hrec' j i0
+          have hL0 : a i0 - e 0 = 0 := by rw [ha0, he0]; ring
+          have hL0' : a i0 - e' 0 = 0 := by rw [ha0, he0']; ring
+          rw [hL0, zero_mul] at hr
+          rw [hL0', zero_mul] at hr'
+          rw [← hv0, ← hsum i0, ← hsum' i0] at hr'
+          have h2 : e (j + 1) * v 0 i0 = e' (j + 1) * v 0 i0 := by linarith
+          exact mul_right_cancel₀ hv00 h2
+        refine ⟨hestep, funext fun i => ?_⟩
+        by_cases hiz : lev i = 0
+        · have hii0 : i = i0 := hlev0 i hiz
+          rw [hii0, hvnorm (j + 1) (by omega), hvnorm' (j + 1) (by omega)]
+        · have hpos : 0 < lev i := by omega
+          have hm1 := hrec j i
+          have hm2' := hrec' j i
+          have hv0i : v 0 i = v' 0 i := congrFun hv0 i
+          have heq : (a i - e 0) * v (j + 1) i = (a i - e' 0) * v' (j + 1) i := by
+            rw [hm1, hm2', hestep, hv0i, hsum' i, hsum i]
+          have hEE : a i - e' 0 = a i - e 0 := by rw [he0, he0']
+          rw [hEE] at heq
+          have hne : a i - e 0 ≠ 0 := sub_ne_zero.mpr (by rw [he0]; exact hsep i hpos)
+          exact mul_left_cancel₀ hne heq
+
 end YangMills
