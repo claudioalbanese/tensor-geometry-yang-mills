@@ -190,3 +190,5 @@ Axiom audit of every certified declaration of the companion article
 #print axioms YangMills.compress_symm
 #print axioms YangMills.cut_branch_is_least
 #print axioms YangMills.cut_bound_uniform
+#print axioms YangMills.eigen_vacuum_ne
+#print axioms YangMills.eigen_branch_simple

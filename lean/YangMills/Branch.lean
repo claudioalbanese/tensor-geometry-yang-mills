@@ -586,4 +586,83 @@ theorem cut_bound_uniform (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ)
   exact pertE_bound_geom a B i0 (a i0) δ β
     (ne_of_gap a i0 (a i0) δ hδ hgap) hδ hgap hβ0 hβ k hk1
 
+/-- **An eigenpair in the window has a nonzero vacuum component.**  If
+`|e' - e₀| ≤ δ/2`, `v' ≠ 0` is an eigenvector of `A + λ B` with eigenvalue `e'`,
+and `16 β |λ| ≤ δ`, then `v' i₀ ≠ 0`: otherwise the maximiser of `|v'|` is
+excited and `|a j - e'| ≤ |λ|β` contradicts the separation `δ`. -/
+theorem eigen_vacuum_ne (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ) (i0 : Fin n)
+    (e0 δ β : ℝ) (hδ : 0 < δ)
+    (hgap : ∀ i, i ≠ i0 → e0 + δ ≤ a i) (hβ0 : 0 ≤ β)
+    (hβ : ∀ i, ∑ x, |B i x| ≤ β) (lam : ℝ) (hlam : 16 * β * |lam| ≤ δ)
+    (e' : ℝ) (v' : Fin n → ℝ) (hv' : v' ≠ 0)
+    (heq' : ∀ i, a i * v' i + lam * ∑ x, B i x * v' x = e' * v' i)
+    (he' : |e' - e0| ≤ δ / 2) :
+    v' i0 ≠ 0 := by
+  intro hz
+  obtain ⟨j, -, hj⟩ := Finset.exists_max_image Finset.univ (fun i => |v' i|)
+    ⟨i0, Finset.mem_univ i0⟩
+  have hmax : ∀ i, |v' i| ≤ |v' j| := fun i => hj i (Finset.mem_univ i)
+  have hjpos : 0 < |v' j| := by
+    rcases lt_or_ge 0 |v' j| with h | h
+    · exact h
+    · exfalso
+      apply hv'
+      funext i
+      have h1 : |v' i| ≤ |v' j| := hmax i
+      have h2 : |v' j| = 0 := le_antisymm h (abs_nonneg _)
+      rw [h2] at h1
+      exact abs_eq_zero.mp (le_antisymm h1 (abs_nonneg _))
+  have hji : j ≠ i0 := by
+    intro h
+    rw [h, hz, abs_zero] at hjpos
+    exact lt_irrefl 0 hjpos
+  have haj : e0 + δ ≤ a j := hgap j hji
+  have hjeq := eigen_at_max a B β lam e' hβ v' hv' heq' j hmax
+  have h0 : 0 ≤ β * |lam| := mul_nonneg hβ0 (abs_nonneg lam)
+  have hblam : |lam| * β ≤ δ / 16 := by nlinarith
+  have h1 : e' ≤ e0 + δ / 2 := by linarith [(abs_le.mp he').2]
+  have h2 : a j - |lam| * β ≤ e' := by linarith [(abs_le.mp hjeq).2]
+  linarith
+
+/-- **The ground energy of the branch is simple.**  If `e₀ = a i₀` is the bottom
+of the diagonal, `B` has row `ℓ¹` norms at most `β` and `16 β |λ| ≤ δ`, then the
+eigenspace of `A + λ B` at the series eigenvalue `E(λ)` is one-dimensional: any
+two nonzero eigenvectors `v`, `w` with eigenvalue `E(λ)` are proportional. -/
+theorem eigen_branch_simple (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ) (i0 : Fin n)
+    (e0 δ β : ℝ) (ha0 : a i0 = e0) (hδ : 0 < δ)
+    (hgap : ∀ i, i ≠ i0 → e0 + δ ≤ a i) (hβ0 : 0 ≤ β)
+    (hβ : ∀ i, ∑ x, |B i x| ≤ β) (lam : ℝ) (hlam : 16 * β * |lam| ≤ δ)
+    (v w : Fin n → ℝ) (hv : v ≠ 0) (hw : w ≠ 0)
+    (hev : ∀ i, a i * v i + lam * ∑ x, B i x * v x
+      = (∑' k, pertE a B i0 e0 k * lam ^ k) * v i)
+    (hew : ∀ i, a i * w i + lam * ∑ x, B i x * w x
+      = (∑' k, pertE a B i0 e0 k * lam ^ k) * w i) :
+    ∃ c : ℝ, w = c • v := by
+  have hgap' : ∀ i, i ≠ i0 → δ ≤ |a i - e0| := by
+    intro i hi
+    have h := hgap i hi
+    rw [abs_of_nonneg (by linarith : (0 : ℝ) ≤ a i - e0)]
+    linarith
+  have h0 : 0 ≤ β * |lam| := mul_nonneg hβ0 (abs_nonneg lam)
+  have hnear := pertE_near a B i0 e0 δ β hδ hgap' hβ0 hβ lam hlam
+  have hv0 : v i0 ≠ 0 :=
+    eigen_vacuum_ne a B i0 e0 δ β hδ hgap hβ0 hβ lam hlam _ v hv hev hnear
+  have hw0 : w i0 ≠ 0 :=
+    eigen_vacuum_ne a B i0 e0 δ β hδ hgap hβ0 hβ lam hlam _ w hw hew hnear
+  have hnv := normalise_eigen a B i0 lam _ v hv0 hev
+  have hnw := normalise_eigen a B i0 lam _ w hw0 hew
+  have h1 := (eigen_unique_series a B i0 e0 δ β ha0 hδ hgap' hβ0 hβ lam hlam _
+    (fun i => v i / v i0) hnv.1 hnv.2 hnear).2
+  have h2 := (eigen_unique_series a B i0 e0 δ β ha0 hδ hgap' hβ0 hβ lam hlam _
+    (fun i => w i / w i0) hnw.1 hnw.2 hnear).2
+  refine ⟨w i0 / v i0, ?_⟩
+  funext i
+  have h1i := congrFun h1 i
+  have h2i := congrFun h2 i
+  have hveq : v i / v i0 = w i / w i0 := by rw [h1i, h2i]
+  rw [div_eq_div_iff hv0 hw0] at hveq
+  simp only [Pi.smul_apply, smul_eq_mul]
+  rw [div_mul_eq_mul_div, eq_div_iff hv0]
+  linarith
+
 end YangMills
