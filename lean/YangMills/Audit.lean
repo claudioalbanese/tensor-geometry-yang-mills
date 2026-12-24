@@ -168,3 +168,5 @@ Axiom audit of every certified declaration of the companion article
 #print axioms YangMills.tsum_eigen_rayleigh
 #print axioms YangMills.tsum_eigen_rayleigh_div
 #print axioms YangMills.pertE_two_nonpos
+#print axioms YangMills.quad_form_bound
+#print axioms YangMills.tsum_eigen_mem

@@ -3298,12 +3298,12 @@ which the theorem rests are formalised in Lean~4 (toolchain
 \texttt{Cut}, \texttt{LevelCut}, \texttt{Perturb} and \texttt{Growth} of the
 namespace \texttt{YangMills}.
 The finite lattice is \texttt{Basic} and the invariant-graph lemma is
-\texttt{Dressing}; \texttt{Audit} prints the axiom base of each of the $126$ audited declarations
+\texttt{Dressing}; \texttt{Audit} prints the axiom base of each of the $128$ audited declarations
 (only \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; no
 \texttt{sorry}).  Build with \texttt{lake build} and audit the axioms with
 \texttt{lake env lean} on the file \texttt{Audit.lean}.
 \begin{center}
-\small\setlength{\tabcolsep}{5pt}
+\small\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{0.95}
 \begin{tabular}{@{}p{0.56\textwidth}p{0.40\textwidth}@{}}
 \toprule
 statement of the text & declaration \\
@@ -3347,6 +3347,11 @@ the Rayleigh identity $E\sum_iV_i^2=\sum_ia_iV_i^2+\lambda\sum_i\sum_xB'_{ix}V_i
 level repulsion: for $B'$ symmetric across the vacuum row and $a_x>e_0$
   ($x\ne i_0$), $e_2\le0$, with equality iff $B'_{i_0x}=0$ for all $x\ne i_0$
   & \texttt{pertE\_two\_nonpos}\\
+for $B'$ symmetric with row $\ell^1$ norms $\le\beta$, $|V^{\top}B'V|\le\beta\|V\|^2$
+  & \texttt{quad\_form\_bound}\\
+spectral location: $\alpha\le a_i\le\alpha'$ and $4\beta|\lambda|<\delta$ give
+  $E\in[\alpha-|\lambda|\beta,\alpha'+|\lambda|\beta]$
+  & \texttt{tsum\_eigen\_mem}\\
 the series is even when a sign grading exists (as at $SU(2)$): odd
   coefficients of diagonal entries and of the trace vanish, and $e_k=0$ at
   odd $k$ with $v_k$ on the sign $(-1)^ks_{i_0}$

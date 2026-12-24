@@ -735,4 +735,135 @@ theorem pertE_two_nonpos (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ) (i
         rw [hB x hxne, zero_mul, zero_div]
       rw [hS, neg_zero]
 
+/-! ### The location of the limiting eigenvalue -/
+
+/-- **Quadratic-form bound.**  If `B` is symmetric with every row of `ℓ¹` norm
+at most `β`, then `|Vᵀ B V| ≤ β ‖V‖²` for every vector `V`. -/
+theorem quad_form_bound (B : Matrix (Fin n) (Fin n) ℝ) (V : Fin n → ℝ) (β : ℝ)
+    (hsym : ∀ i x, B i x = B x i) (hrow : ∀ i, ∑ x, |B i x| ≤ β) :
+    |∑ i, ∑ x, B i x * V i * V x| ≤ β * ∑ i, V i ^ 2 := by
+  have habs : |∑ i, ∑ x, B i x * V i * V x|
+      ≤ ∑ i, ∑ x, |B i x| * |V i| * |V x| := by
+    refine le_trans (Finset.abs_sum_le_sum_abs _ _) ?_
+    refine Finset.sum_le_sum (fun i _ => ?_)
+    refine le_trans (Finset.abs_sum_le_sum_abs _ _) ?_
+    exact Finset.sum_le_sum (fun x _ => by rw [abs_mul, abs_mul])
+  have hamgm : ∀ i x : Fin n,
+      |B i x| * |V i| * |V x| ≤ |B i x| * ((V i) ^ 2 + (V x) ^ 2) / 2 := by
+    intro i x
+    have h1 : |V i| * |V x| ≤ ((V i) ^ 2 + (V x) ^ 2) / 2 := by
+      nlinarith [sq_nonneg (|V i| - |V x|), sq_abs (V i), sq_abs (V x)]
+    have h2 := mul_le_mul_of_nonneg_left h1 (abs_nonneg (B i x))
+    calc |B i x| * |V i| * |V x| = |B i x| * (|V i| * |V x|) := by ring
+      _ ≤ |B i x| * (((V i) ^ 2 + (V x) ^ 2) / 2) := h2
+      _ = |B i x| * ((V i) ^ 2 + (V x) ^ 2) / 2 := by ring
+  have hstep : ∑ i, ∑ x, |B i x| * |V i| * |V x|
+      ≤ ∑ i, ∑ x, |B i x| * ((V i) ^ 2 + (V x) ^ 2) / 2 :=
+    Finset.sum_le_sum (fun i _ => Finset.sum_le_sum (fun x _ => hamgm i x))
+  have hA : ∑ i, ∑ x, |B i x| * (V i) ^ 2 = ∑ i, (V i) ^ 2 * ∑ x, |B i x| := by
+    refine Finset.sum_congr rfl (fun i _ => ?_)
+    rw [Finset.mul_sum]
+    exact Finset.sum_congr rfl (fun x _ => by ring)
+  have hB : ∑ i, ∑ x, |B i x| * (V x) ^ 2 = ∑ x, (V x) ^ 2 * ∑ i, |B i x| := by
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl (fun x _ => ?_)
+    rw [Finset.mul_sum]
+    exact Finset.sum_congr rfl (fun i _ => by ring)
+  have hcol : ∀ x : Fin n, ∑ i, |B i x| ≤ β := by
+    intro x
+    have h1 : ∑ i, |B i x| = ∑ i, |B x i| :=
+      Finset.sum_congr rfl (fun i _ => by rw [hsym i x])
+    rw [h1]
+    exact hrow x
+  have hfin : ∑ i, ∑ x, |B i x| * ((V i) ^ 2 + (V x) ^ 2) / 2
+      = ((∑ i, (V i) ^ 2 * ∑ x, |B i x|) + ∑ x, (V x) ^ 2 * ∑ i, |B i x|) / 2 := by
+    have hsplit : ∑ i, ∑ x, |B i x| * ((V i) ^ 2 + (V x) ^ 2) / 2
+        = (1 / 2) * ∑ i, ∑ x, (|B i x| * (V i) ^ 2 + |B i x| * (V x) ^ 2) := by
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl (fun i _ => ?_)
+      rw [Finset.mul_sum]
+      exact Finset.sum_congr rfl (fun x _ => by ring)
+    rw [hsplit]
+    have hsum2 : ∑ i, ∑ x, (|B i x| * (V i) ^ 2 + |B i x| * (V x) ^ 2)
+        = (∑ i, ∑ x, |B i x| * (V i) ^ 2) + ∑ i, ∑ x, |B i x| * (V x) ^ 2 := by
+      rw [← Finset.sum_add_distrib]
+      exact Finset.sum_congr rfl (fun i _ => Finset.sum_add_distrib)
+    rw [hsum2, hA, hB]
+    ring
+  have h1 : ∑ i, (V i) ^ 2 * ∑ x, |B i x| ≤ β * ∑ i, (V i) ^ 2 := by
+    calc ∑ i, (V i) ^ 2 * ∑ x, |B i x|
+        ≤ ∑ i, (V i) ^ 2 * β :=
+          Finset.sum_le_sum (fun i _ => mul_le_mul_of_nonneg_left (hrow i) (sq_nonneg _))
+      _ = β * ∑ i, (V i) ^ 2 := by rw [← Finset.sum_mul]; ring
+  have h2 : ∑ x, (V x) ^ 2 * ∑ i, |B i x| ≤ β * ∑ i, (V i) ^ 2 := by
+    calc ∑ x, (V x) ^ 2 * ∑ i, |B i x|
+        ≤ ∑ x, (V x) ^ 2 * β :=
+          Finset.sum_le_sum (fun x _ => mul_le_mul_of_nonneg_left (hcol x) (sq_nonneg _))
+      _ = β * ∑ i, (V i) ^ 2 := by rw [← Finset.sum_mul]; ring
+  calc |∑ i, ∑ x, B i x * V i * V x|
+      ≤ ∑ i, ∑ x, |B i x| * |V i| * |V x| := habs
+    _ ≤ ∑ i, ∑ x, |B i x| * ((V i) ^ 2 + (V x) ^ 2) / 2 := hstep
+    _ = ((∑ i, (V i) ^ 2 * ∑ x, |B i x|) + ∑ x, (V x) ^ 2 * ∑ i, |B i x|) / 2 := hfin
+    _ ≤ (β * ∑ i, (V i) ^ 2 + β * ∑ i, (V i) ^ 2) / 2 := by linarith
+    _ = β * ∑ i, (V i) ^ 2 := by ring
+
+/-- **Location of the limiting eigenvalue.**  If `B` is symmetric with row `ℓ¹`
+norms at most `β` and every diagonal value `a i` lies in `[α, α']`, then for
+`4 β |λ| < δ` the limiting eigenvalue lies in `[α - |λ| β, α' + |λ| β]`. -/
+theorem tsum_eigen_mem (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ) (i0 : Fin n)
+    (e0 δ β α α' : ℝ) (ha0 : a i0 = e0) (hδ : 0 < δ)
+    (hgap : ∀ i, i ≠ i0 → δ ≤ |a i - e0|) (hβ0 : 0 ≤ β)
+    (hβ : ∀ i, ∑ x, |B i x| ≤ β) (hsym : ∀ i x, B i x = B x i)
+    (hα : ∀ i, α ≤ a i) (hα' : ∀ i, a i ≤ α') (lam : ℝ) (hlam : 4 * β * |lam| < δ)
+    (hN : (∑ i, (∑' k, pertV a B i0 e0 k i * lam ^ k) ^ 2) ≠ 0) :
+    α - |lam| * β ≤ ∑' k, pertE a B i0 e0 k * lam ^ k ∧
+      ∑' k, pertE a B i0 e0 k * lam ^ k ≤ α' + |lam| * β := by
+  have hNN : 0 < ∑ i, (∑' k, pertV a B i0 e0 k i * lam ^ k) ^ 2 := by
+    rcases lt_or_eq_of_le
+        (Finset.sum_nonneg (fun i _ => sq_nonneg (∑' k, pertV a B i0 e0 k i * lam ^ k)))
+      with h | h
+    · exact h
+    · exact absurd h.symm hN
+  have hray := tsum_eigen_rayleigh_div a B i0 e0 δ β ha0 hδ hgap hβ0 hβ lam hlam hN
+  have hQ := quad_form_bound B (fun i => ∑' k, pertV a B i0 e0 k i * lam ^ k) β hsym hβ
+  have hA_lo : α * (∑ i, (∑' k, pertV a B i0 e0 k i * lam ^ k) ^ 2)
+      ≤ ∑ i, a i * (∑' k, pertV a B i0 e0 k i * lam ^ k) ^ 2 := by
+    rw [Finset.mul_sum]
+    exact Finset.sum_le_sum
+      (fun i _ => mul_le_mul_of_nonneg_right (hα i) (sq_nonneg _))
+  have hA_hi : ∑ i, a i * (∑' k, pertV a B i0 e0 k i * lam ^ k) ^ 2
+      ≤ α' * (∑ i, (∑' k, pertV a B i0 e0 k i * lam ^ k) ^ 2) := by
+    rw [Finset.mul_sum]
+    exact Finset.sum_le_sum
+      (fun i _ => mul_le_mul_of_nonneg_right (hα' i) (sq_nonneg _))
+  have hElo : α ≤ (∑ i, a i * (∑' k, pertV a B i0 e0 k i * lam ^ k) ^ 2)
+        / (∑ i, (∑' k, pertV a B i0 e0 k i * lam ^ k) ^ 2) := by
+    rw [le_div_iff₀ hNN]
+    exact hA_lo
+  have hEhi : (∑ i, a i * (∑' k, pertV a B i0 e0 k i * lam ^ k) ^ 2)
+        / (∑ i, (∑' k, pertV a B i0 e0 k i * lam ^ k) ^ 2) ≤ α' := by
+    rw [div_le_iff₀ hNN]
+    exact hA_hi
+  have hdiff : (∑' k, pertE a B i0 e0 k * lam ^ k)
+        - (∑ i, a i * (∑' k, pertV a B i0 e0 k i * lam ^ k) ^ 2)
+            / (∑ i, (∑' k, pertV a B i0 e0 k i * lam ^ k) ^ 2)
+      = lam * (∑ i, ∑ x, B i x * (∑' k, pertV a B i0 e0 k i * lam ^ k)
+            * (∑' k, pertV a B i0 e0 k x * lam ^ k))
+          / (∑ i, (∑' k, pertV a B i0 e0 k i * lam ^ k) ^ 2) := by
+    rw [hray]
+    field_simp
+    ring
+  have habs : |(∑' k, pertE a B i0 e0 k * lam ^ k)
+        - (∑ i, a i * (∑' k, pertV a B i0 e0 k i * lam ^ k) ^ 2)
+            / (∑ i, (∑' k, pertV a B i0 e0 k i * lam ^ k) ^ 2)| ≤ |lam| * β := by
+    rw [hdiff, abs_div, abs_mul,
+      abs_of_pos (by positivity : (0 : ℝ) < ∑ i, (∑' k, pertV a B i0 e0 k i * lam ^ k) ^ 2),
+      div_le_iff₀ hNN]
+    have h1 := mul_le_mul_of_nonneg_left hQ (abs_nonneg lam)
+    nlinarith [h1]
+  have hle := abs_le.mp habs
+  constructor
+  · linarith [hle.1, hElo]
+  · linarith [hle.2, hEhi]
+
 end YangMills

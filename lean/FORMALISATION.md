@@ -44,6 +44,8 @@ rest can be done.
 | the limits `E(λ) = ∑ e k λ^k`, `V i(λ) = ∑ v k i λ^k` solve the eigenvalue equation `E V i = a i V i + λ ∑ x, B i x V x` (summing `pert_order` against `λ^k`) | `YangMills.Growth` (`tsum_eigen_equation`) |
 | the Rayleigh identity `E ∑ V i² = ∑ a i V i² + λ ∑ i ∑ x, B i x V i V x`, and `E` as the Rayleigh quotient | `YangMills.Growth` (`tsum_eigen_rayleigh`, `tsum_eigen_rayleigh_div`) |
 | level repulsion: for `B` symmetric across the vacuum row with `a x > e₀`, `e₂ ≤ 0`, vanishing iff `B i₀ x = 0` off `i₀` | `YangMills.Growth` (`pertE_two_nonpos`) |
+| quadratic-form bound `|Vᵀ B V| ≤ β ‖V‖²` for symmetric `B` with row `ℓ¹` norms `≤ β` | `YangMills.Growth` (`quad_form_bound`) |
+| spectral location: `α ≤ a i ≤ α'` forces `E(λ) ∈ [α - |λ|β, α' + |λ|β]` for `4β|λ| < δ` | `YangMills.Growth` (`tsum_eigen_mem`) |
 | evenness of the series when a sign grading exists: odd coefficients of diagonal entries vanish | `YangMills.LevelCut` (`coefMat_parity`, `coefMat_diag_odd_zero`) |
 | the Casimir floors at `k = 1,2,3,4` and `C₂(adj) = h∨` for `Sp(2)`, `Sp(3)`, `SO(7)`, `F₄` | `YangMills.Floors` |
 
