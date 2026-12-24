@@ -464,4 +464,90 @@ theorem pertE_cut (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ) (lev : Fi
   intro k hk
   exact (hmain k hk).1
 
+/-! ### The low orders and the order-by-order equation -/
+
+/-- The action of `B` on the vacuum vector. -/
+theorem sum_pertV_zero (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ)
+    (i0 : Fin n) (e0 : ℝ) (i : Fin n) :
+    ∑ x, B i x * pertV a B i0 e0 0 x = B i i0 := by
+  rw [pertV_zero]
+  simp
+
+/-- The first eigenvalue coefficient: `e₁ = B_{i₀i₀}`. -/
+theorem pertE_one (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ)
+    (i0 : Fin n) (e0 : ℝ) : pertE a B i0 e0 1 = B i0 i0 := by
+  rw [pertE_succ]
+  have hI : (Icc 1 0 : Finset ℕ) = ∅ := by simp
+  rw [hI, Finset.sum_empty, sub_zero, sum_pertV_zero]
+
+/-- The first eigenvector coefficient: for `i ≠ i₀`,
+`v₁(i) = -B_{i i₀}/(a_i - e₀)`. -/
+theorem pertV_one (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ)
+    (i0 : Fin n) (e0 : ℝ) (i : Fin n) :
+    pertV a B i0 e0 1 i = if i = i0 then 0 else -(B i i0) / (a i - e0) := by
+  rw [pertV_succ]
+  by_cases hii : i = i0
+  · simp [hii]
+  · simp only [hii, ↓reduceIte]
+    have hI : (Icc 1 0 : Finset ℕ) = ∅ := by simp
+    have h0 : pertV a B i0 e0 0 i = 0 := by
+      rw [pertV_zero]
+      simp [hii]
+    rw [hI, Finset.sum_empty, Finset.sum_empty, sub_zero, h0, mul_zero, zero_add,
+      sum_pertV_zero, zero_sub]
+
+/-- The second-order coefficient: `e₂ = -∑_{x≠i₀} B_{i₀x}B_{x i₀}/(a_x - e₀)`. -/
+theorem pertE_two (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ)
+    (i0 : Fin n) (e0 : ℝ) :
+    pertE a B i0 e0 2
+      = - ∑ x ∈ Finset.univ.erase i0, B i0 x * B x i0 / (a x - e0) := by
+  have hstep := pertE_succ a B i0 e0 1
+  have hI : (Icc 1 1 : Finset ℕ) = {1} := by
+    ext m
+    simp only [Finset.mem_Icc, Finset.mem_singleton]
+    omega
+  rw [show (2 : ℕ) = 1 + 1 from rfl, hstep, hI, Finset.sum_singleton]
+  have h1 : pertV a B i0 e0 1 i0 = 0 := pertV_succ_i0 a B i0 e0 0
+  rw [show (1 : ℕ) + 1 - 1 = 1 from rfl, h1, mul_zero, sub_zero]
+  -- expand `pertV 1`
+  have hsum : (∑ x, B i0 x * pertV a B i0 e0 1 x)
+      = ∑ x, (if x = i0 then (0 : ℝ) else -(B i0 x * B x i0 / (a x - e0))) := by
+    refine Finset.sum_congr rfl (fun x _ => ?_)
+    rw [pertV_one]
+    by_cases hx : x = i0
+    · simp [hx]
+    · simp only [hx, ↓reduceIte]
+      field_simp
+  rw [hsum]
+  have hstep2 : (∑ x : Fin n,
+        (if x = i0 then (0 : ℝ) else -(B i0 x * B x i0 / (a x - e0))))
+      = ∑ x : Fin n,
+        (if ¬ x = i0 then -(B i0 x * B x i0 / (a x - e0)) else 0) := by
+    refine Finset.sum_congr rfl (fun x _ => ?_)
+    by_cases hx : x = i0 <;> simp [hx]
+  rw [hstep2, ← Finset.sum_filter]
+  have hfil : Finset.univ.filter (fun x : Fin n => ¬ x = i0) = Finset.univ.erase i0 := by
+    ext x
+    simp [Finset.mem_filter, Finset.mem_erase, and_comm]
+  rw [hfil, Finset.sum_neg_distrib]
+
+/-- **The equation at order `k ≥ 1`**: `(A + λ B) v = e v` holds coefficient by
+coefficient for the constructed series. -/
+theorem pert_order (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ) (i0 : Fin n) (e0 : ℝ)
+    (hne : ∀ i, i ≠ i0 → a i ≠ e0) (k : ℕ) (hk : 1 ≤ k) (i : Fin n) :
+    a i * pertV a B i0 e0 k i + ∑ x, B i x * pertV a B i0 e0 (k - 1) x
+      = pertE a B i0 e0 0 * pertV a B i0 e0 k i
+        + ∑ m ∈ Icc 1 k, pertE a B i0 e0 m * pertV a B i0 e0 (k - m) i := by
+  obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
+  have h1 : j + 1 - 1 = j := by omega
+  rw [h1]
+  have hr := pert_rec a B i0 e0 hne j i
+  have hsplit :
+      (∑ m ∈ Icc 1 (j + 1), pertE a B i0 e0 m * pertV a B i0 e0 (j + 1 - m) i)
+        = (∑ m ∈ Icc 1 j, pertE a B i0 e0 m * pertV a B i0 e0 (j + 1 - m) i)
+          + pertE a B i0 e0 (j + 1) * pertV a B i0 e0 (j + 1 - (j + 1)) i := by
+    rw [Finset.sum_Icc_succ_top (by omega : 1 ≤ j + 1)]
+  rw [hsplit, show j + 1 - (j + 1) = 0 by omega, pertE_zero]
+  linarith
+
 end YangMills
