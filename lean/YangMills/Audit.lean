@@ -27,6 +27,8 @@ import YangMills.CGDet
 import YangMills.CGGen
 import YangMills.CGThird
 import YangMills.KerE
+import YangMills.CGStr
+import YangMills.WeightSpace
 import YangMills.PieceWeight
 
 /-!
@@ -515,3 +517,29 @@ Axiom audit of every certified declaration of the companion article
 #print axioms YangMills.ker_tensorE_range_cgMap₂
 #print axioms YangMills.nextHigh_not_proportional_nextHigh₂
 #print axioms YangMills.ker_tensorE_range_cgMap_top_two
+
+/-! The `tensorF`-strings through `topVec j k r` and the general Clebsch-Gordan map `cgMapGen` -/
+#print axioms YangMills.tensorE_tensorF_pow_topVec_succ
+#print axioms YangMills.tensorF_pow_topVec_eq_zero
+#print axioms YangMills.tensorF_pow_topVec_ne_zero
+#print axioms YangMills.linearIndependent_tensorF_topVec
+#print axioms YangMills.cgMapGen
+#print axioms YangMills.cgMapGen_spinWeight
+#print axioms YangMills.cgMapGen_high
+#print axioms YangMills.cgMapGen_spinF
+#print axioms YangMills.cgMapGen_spinH
+#print axioms YangMills.cgMapGen_spinE
+#print axioms YangMills.cgMapGen_injective
+#print axioms YangMills.mulTensor_cgMapGen
+#print axioms YangMills.cgMapGen_zero
+#print axioms YangMills.cgMapGen_one
+#print axioms YangMills.disjoint_range_cgMap_cgMapGen
+
+/-! The `tensorH`-weight spaces of the graded piece and the weight multiplicities -/
+#print axioms YangMills.weightSpace
+#print axioms YangMills.mem_weightSpace
+#print axioms YangMills.finrank_weightSpace
+#print axioms YangMills.card_weightPairs
+#print axioms YangMills.sum_finrank_weightSpace
+#print axioms YangMills.finrank_weightSpace_top
+#print axioms YangMills.finrank_weightSpace_eq

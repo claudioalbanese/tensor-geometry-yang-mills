@@ -92,6 +92,8 @@ rest can be done.
 | the `tensorF`-string through `topVec` (`tensorH`-weights `j+k−2r−2m`) and the linear independence of the highest-weight family | `YangMills.CGGen` (`tensorH_tensorF_pow_topVec`, `linearIndependent_topVec`) |
 | the **third Clebsch–Gordan summand**: `cgMap₃ : V_{j+k−4} → V_j ⊗ V_k` (`j, k ≥ 2`) through the `tensorF`-string of `nextHigh₂`, `sl₂`-equivariant, injective, `mulTensor` on the string, `range (cgMap₃)` disjoint from `range (cgMap)`, `finrank = (j+k+1) + (j+k−3)` | `YangMills.CGThird` (`tensorF_pow_nextHigh₂_eq_zero`, `cgMap₃`, `cgMap₃_spinWeight`, `cgMap₃_high`, `cgMap₃_spinF`, `cgMap₃_spinH`, `cgMap₃_spinE`, `linearIndependent_tensorF_nextHigh₂`, `cgMap₃_injective`, `mulTensor_cgMap₃`, `disjoint_range_cgMap_cgMap₃`, `finrank_range_sup₃`) |
 | kernels: on the spin-`m` space `e` kills only multiples of `X 0^m`, `f` only multiples of `X 1^m`; the kernel of `tensorE` on `range (cgMap)` is the span of `X 0^j ⊗ X 0^k`, on `range (cgMap₂)` the span of `nextHigh`; `nextHigh` is not proportional to `nextHigh₂`; the kernel on the top two summands | `YangMills.KerE` (`spinE_eq_zero_iff`, `spinF_eq_zero_iff`, `ker_tensorE_range_cgMap`, `ker_tensorE_range_cgMap₂`, `nextHigh_not_proportional_nextHigh₂`, `ker_tensorE_range_cgMap_top_two`) |
+| the `tensorF`-strings through `topVec j k r` and the **general Clebsch–Gordan map** `cgMapGen : V_{j+k−2r} → V_j ⊗ V_k` for every `r ≤ min j k` (weight-string basis `f^i (topVec j k r)`, `sl₂`-equivariant in `f`, `h`, `e`, injective; `mulTensor` kills the image for `r > 0`; recovers `cgMap` and `cgMap₂` at `r = 0, 1`; range disjoint from `range (cgMap)`) | `YangMills.CGStr` (`tensorE_tensorF_pow_topVec_succ`, `tensorF_pow_topVec_eq_zero`, `tensorF_pow_topVec_ne_zero`, `linearIndependent_tensorF_topVec`, `cgMapGen`, `cgMapGen_spinWeight`, `cgMapGen_high`, `cgMapGen_spinF`, `cgMapGen_spinH`, `cgMapGen_spinE`, `cgMapGen_injective`, `mulTensor_cgMapGen`, `cgMapGen_zero`, `cgMapGen_one`, `disjoint_range_cgMap_cgMapGen`) |
+| the `tensorH`-weight spaces of the graded piece: `weightSpace K j k m`, the dimension inside `tensorPiece j k` as the number of monomial pairs `a + b = m`, the trapezoid count `min j m + 1 − (m − k)`, the sum `(j+1)(k+1)`, the top weight space of dimension `1`, and the multiplicity `r + 1` of the weight `j+k−2r` | `YangMills.WeightSpace` (`weightSpace`, `mem_weightSpace`, `finrank_weightSpace`, `card_weightPairs`, `sum_finrank_weightSpace`, `finrank_weightSpace_top`, `finrank_weightSpace_eq`) |
 
 ## The layers that remain
 
@@ -203,16 +205,32 @@ and their linear independence (`linearIndependent_topVec`).
 (`(j+k+1) + (j+k−3)`).  `YangMills.KerE` identifies the highest-weight vectors
 as kernels: `spinE_eq_zero_iff` and `spinF_eq_zero_iff` on `spinSpace K m`,
 `ker_tensorE_range_cgMap` and `ker_tensorE_range_cgMap₂` on the two summands,
-and `nextHigh_not_proportional_nextHigh₂`.  What is formalised is still a model
-with a combinatorial index set `Fin n` and a level function `lev`; what remains
-is the rest of the multiplicity-free decomposition `V_j ⊗ V_k = ⊕_r V_{j+k−2r}`
-down to `|j−k|` (the strings and injectivity for general `r`, the pairwise
-disjointness of the summands, and the dimension count completing the sum), the
-spin networks on the block with loops `≤ L`, the operator
-`K^{(L)}(λ)` as a real symmetric matrix on that space, and the transport of the
-`lev`-graded model to that space (its diagonal `a` and level-raising `B`).
-Then `pertE_cut` reads: for `k ≤ L` the coefficient of `λ^k` in the ground
-energy of the cut equals that of the exact model.
+and `nextHigh_not_proportional_nextHigh₂`.  `YangMills.CGStr` builds the general
+Clebsch–Gordan map `cgMapGen : V_{j+k−2r} → V_j ⊗ V_k` for every `r ≤ min j k`
+(on the weight-string basis, sending `f^i (X 0 ^ (j+k−2r))` to
+`f^i (topVec j k r)`): `sl₂`-equivariant in `f`, `h`, `e`
+(`cgMapGen_spinF`, `cgMapGen_spinH`, `cgMapGen_spinE`), injective
+(`cgMapGen_injective`), with the string linearly independent
+(`linearIndependent_tensorF_topVec`), `mulTensor` killing the image for `r > 0`
+(`mulTensor_cgMapGen`), recovering `cgMap` and `cgMap₂` at `r = 0, 1`
+(`cgMapGen_zero`, `cgMapGen_one`) and disjoint range
+(`disjoint_range_cgMap_cgMapGen`).  `YangMills.WeightSpace` computes the
+`tensorH`-weight spaces of the graded piece: the dimension of
+`weightSpace K j k m ⊓ tensorPiece j k` is the number of monomial pairs
+`a + b = m` (`finrank_weightSpace`), the trapezoid count
+`min j m + 1 − (m − k)` (`card_weightPairs`), summing to `(j+1)(k+1)`
+(`sum_finrank_weightSpace`), the top weight space is `1`-dimensional
+(`finrank_weightSpace_top`), and the weight `j+k−2r` has multiplicity `r + 1`
+(`finrank_weightSpace_eq`).  What is formalised is still a model with a
+combinatorial index set `Fin n` and a level function `lev`; what remains is the
+pairwise disjointness of the summands for general `r` and the dimension count
+`∑_r (j+k−2r+1) = (j+1)(k+1)` assembling the direct sum
+`V_j ⊗ V_k = ⊕_r V_{j+k−2r}` down to `|j−k|`, the spin networks on the block
+with loops `≤ L`, the operator `K^{(L)}(λ)` as a real symmetric matrix on that
+space, and the transport of the `lev`-graded model to that space (its diagonal
+`a` and level-raising `B`).  Then `pertE_cut` reads: for `k ≤ L` the
+coefficient of `λ^k` in the ground energy of the cut equals that of the exact
+model.
 
 **Stage 3 — the flow (item (iii)).**
 `m(λ) = 2 μ(λ)/√λ`, the halving map, and the existence/uniqueness of `λ'`

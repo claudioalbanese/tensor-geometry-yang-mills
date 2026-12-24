@@ -177,6 +177,12 @@ lake env lean YangMills/Audit.lean    # axiom audit
 | `YangMills.PieceWeight` | the `tensorH`-eigenvalue of a nonzero vector in `tensorPiece j k` is a monomial weight `2(a+b) − (j+k)`, and in particular `|μ| ≤ j+k` | `tensorH_eigenvalue_of_mem_tensorPiece`, `tensorH_eigenvalue_le` |
 | | nilpotence on the graded piece: `tensorE^(j+k+1) = 0` and `tensorF^(j+k+1) = 0` on `tensorPiece j k` (and the weaker `tensorE^(2(j+k)+1) = 0`) | `tensorE_pow_eq_zero_of_mem_tensorPiece`, `tensorF_pow_eq_zero_of_mem_tensorPiece`, `tensorE_pow_eq_zero_of_mem_tensorPiece'` |
 | | the **highest-weight-vector theorem**: every nonzero `tensorE`-invariant subspace of `tensorPiece j k` contains a nonzero vector killed by `tensorE`; with `tensorF`-invariance as well, a `tensorH`-eigenvector of top weight | `exists_highest_weight_of_le`, `exists_top_weight_of_le` |
+| `YangMills.CGStr` | the `tensorF`-string through `topVec j k r` (`r ≤ min j k`): the `tensorE`-action `e f^{n+1} v = (n+1)(j+k−2r−n) f^n v`, vanishing one step past its length, nonzero below the top index, and linear independence | `tensorE_tensorF_pow_topVec_succ`, `tensorF_pow_topVec_eq_zero`, `tensorF_pow_topVec_ne_zero`, `linearIndependent_tensorF_topVec` |
+| | the **general Clebsch–Gordan map** `cgMapGen : V_{j+k−2r} → V_j ⊗ V_k` for every `r ≤ min j k`, sending `f^i (X 0 ^ (j+k−2r))` to `f^i (topVec j k r)`; its values on the weight-string basis and the highest-weight vector; `sl₂`-equivariant (`f`, `h`, `e`) | `cgMapGen`, `cgMapGen_spinWeight`, `cgMapGen_high`, `cgMapGen_spinF`, `cgMapGen_spinH`, `cgMapGen_spinE` |
+| | `cgMapGen` is **injective**; `mulTensor` kills its image for `r > 0`; it recovers `cgMap` and `cgMap₂` at `r = 0, 1`; its range is disjoint from `range (cgMap)` | `cgMapGen_injective`, `mulTensor_cgMapGen`, `cgMapGen_zero`, `cgMapGen_one`, `disjoint_range_cgMap_cgMapGen` |
+| `YangMills.WeightSpace` | the `tensorH`-weight space `weightSpace K j k m` at weight `2m − (j+k)`, and its membership criterion `mem_weightSpace` | `weightSpace`, `mem_weightSpace` |
+| | the dimension of the weight space inside `tensorPiece j k` is the number of monomial pairs `(a,b)` with `a + b = m`, the trapezoid count `min j m + 1 − (m − k)`, and summing over the weights recovers `(j+1)(k+1)` | `finrank_weightSpace`, `card_weightPairs`, `sum_finrank_weightSpace` |
+| | the top weight `j+k` is `1`-dimensional, and the weight `j+k−2r` has multiplicity `r + 1` | `finrank_weightSpace_top`, `finrank_weightSpace_eq` |
 | `YangMills.Cut` (spectral facts) | `E₀` is an eigenvalue and `E₀ ≤` every eigenvalue | `ground_mem`, `ground_le` |
 | | the gap is the excess of an excited eigenvalue, `μ ≥ 0` | `gap_eq_excess`, `gap_nonneg` |
 | | `μ = 0` iff the ground state is degenerate | `gap_eq_zero_iff` |
@@ -620,6 +626,28 @@ lake env lean YangMills/Audit.lean    # axiom audit
 'YangMills.ker_tensorE_range_cgMap₂' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.nextHigh_not_proportional_nextHigh₂' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.ker_tensorE_range_cgMap_top_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorE_tensorF_pow_topVec_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorF_pow_topVec_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.tensorF_pow_topVec_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.linearIndependent_tensorF_topVec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.cgMapGen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.cgMapGen_spinWeight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.cgMapGen_high' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.cgMapGen_spinF' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.cgMapGen_spinH' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.cgMapGen_spinE' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.cgMapGen_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.mulTensor_cgMapGen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.cgMapGen_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.cgMapGen_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.disjoint_range_cgMap_cgMapGen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.weightSpace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.mem_weightSpace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.finrank_weightSpace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.card_weightPairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.sum_finrank_weightSpace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.finrank_weightSpace_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.finrank_weightSpace_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
 No `sorryAx`: every declaration depends only on the three standard axioms

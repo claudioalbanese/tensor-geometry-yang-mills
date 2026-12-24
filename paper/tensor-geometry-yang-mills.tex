@@ -3324,10 +3324,10 @@ which the theorem rests are formalised in Lean~4 (toolchain
 \url{d13f23b}) in the repository's \texttt{lean/} directory, in the modules
 \texttt{Grading}, \texttt{SUn}, \texttt{Simple}, \texttt{Floors},
 \texttt{Cut}, \texttt{LevelCut}, \texttt{Perturb}, \texttt{Growth},
-\texttt{Branch}, \texttt{Variational}, \texttt{Flow}, \texttt{FlowUp}, \texttt{Spin}, \texttt{CutSub}, \texttt{Tensor}, \texttt{CG}, \texttt{CGDecomp}, \texttt{CGSecond}, \texttt{CGDet}, \texttt{CGGen}, \texttt{CGThird}, \texttt{KerE} and \texttt{PieceWeight} of the namespace
+\texttt{Branch}, \texttt{Variational}, \texttt{Flow}, \texttt{FlowUp}, \texttt{Spin}, \texttt{CutSub}, \texttt{Tensor}, \texttt{CG}, \texttt{CGDecomp}, \texttt{CGSecond}, \texttt{CGDet}, \texttt{CGGen}, \texttt{CGThird}, \texttt{KerE}, \texttt{PieceWeight}, \texttt{CGStr} and \texttt{WeightSpace} of the namespace
 \texttt{YangMills}.
 The finite lattice is \texttt{Basic} and the invariant-graph lemma is
-\texttt{Dressing}; \texttt{Audit} prints the axiom base of each of the $428$ audited declarations
+\texttt{Dressing}; \texttt{Audit} prints the axiom base of each of the $450$ audited declarations
 (only \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; no
 \texttt{sorry}).  Build with \texttt{lake build} and audit the axioms with
 \texttt{lake env lean} on the file \texttt{Audit.lean}.  One entry of the
@@ -3635,6 +3635,41 @@ the kernel of $e$ on the Clebsch--Gordan ranges: on $\mathrm{range}(\mathrm{cgMa
   \texttt{ker\_tensorE\_\allowbreak range\_cgMap\textsubscript{2}},
   \texttt{nextHigh\_not\_\allowbreak proportional\_\allowbreak nextHigh\textsubscript{2}},
   \texttt{ker\_tensorE\_\allowbreak range\_cgMap\_top\_two}\\
+the $f$-string through $\mathrm{topVec}\,j\,k\,r$: the $e$-action
+  $ef^{n+1}v=(n+1)(j+k-2r-n)f^nv$, vanishing one step past its length,
+  nonzero below the top index, and linearly independent
+  & \texttt{tensorE\_\allowbreak tensorF\_pow\_\allowbreak topVec\_succ},
+  \texttt{tensorF\_pow\_\allowbreak topVec\_eq\_zero},
+  \texttt{tensorF\_pow\_\allowbreak topVec\_ne\_zero},
+  \texttt{linearIndependent\_\allowbreak tensorF\_topVec}\\
+the general Clebsch--Gordan map
+  $\mathrm{cgMapGen}\,j\,k\,r:V_{j+k-2r}\to V_j\otimes V_k$ for every
+  $r\le\min(j,k)$, sending $f^i(X_0^{j+k-2r})$ to
+  $f^i(\mathrm{topVec}\,j\,k\,r)$; its values on the weight-string basis and
+  the highest-weight vector; $\mathfrak{sl}_2$-equivariant ($f$, $h$, $e$)
+  & \texttt{cgMapGen}, \texttt{cgMapGen\_\allowbreak spinWeight},
+  \texttt{cgMapGen\_high}, \texttt{cgMapGen\_\allowbreak spinF},
+  \texttt{cgMapGen\_spinH}, \texttt{cgMapGen\_spinE}\\
+the general map is injective, killed by $\mathrm{mulTensor}$ for $r>0$,
+  recovers $\mathrm{cgMap}$ and $\mathrm{cgMap}_2$ at $r=0,1$, and its range
+  is disjoint from $\mathrm{range}(\mathrm{cgMap})$
+  & \texttt{cgMapGen\_\allowbreak injective},
+  \texttt{mulTensor\_\allowbreak cgMapGen},
+  \texttt{cgMapGen\_zero}, \texttt{cgMapGen\_one},
+  \texttt{disjoint\_range\_\allowbreak cgMap\_cgMapGen}\\
+the $\mathrm{tensorH}$-weight spaces of the graded piece:
+  $\mathrm{weightSpace}\,K\,j\,k\,m$ at weight $2m-(j+k)$, its membership
+  criterion, and the dimension inside $\mathrm{tensorPiece}\,j\,k$ as the
+  number of monomial pairs $(a,b)$ with $a+b=m$
+  & \texttt{weightSpace}, \texttt{mem\_\allowbreak weightSpace},
+  \texttt{finrank\_\allowbreak weightSpace}\\
+the trapezoid count $\min(j,m)+1-(m-k)$, the sum
+  $\sum_m\dim=(j+1)(k+1)$, the top weight $j+k$ simple, and the multiplicity
+  $r+1$ of the weight $j+k-2r$ for $r\le\min(j,k)$
+  & \texttt{card\_\allowbreak weightPairs},
+  \texttt{sum\_\allowbreak finrank\_\allowbreak weightSpace},
+  \texttt{finrank\_\allowbreak weightSpace\_top},
+  \texttt{finrank\_\allowbreak weightSpace\_eq}\\
 the series is even when a sign grading exists (as at $SU(2)$): odd
   coefficients of diagonal entries and of the trace vanish, and $e_k=0$ at
   odd $k$ with $v_k$ on the sign $(-1)^ks_{i_0}$
