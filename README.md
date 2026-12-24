@@ -44,3 +44,8 @@ Not formalised: the analytic parts of the theorem — the dressing expansion and
 its convergence criterion, the flow of the coupling, and the continuum limit.
 The paper states these; the Lean code covers the finite statements they rest
 on.
+
+## Licence
+
+- the paper (`paper/`): © 2026 Claudio Albanese, CC BY 4.0 — see `paper/LICENSE`;
+- the Lean code (`lean/`): Apache License 2.0 — see `lean/LICENSE`.
