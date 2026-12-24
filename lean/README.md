@@ -139,6 +139,9 @@ lake env lean YangMills/Audit.lean    # axiom audit
 | | the Casimir `J² = (1/4) h² + (1/2)(ef+fe)` has eigenvalue `j(j+2)/4` on `V_j` (for `p ∈ spinSpace K j`) | `spinCasimir`, `spinCasimir_apply` |
 | | the weight string `f^i (X 0 ^ j) = (j.descFactorial i) • X 0 ^ (j-i) * X 1 ^ i`, linearly independent and spanning `V_j` | `spinWeight`, `spinWeight_eq`, `spinWeight_linearIndependent`, `spinWeight_span` |
 | | the weight-string basis of `V_j` (the `f`-orbit of the highest-weight vector) | `spinWeightBasis` |
+| `YangMills.CutSub` | the coordinate subspace of the level cut: `v ∈ cutSub lev L ↔ ∀ i, L < lev i → v i = 0` | `cutSub`, `mem_cutSub` |
+| | the compressed matrix `P B P` preserves the cut subspace | `cutSub_invariant` |
+| | a symmetric `B` whose cut is nonempty has an eigenvector **supported in the cut** | `cutSub_exists_eigenvector` |
 | `YangMills.Cut` (spectral facts) | `E₀` is an eigenvalue and `E₀ ≤` every eigenvalue | `ground_mem`, `ground_le` |
 | | the gap is the excess of an excited eigenvalue, `μ ≥ 0` | `gap_eq_excess`, `gap_nonneg` |
 | | `μ = 0` iff the ground state is degenerate | `gap_eq_zero_iff` |
@@ -376,6 +379,10 @@ lake env lean YangMills/Audit.lean    # axiom audit
 'YangMills.spinWeightBasis' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.spinWeightBasis_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.spinWeightBasis_apply_coe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.cutSub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.mem_cutSub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.cutSub_invariant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.cutSub_exists_eigenvector' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
 No `sorryAx`: every declaration depends only on the three standard axioms

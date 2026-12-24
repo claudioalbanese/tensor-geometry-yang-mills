@@ -72,6 +72,7 @@ rest can be done.
 | the highest-weight vector `X 0 ^ j` of `V_j`: `h`-eigenvalue `j`, killed by `e` | `YangMills.Spin` (`spinH_X0_pow`, `spinE_X0_pow`) |
 | the Casimir `J² = (1/4)h² + (1/2)(ef+fe)` acts on `V_j` by `j(j+2)/4 = d(d+2)/4` (`d = 2j`) | `YangMills.Spin` (`spinCasimir`, `spinCasimir_apply`) |
 | the weight string `f^i (X 0 ^ j) = (j.descFactorial i) • X 0 ^ (j-i) * X 1 ^ i` is a basis of `V_j` (irreducibility of the spin-`j` space with highest weight `j`) | `YangMills.Spin` (`spinWeight`, `spinWeight_eq`, `spinWeight_linearIndependent`, `spinWeight_span`, `spinWeightBasis`) |
+| the cut as an honest subspace of `Fin n → ℝ`: `v ∈ cutSub lev L ↔ ∀ i, L < lev i → v i = 0`, invariant under the compressed matrix, and the existence of an eigenvector supported in the cut | `YangMills.CutSub` (`cutSub`, `mem_cutSub`, `cutSub_invariant`, `cutSub_exists_eigenvector`) |
 
 ## The layers that remain
 
@@ -109,8 +110,13 @@ cut energy is the minimum of the *full* quadratic form over the cut subspace,
 and `E` is `β`-Lipschitz in `λ`.  The gap is visible in the form itself:
 `rayleigh_gap_form` shows `(7δ/16)‖w‖² ≤ ⟨w, (A + λB - E) w⟩` on the
 orthocomplement of `V(λ)` (via the eigenbasis expansion `quadForm_eigenbasis`).
-*Remaining:* the *geometric* cut space.  The first layer is now built in
-`YangMills.Spin`: the spin-`j` space `V_j` of binary forms of degree `j`, of
+*Remaining:* the *geometric* cut space.  The first pieces are now built:
+`YangMills.CutSub` provides the cut as an honest finite-dimensional subspace of
+`Fin n → ℝ` (`cutSub`, `mem_cutSub`), invariant under the compressed matrix
+`P B P` (`cutSub_invariant`), together with the existence of an eigenvector of
+a symmetric compressed operator supported in the cut
+(`cutSub_exists_eigenvector`), the Rayleigh infimum inside the cut being
+attained.  `YangMills.Spin` provides the spin-`j` space `V_j` of binary forms of degree `j`, of
 dimension `j+1`, and the `sl₂` triple `spinE`, `spinF`, `spinH` acting on it
 (preserving every `V_j`, with the standard commutators).  The quadratic Casimir
 `J² = (1/4) h² + (1/2)(ef + fe)` acts on `V_j` by `j(j+2)/4 = d(d+2)/4`

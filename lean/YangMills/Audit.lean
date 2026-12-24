@@ -17,6 +17,7 @@ import YangMills.Branch
 import YangMills.Variational
 import YangMills.Flow
 import YangMills.Spin
+import YangMills.CutSub
 
 /-!
 # YangMills.Audit
@@ -276,3 +277,9 @@ Axiom audit of every certified declaration of the companion article
 #print axioms YangMills.spinWeightBasis
 #print axioms YangMills.spinWeightBasis_apply
 #print axioms YangMills.spinWeightBasis_apply_coe
+
+/-! The cut as a subspace: invariance and the eigenvector in the cut -/
+#print axioms YangMills.cutSub
+#print axioms YangMills.mem_cutSub
+#print axioms YangMills.cutSub_invariant
+#print axioms YangMills.cutSub_exists_eigenvector

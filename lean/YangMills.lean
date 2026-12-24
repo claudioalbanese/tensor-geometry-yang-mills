@@ -17,6 +17,7 @@ import YangMills.Branch
 import YangMills.Variational
 import YangMills.Flow
 import YangMills.Spin
+import YangMills.CutSub
 
 /-!
 # `YangMills`
@@ -42,5 +43,6 @@ Lean companion of *The mass of Yang--Mills*.
 * `YangMills.Variational` -- the Rayleigh principle at the branch, Lipschitz in `λ`
 * `YangMills.Flow`     -- the flow: m(λ) = 2 μ(λ)/√λ, halving point
 * `YangMills.Spin`    -- the spin-j space: binary forms of degree j, dim j+1, sl2
+* `YangMills.CutSub`  -- the cut as a subspace: invariance, eigenvector in the cut
 * `YangMills.Audit`    -- `#print axioms`
 -/
