@@ -26,6 +26,7 @@ rest can be done.
 | level cut as a finite matrix: `Cut`, `K(λ)`, spectrum, ground energy, gap | `YangMills.Cut` |
 | the ground energy is attained, `μ ≥ 0`, and `μ = 0` iff the ground state is degenerate | `YangMills.Cut` (`ground_mem`, `gap_nonneg`, `gap_eq_zero_iff`) |
 | the coefficient of `λ^k` in `(A + λB)^m` connects only level `≤ k` | `YangMills.LevelCut` |
+| the cut at level `L` leaves every entry of every `λ^k` coefficient, `k ≤ L`, unchanged | `YangMills.LevelCut` (`coefMat_trunc`) |
 | the Casimir floors at `k = 1,2,3,4` and `C₂(adj) = h∨` for `Sp(2)`, `Sp(3)`, `SO(7)`, `F₄` | `YangMills.Floors` |
 
 ## The layers that remain
@@ -33,10 +34,10 @@ rest can be done.
 **Stage 2 — the cut is an order (item (i)).**
 *Done:* `YangMills.LevelCut` proves the combinatorial core: if `A` preserves
 `lev` and `B` moves it by at most one, a nonzero coefficient of `λ^k` in
-`(A + λB)^m` at the entry `(i, j)` forces `lev j ≤ lev i + k`. Read with `i`
-the vacuum this says the `λ^k` coefficient only reaches level `≤ k`, so
-restricting to `{lev ≤ L}` leaves every coefficient of order `k ≤ L`
-unchanged.
+`(A + λB)^m` at the entry `(i, j)` forces `lev j ≤ lev i + k`, and
+`coefMat_trunc` shows that compressing `A`, `B` to the levels `≤ L` leaves
+the entry `(i, j)` of every `λ^k` coefficient, `k ≤ L`, unchanged whenever
+`lev i + k ≤ L` (in particular from the vacuum).
 *Remaining:* the cut space has to be built as an honest finite-dimensional
 Hilbert space
 (spin networks on the block with `j ≤ L/2` on every link), `K^{(L)}` as a real

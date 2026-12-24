@@ -86,4 +86,162 @@ theorem coefMat_level_le {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℝ) (lev : Fin
           have h2 : lev l = lev j := hA l j hlj
           omega
 
-end YangMills
+/-! ### The cut is exact through `λ^L`
+
+Restricting `A + λ B` to the levels `≤ L` leaves every entry of every
+coefficient of `λ^k`, `k ≤ L`, unchanged --- as long as the starting state has
+`lev i + k ≤ L` (in particular the vacuum `lev i = 0`).
+-/
+
+/-- The `0/1` diagonal projector onto the levels `≤ L`. -/
+def levProj {n : ℕ} (lev : Fin n → ℕ) (L : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
+  Matrix.diagonal fun i => if lev i ≤ L then (1 : ℝ) else 0
+
+theorem levProj_mul_apply {n : ℕ} (lev : Fin n → ℕ) (L : ℕ)
+    (M : Matrix (Fin n) (Fin n) ℝ) (i j : Fin n) :
+    (levProj lev L * M) i j = (if lev i ≤ L then (1 : ℝ) else 0) * M i j := by
+  simp [levProj, Matrix.diagonal_mul]
+
+theorem mul_levProj_apply {n : ℕ} (lev : Fin n → ℕ) (L : ℕ)
+    (M : Matrix (Fin n) (Fin n) ℝ) (i j : Fin n) :
+    (M * levProj lev L) i j = M i j * (if lev j ≤ L then (1 : ℝ) else 0) := by
+  simp [levProj, Matrix.mul_diagonal]
+
+/-- The entry of a matrix compressed to the cut. -/
+theorem cutEntry {n : ℕ} (lev : Fin n → ℕ) (L : ℕ)
+    (M : Matrix (Fin n) (Fin n) ℝ) (i j : Fin n) :
+    (levProj lev L * M * levProj lev L) i j =
+      (if lev i ≤ L then (1 : ℝ) else 0) * M i j * (if lev j ≤ L then (1 : ℝ) else 0) := by
+  rw [mul_levProj_apply, levProj_mul_apply]
+
+theorem cutEntry_of_le {n : ℕ} (lev : Fin n → ℕ) (L : ℕ)
+    (M : Matrix (Fin n) (Fin n) ℝ) (i j : Fin n) (hi : lev i ≤ L) (hj : lev j ≤ L) :
+    (levProj lev L * M * levProj lev L) i j = M i j := by
+  simp [cutEntry, hi, hj]
+
+theorem cutEntry_of_not_le_right {n : ℕ} (lev : Fin n → ℕ) (L : ℕ)
+    (M : Matrix (Fin n) (Fin n) ℝ) (i j : Fin n) (hj : ¬ lev j ≤ L) :
+    (levProj lev L * M * levProj lev L) i j = 0 := by
+  simp [cutEntry, hj]
+
+theorem cutEntry_of_not_le_left {n : ℕ} (lev : Fin n → ℕ) (L : ℕ)
+    (M : Matrix (Fin n) (Fin n) ℝ) (i j : Fin n) (hi : ¬ lev i ≤ L) :
+    (levProj lev L * M * levProj lev L) i j = 0 := by
+  simp [cutEntry, hi]
+
+/-- **The cut is exact through `λ^L`.**  If `A` preserves the level and `B`
+moves it by at most one, then for `lev i + k ≤ L` the entry `(i, j)` of the
+coefficient of `λ^k` in `(A + λ B)^m` is unchanged on compressing `A` and `B`
+to the levels `≤ L`. -/
+theorem coefMat_trunc {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℝ) (lev : Fin n → ℕ)
+    (hA : ∀ i j, A i j ≠ 0 → lev i = lev j)
+    (hB : ∀ i j, B i j ≠ 0 → lev i ≤ lev j + 1 ∧ lev j ≤ lev i + 1) (L : ℕ) :
+    ∀ (m k : ℕ) (i j : Fin n), lev i + k ≤ L →
+      coefMat A B m k i j =
+        coefMat (levProj lev L * A * levProj lev L)
+          (levProj lev L * B * levProj lev L) m k i j := by
+  intro m
+  induction m with
+  | zero =>
+      intro k i j _
+      rcases k with _ | k
+      · rfl
+      · simp [coefMat]
+  | succ m ih =>
+      intro k i j hle
+      rcases k with _ | k
+      · -- only an `A` step
+        have h0 : lev i + 0 ≤ L := hle
+        have stepL : coefMat A B (m + 1) 0 = coefMat A B m 0 * A := rfl
+        have stepR : coefMat (levProj lev L * A * levProj lev L)
+              (levProj lev L * B * levProj lev L) (m + 1) 0
+            = coefMat (levProj lev L * A * levProj lev L)
+                (levProj lev L * B * levProj lev L) m 0
+              * (levProj lev L * A * levProj lev L) := rfl
+        rw [stepL, stepR, Matrix.mul_apply]
+        refine Finset.sum_congr rfl (fun l _ => ?_)
+        dsimp only
+        have hc : coefMat A B m 0 i l =
+            coefMat (levProj lev L * A * levProj lev L)
+              (levProj lev L * B * levProj lev L) m 0 i l := ih 0 i l h0
+        by_cases hl : lev l ≤ L
+        · by_cases hj : lev j ≤ L
+          · rw [← hc, cutEntry_of_le lev L A l j hl hj]
+          · rw [← hc, cutEntry_of_not_le_right lev L A l j hj, mul_zero]
+            by_cases hcl : coefMat A B m 0 i l = 0
+            · rw [hcl, zero_mul]
+            · have hl' : lev l ≤ lev i + 0 := coefMat_level_le A B lev hA hB m 0 i l hcl
+              have hAj : A l j = 0 := by
+                by_contra hne
+                exact hj (by rw [← hA l j hne]; omega)
+              rw [hAj, mul_zero]
+        · rw [cutEntry_of_not_le_left lev L A l j hl, mul_zero]
+          by_cases hcl : coefMat A B m 0 i l = 0
+          · rw [hcl, zero_mul]
+          · exfalso
+            have hl' : lev l ≤ lev i + 0 := coefMat_level_le A B lev hA hB m 0 i l hcl
+            omega
+      · -- `k + 1`: an `A` step or a `B` step
+        have hlt : lev i + (k + 1) ≤ L := hle
+        have stepL : coefMat A B (m + 1) (k + 1)
+            = coefMat A B m (k + 1) * A + coefMat A B m k * B := rfl
+        have stepR : coefMat (levProj lev L * A * levProj lev L)
+              (levProj lev L * B * levProj lev L) (m + 1) (k + 1)
+            = coefMat (levProj lev L * A * levProj lev L)
+                (levProj lev L * B * levProj lev L) m (k + 1)
+              * (levProj lev L * A * levProj lev L)
+              + coefMat (levProj lev L * A * levProj lev L)
+                  (levProj lev L * B * levProj lev L) m k
+                * (levProj lev L * B * levProj lev L) := rfl
+        rw [stepL, stepR, Matrix.add_apply, Matrix.mul_apply]
+        congr 1
+        · -- the `A` step from coefficient `k+1`
+          refine Finset.sum_congr rfl (fun l _ => ?_)
+          dsimp only
+          have hc : coefMat A B m (k + 1) i l =
+              coefMat (levProj lev L * A * levProj lev L)
+                (levProj lev L * B * levProj lev L) m (k + 1) i l := ih (k + 1) i l hlt
+          by_cases hl : lev l ≤ L
+          · by_cases hj : lev j ≤ L
+            · rw [← hc, cutEntry_of_le lev L A l j hl hj]
+            · rw [← hc, cutEntry_of_not_le_right lev L A l j hj, mul_zero]
+              by_cases hcl : coefMat A B m (k + 1) i l = 0
+              · rw [hcl, zero_mul]
+              · have hl' : lev l ≤ lev i + (k + 1) :=
+                  coefMat_level_le A B lev hA hB m (k + 1) i l hcl
+                have hAj : A l j = 0 := by
+                  by_contra hne
+                  exact hj (by rw [← hA l j hne]; omega)
+                rw [hAj, mul_zero]
+          · rw [cutEntry_of_not_le_left lev L A l j hl, mul_zero]
+            by_cases hcl : coefMat A B m (k + 1) i l = 0
+            · rw [hcl, zero_mul]
+            · exfalso
+              have hl' : lev l ≤ lev i + (k + 1) :=
+                coefMat_level_le A B lev hA hB m (k + 1) i l hcl
+              omega
+        · -- the `B` step from coefficient `k`
+          rw [Matrix.mul_apply, Matrix.mul_apply]
+          refine Finset.sum_congr rfl (fun l _ => ?_)
+          have hc : coefMat A B m k i l =
+              coefMat (levProj lev L * A * levProj lev L)
+                (levProj lev L * B * levProj lev L) m k i l := ih k i l (by omega)
+          by_cases hl : lev l ≤ L
+          · by_cases hj : lev j ≤ L
+            · rw [← hc, cutEntry_of_le lev L B l j hl hj]
+            · rw [← hc, cutEntry_of_not_le_right lev L B l j hj, mul_zero]
+              by_cases hcl : coefMat A B m k i l = 0
+              · rw [hcl, zero_mul]
+              · have hl' : lev l ≤ lev i + k := coefMat_level_le A B lev hA hB m k i l hcl
+                have hBj : B l j = 0 := by
+                  by_contra hne
+                  have hstep : lev j ≤ lev l + 1 := (hB l j hne).2
+                  exact hj (by omega)
+                rw [hBj, mul_zero]
+          · rw [cutEntry_of_not_le_left lev L B l j hl, mul_zero]
+            by_cases hcl : coefMat A B m k i l = 0
+            · rw [hcl, zero_mul]
+            · exfalso
+              have hl' : lev l ≤ lev i + k := coefMat_level_le A B lev hA hB m k i l hcl
+              omega
+

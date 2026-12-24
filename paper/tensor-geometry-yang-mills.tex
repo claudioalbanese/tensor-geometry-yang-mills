@@ -3312,8 +3312,9 @@ the level is the number of columns, $d(\lambda)=\ell_1$ \eqref{eq:main-level}
 one step of $B'$ moves a link by one column \eqref{eq:jshift},
   \eqref{eq:sn-level} & \texttt{Step}, \texttt{Reach}, \texttt{reach\_le}\\
 from the vacuum, $N$ steps reach level $\le N$ & \texttt{reach\_zero\_le}\\
-the coefficient of $\lambda^k$ connects only level $\le k$
-  \eqref{eq:main-cut} & \texttt{coefMat\_level\_le}\\
+the coefficient of $\lambda^k$ connects only level $\le k$, and the cut at
+  level $L$ leaves it unchanged for $k\le L$ \eqref{eq:main-cut}
+  & \texttt{coefMat\_level\_le}, \texttt{coefMat\_trunc}\\
 $E_0$ is an eigenvalue, $\mu\ge0$, and $\mu=0$ exactly when the ground
   state is degenerate & \texttt{ground\_mem}, \texttt{gap\_nonneg},
   \texttt{gap\_eq\_zero\_iff}\\

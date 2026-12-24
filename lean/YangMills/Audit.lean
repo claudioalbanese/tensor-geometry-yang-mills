@@ -68,6 +68,7 @@ Axiom audit of every certified declaration of the companion article
 
 /-! The level cut -/
 #print axioms YangMills.coefMat_level_le
+#print axioms YangMills.coefMat_trunc
 
 /-! The ground energy and the gap are spectral points -/
 #print axioms YangMills.Cut.ground_le
