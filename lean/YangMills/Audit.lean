@@ -58,8 +58,10 @@ Axiom audit of every certified declaration of the companion article
 /-! A general compact simple group: the step lemma and `G₂` -/
 #print axioms YangMills.step_le
 #print axioms YangMills.finite_level_set
-#print axioms YangMills.card_level_set_le#print axioms YangMills.card_level_le_choose
-#print axioms YangMills.card_level_choose#print axioms YangMills.g2_casimir
+#print axioms YangMills.card_level_set_le
+#print axioms YangMills.card_level_le_choose
+#print axioms YangMills.card_level_choose
+#print axioms YangMills.g2_casimir
 #print axioms YangMills.g2_floor_one
 #print axioms YangMills.g2_floor_two
 #print axioms YangMills.g2_floor_three
@@ -122,3 +124,22 @@ Axiom audit of every certified declaration of the companion article
 #print axioms YangMills.f4_floor_three
 #print axioms YangMills.f4_floor_four
 #print axioms YangMills.f4_adjoint
+
+/-! Auxiliary declarations: the cut projector, the construction of the series -/
+#print axioms YangMills.coefMat_zero_of_lt
+#print axioms YangMills.levProj_mul_apply
+#print axioms YangMills.mul_levProj_apply
+#print axioms YangMills.cutEntry
+#print axioms YangMills.cutEntry_of_le
+#print axioms YangMills.cutEntry_of_not_le_right
+#print axioms YangMills.cutEntry_of_not_le_left
+#print axioms YangMills.pertE_zero
+#print axioms YangMills.pertV_zero
+#print axioms YangMills.pertState_value
+#print axioms YangMills.pertV_succ
+#print axioms YangMills.pertE_succ
+#print axioms YangMills.pertV_succ_i0
+#print axioms YangMills.sum_pertV_zero
+#print axioms YangMills.Cut.K_isHermitian
+#print axioms YangMills.Cut.gap_eq_sInf_excess
+#print axioms YangMills.Cut.excess_finite
