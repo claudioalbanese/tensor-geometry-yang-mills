@@ -3322,13 +3322,13 @@ the previous paragraph, Theorem~\ref{thm:main} follows.
 which the theorem rests are formalised in Lean~4 (toolchain
 \url{leanprover/lean4:v4.34.1}, Mathlib pinned at the revision
 \url{d13f23b}) in the repository's \texttt{lean/} directory, in the modules
-\texttt{Animals}, \texttt{ToggleAlgebra}, \texttt{Grading}, \texttt{SUn}, \texttt{Simple}, \texttt{Floors},
+\texttt{Animals}, \texttt{ToggleAlgebra}, \texttt{DressingSeries}, \texttt{Grading}, \texttt{SUn}, \texttt{Simple}, \texttt{Floors},
 \texttt{FloorRank2}, \texttt{FloorRank3}, \texttt{FloorRank4},
 \texttt{Cut}, \texttt{LevelCut}, \texttt{Perturb}, \texttt{Growth},
 \texttt{Branch}, \texttt{Variational}, \texttt{Flow}, \texttt{FlowUp}, \texttt{Spin}, \texttt{CutSub}, \texttt{Tensor}, \texttt{CG}, \texttt{CGDecomp}, \texttt{CGSecond}, \texttt{CGDet}, \texttt{CGGen}, \texttt{CGThird}, \texttt{KerE}, \texttt{PieceWeight}, \texttt{CGStr}, \texttt{WeightSpace}, \texttt{CGKer}, \texttt{WeightProj} and \texttt{CGComplete} of the namespace
 \texttt{YangMills}.
 The finite lattice is \texttt{Basic} and the invariant-graph lemma is
-\texttt{Dressing}; \texttt{Audit} prints the axiom base of each of the $525$ audited declarations
+\texttt{Dressing}; \texttt{Audit} prints the axiom base of each of the $539$ audited declarations
 (only \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; no
 \texttt{sorry}).  Build with \texttt{lake build} and audit the axioms with
 \texttt{lake env lean} on the file \texttt{Audit.lean}.  One entry of the
@@ -3533,6 +3533,25 @@ the linear toggle operator $\tau_\gamma$ on $\mathrm{Exc}\,\sigma\to\mathbb{R}$
   \texttt{tauLin\_\allowbreak basis\_\allowbreak vac},
   \texttt{tauLin\_\allowbreak comm\_\allowbreak of\_\allowbreak disjoint},
   \texttt{tauLin\_\allowbreak mul\_\allowbreak self}\\
+the dressing equation $e^{-D}He^{D}|0\rangle=E|0\rangle$ as a formal power
+  series in $\lambda$ with $H=H_0+\lambda H_1$: the coefficientwise exponential
+  \texttt{expSer} of a zero-constant-term series and the conjugation
+  $e^{-D}Xe^{D}$ have zero constant term, the coefficient of $\lambda^n$ in
+  \texttt{expSer} depends only on $D_1,\dots,D_n$, and the expansion of
+  $e^{-D}He^{D}$ in powers of $\lambda$ has the coefficient of $\lambda^{n+1}$
+  equal to $H_0D_{n+1}-D_{n+1}H_0$ plus a remainder depending on $D_1,\dots,D_n$ only
+  & \texttt{hamSer}, \texttt{expSer}, \texttt{conjSer}, \texttt{DressingEq},
+  \texttt{expSer\_\allowbreak coeff\_\allowbreak zero},
+  \texttt{expSer\_\allowbreak coeff\_\allowbreak eq\_\allowbreak of\_\allowbreak coeff\_\allowbreak eq},
+  \texttt{conjSer\_\allowbreak coeff\_\allowbreak zero},
+  \texttt{resTerm}, \texttt{conjSer\_\allowbreak coeff\_\allowbreak succ},
+  \texttt{resTerm\_\allowbreak congr}\\
+the recursion: at order $n+1$,
+  $(H_0-E_0)(D_{n+1}|0\rangle)+R_n|0\rangle=E_{n+1}|0\rangle$, giving
+  $E_{n+1}=\ell(R_n|0\rangle)/\ell(|0\rangle)$ and
+  $Q(D_{n+1}|0\rangle)=-(H_0-E_0)^{-1}_QQR_n|0\rangle$
+  & \texttt{recursion}, \texttt{recursion'},
+  \texttt{recursion\_\allowbreak E}, \texttt{recursion\_\allowbreak D}\\
 \midrule
 \multicolumn{2}{@{}p{0.95\textwidth}@{}}{\emph{Background: the representation theory of
   the link labels (behind the fusion rule \eqref{eq:sn-fusion}); not used in the

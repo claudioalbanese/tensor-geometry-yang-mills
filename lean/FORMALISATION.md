@@ -29,6 +29,7 @@ and audited, and it is kept, but it is *not* an input to the theorem.
 | (ii) the doubly graded dressing expansion converges, `2γ₀η < 1`, `μ > 0` | **not formalised** (Stage 4) |
 | (ii) the dressing expansion: anchor initial case — animals, their boundary/toggle, the size grading of the λ-degree | `Animals` |
 | (ii) the toggle algebra: τ_γ as the excitation-creating operator pinned on its support, commuting on disjoint supports | `ToggleAlgebra` |
+| (ii) the dressing expansion: `e^{-D}He^{D}|0⟩=E|0⟩` order by order; recursion `D_{n+1}|0⟩ = -(H₀-E₀)^{-1}_Q Q R_n|0⟩` | `DressingSeries` |
 | (iii) the halving map `m = 2μ/√λ`; both ends of the flow | `Flow`, `FlowUp` |
 | (iii) differentiability of `m` and the derivative bounds | **not formalised** (input from Stage 4) |
 | (iv) the continuum limit | **not formalised** (Stage 5; no Mathlib infrastructure) |
@@ -61,7 +62,7 @@ is background and is not worked on.
 that clause), not Lean import edges.  For reference the import graph shows the
 modules imported by no other module (the endpoint statements of the library):
 `Animals`, `CGComplete`, `CGThird`, `Circuits`, `Clock`, `CombesThomas`, `Cut`,
-`CutSub`, `Dressing`, `FloorRank2`, `FloorRank3`, `FloorRank4`, `FlowUp`,
+`CutSub`, `Dressing`, `DressingSeries`, `FloorRank2`, `FloorRank3`, `FloorRank4`, `FlowUp`,
 `Grading`, `Sectors`, `Toggle`, `ToggleAlgebra`, `Variational`.  Of these the *tools with no
 consumer* are `CombesThomas` (background) and `Clock` (the numbers of §4); the
 rest are endpoint statements.
@@ -159,6 +160,7 @@ rest are endpoint statements.
 | **completeness of the Clebsch–Gordan decomposition** `V_j ⊗ V_k = ⊕_{r ≤ min j k} V_{j+k−2r}`: a `tensorH`-eigenvector of another weight is killed by `weightProj`, the top-weight projection of the `r`-th summand kills the summands of smaller highest weight, the `r`-th summand meets the span of all summands above it trivially, the span of all summands has dimension `(j+1)(k+1)`, the graded piece is `⨆_r range (cgMapGen j k r)`, and the combined map `cgMapSum : (∀ r, V_{j+k−2r}) → V_j ⊗ V_k` is injective with range the graded piece | `YangMills.CGComplete` (`weightProj_eq_zero_of_eigen_of_ne`, `weightProj_cgMapGen_of_lt`, `disjoint_range_cgMapGen_iSup`, `finrank_iSup_range_cgMapGen`, `tensorPiece_eq_iSup_range_cgMapGen`, `cgMapSum`, `cgMapSum_apply`, `cgMapSum_injective`, `range_cgMapSum`) |
 | the animals of the dressing (the carrier `Animal = Finset Plaquette`), their mod-2 boundary and toggle, additivity under symmetric difference, the toggle algebra, preservation of masks, the link bound `|∂γ| ≤ 4|γ|`, and the anchor count `k` single-plaquette toggles reach only animals of size `≤ k` (the λ-degree is at least the size) | `YangMills.Animals` (`Animal`, `animalMask`, `toggleAnimal`, `animalMask_symmDiff`, `toggleAnimal_involutive`, `animalMask_isMask`, `isMask_toggleAnimal`, `card_animalMask_le`, `steps_eq_toggleAnimal`) |
 | the toggle algebra on the excitation space `Exc σ = σ → Bool`: `τ_γ` creates the excitation `γ` from the vacuum (a single matrix element), acts only on the support of `γ`, changes the support by `∆γ`, is an involution, and disjoint supports commute; the linear toggle operator `tauLin` maps the vacuum basis vector to the excited one and is its own inverse | `YangMills.ToggleAlgebra` (`Exc`, `tau`, `tau_vac`, `tau_vac_eq_iff`, `tau_apply_of_notMem`, `excSupport_tau`, `tau_involutive`, `tau_comm_of_disjoint`, `tauLin`, `tauLin_basis_vac`, `tauLin_mul_self`) |
+| the dressing equation as a formal power series: the expansion of `e^{-D}He^{D}` in powers of `λ` (coefficient `H₀D_{n+1} − D_{n+1}H₀` plus a remainder in `D₁,…,Dₙ`) and the recursion for the coefficients `D_n` (`(H₀ − E₀)(D_{n+1}|0⟩) = E_{n+1}|0⟩ − Rₙ|0⟩`, `E_{n+1} = ℓ(Rₙ|0⟩)/ℓ(|0⟩)`, `Q(D_{n+1}|0⟩) = −G(Q(Rₙ|0⟩))`) | `YangMills.DressingSeries` (`hamSer`, `expSer`, `conjSer`, `expSer_coeff_zero`, `expSer_coeff_eq_of_coeff_eq`, `conjSer_coeff_zero`, `resTerm`, `conjSer_coeff_succ`, `resTerm_congr`, `DressingEq`, `recursion`, `recursion'`, `recursion_E`, `recursion_D`) |
 
 `eq:gen-floor` and `eq:sn-floor` now hold at **all levels** for `Sp(2)`, `G₂`, `Sp(3)` and `F₄` (exact floors) and for `SO(7)`, `SU(4)` (explicit quadratic growth), `SU(3)` having already been done in `YangMills.SUn`; what remains of that statement family is the uniform-in-`n` `SU(n)` version and the uniform-in-`G` version, which need root-system theory.
 
@@ -242,7 +244,19 @@ operator `τ_γ` creating the excitation `γ` from the vacuum (a single matrix
 element), pinned on its support (`tau_apply_of_notMem`), changing the support by
 `∆γ` (`excSupport_tau`), an involution whose disjoint supports commute
 (`tau_comm_of_disjoint`), together with its linear form `tauLin`.
-Still to be done: the amplitudes `t_γ`, the recursion over generations, the
+`YangMills.DressingSeries` supplies the dressing equation as a formal power
+series in `λ` for `H = H₀ + λH₁`: the coefficientwise exponential `expSer` of a
+zero-constant-term series and the conjugation `conjSer D X = e^{-D} X e^{D}`
+have zero constant term (`expSer_coeff_zero`, `conjSer_coeff_zero`), the
+order-`n` coefficient of `expSer` depends only on `D₁,…,Dₙ`
+(`expSer_coeff_eq_of_coeff_eq`), the coefficient of `λ^{n+1}` in
+`conjSer D H` is `H₀ D_{n+1} − D_{n+1} H₀` plus a remainder `resTerm` depending
+on `D₁,…,Dₙ` only (`conjSer_coeff_succ`, `resTerm_congr`), and the dressing
+equation `DressingEq` implies the recursion at order `n+1`,
+`(H₀ − E₀)(D_{n+1}|0⟩) = E_{n+1}|0⟩ − Rₙ|0⟩` (`recursion`, `recursion'`),
+whose stretched solves are `E_{n+1} = ℓ(Rₙ|0⟩)/ℓ(|0⟩)` (`recursion_E`) and
+`Q(D_{n+1}|0⟩) = −G(Q(Rₙ|0⟩))` (`recursion_D`).
+Still to be done: the amplitudes `t_γ`, the two generations, the
 convergence criterion `2 γ₀ η < 1`, and the identification of the sum with the
 resolvent of `K`.
 

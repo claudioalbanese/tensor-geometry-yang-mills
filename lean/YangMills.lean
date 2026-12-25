@@ -1,6 +1,7 @@
 import YangMills.Basic
 import YangMills.Animals
 import YangMills.ToggleAlgebra
+import YangMills.DressingSeries
 import YangMills.Sectors
 import YangMills.Toggle
 import YangMills.Dressing
@@ -47,6 +48,7 @@ Lean companion of *The mass of Yang--Mills*.
 * `YangMills.Basic`    -- lattices, links, plaquettes, masks, toggles
 * `YangMills.Animals`  -- animals: the mod-2 boundary, the animal toggle, the size count of the anchor case
 * `YangMills.ToggleAlgebra` -- the toggle algebra of the dressing: `τ_γ` creates the excitation `γ` from the vacuum, acts on its support, commutes on disjoint supports, and its linear form
+* `YangMills.DressingSeries` -- the dressing equation as a formal power series: the expansion of `e^{-D} H e^{D}` and the recursion for the coefficients `D_{n+1}`
 * `YangMills.Sectors`  -- cut characters and their toggle invariance
 * `YangMills.Toggle`   -- the sign gauge for a plaquette toggle
 * `YangMills.Dressing` -- the invariant-graph (Riccati) lemma

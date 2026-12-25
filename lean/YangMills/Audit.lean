@@ -1,6 +1,7 @@
 import YangMills.Basic
 import YangMills.Animals
 import YangMills.ToggleAlgebra
+import YangMills.DressingSeries
 import YangMills.Sectors
 import YangMills.Toggle
 import YangMills.Dressing
@@ -640,3 +641,19 @@ and rank 4 (`F₄`, `SU(4)`) -/
 #print axioms YangMills.tauLin_basis_vac
 #print axioms YangMills.tauLin_comm_of_disjoint
 #print axioms YangMills.tauLin_mul_self
+
+/-! The dressing equation as a formal power series: the expansion of `e^{-D} H e^{D}` and the recursion -/
+#print axioms YangMills.hamSer
+#print axioms YangMills.expSer
+#print axioms YangMills.conjSer
+#print axioms YangMills.expSer_coeff_zero
+#print axioms YangMills.expSer_coeff_eq_of_coeff_eq
+#print axioms YangMills.conjSer_coeff_zero
+#print axioms YangMills.resTerm
+#print axioms YangMills.conjSer_coeff_succ
+#print axioms YangMills.resTerm_congr
+#print axioms YangMills.DressingEq
+#print axioms YangMills.recursion
+#print axioms YangMills.recursion'
+#print axioms YangMills.recursion_E
+#print axioms YangMills.recursion_D

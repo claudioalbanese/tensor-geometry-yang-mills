@@ -221,6 +221,11 @@ lake env lean YangMills/Audit.lean    # axiom audit
 | `YangMills.FloorRank4` | the `C₂` floor at every level for `F₄`: `min_{p+q+s+t=k} C₂ = k²/2 + 11k/2`, attained at `(k,0,0,0)` | `f4_floor_all` |
 | | `SU(4)` growth (`eq:sn-floor`): `k²/8 + 3k/2 ≤ C₂` | `su4_floor_growth`, `su4_floor_sn` |
 | | `F₄` growth: `k²/2 + 11k/2 ≤ C₂` | `f4_floor_growth` |
+| `YangMills.DressingSeries` | the dressing equation `e^{-D} H e^{D}\|0⟩ = E\|0⟩` as a formal power series in `λ`, with `H = H₀ + λH₁` | `hamSer`, `expSer`, `conjSer`, `DressingEq` |
+| | the coefficientwise exponential `expSer` of a zero-constant-term series has zero constant term, and the conjugation `conjSer D X = e^{-D} X e^{D}` has zero constant term | `expSer_coeff_zero`, `conjSer_coeff_zero` |
+| | the order-`n` coefficient of `expSer D` depends only on `D₁,…,Dₙ` | `expSer_coeff_eq_of_coeff_eq` |
+| | the order-`n+1` coefficient of `conjSer D H` is `H₀ D_{n+1} − D_{n+1} H₀ + resTerm`, the remainder depending only on `D₁,…,Dₙ` | `resTerm`, `conjSer_coeff_succ`, `resTerm_congr` |
+| | the recursion at order `n+1`: `(H₀ − E₀)(D_{n+1}\|0⟩) = E_{n+1}\|0⟩ − Rₙ\|0⟩`, with the stretched solves `E_{n+1} = ℓ(Rₙ\|0⟩)/ℓ(\|0⟩)` and `Q(D_{n+1}\|0⟩) = −G(Q(Rₙ\|0⟩))` | `recursion`, `recursion'`, `recursion_E`, `recursion_D` |
 
 ## Audit
 
@@ -752,6 +757,20 @@ lake env lean YangMills/Audit.lean    # axiom audit
 'YangMills.tauLin_basis_vac' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.tauLin_comm_of_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YangMills.tauLin_mul_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.hamSer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.expSer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.conjSer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.expSer_coeff_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.expSer_coeff_eq_of_coeff_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.conjSer_coeff_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.resTerm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.conjSer_coeff_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.resTerm_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.DressingEq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.recursion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.recursion'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.recursion_E' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.recursion_D' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
 No `sorryAx`: every declaration depends only on the three standard axioms
